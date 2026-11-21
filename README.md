@@ -1,22 +1,109 @@
-# UOR Foundation
+![UOR Foundation website provisional banner: open systems, research and stewardship; placeholder not approved](assets/readme-banner-PLACEHOLDER.png)
 
-The UOR Foundation website: a lean, fast site for the UOR framework and the Prism SDK, built with React, Vite and Tailwind.
+*Illustrative placeholder artwork, pending UOR Foundation brand approval.*
 
-## Develop
+# UOR Foundation website
 
-```
+[![Deploy to GitHub Pages](https://github.com/UOR-Foundation/website/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/UOR-Foundation/website/actions/workflows/deploy.yml)
+
+**Explore UOR, learn how its tools fit together, and find their source and evidence.**
+
+## Why this site exists
+
+The UOR Foundation works on shared ways to describe and identify digital objects.
+That work spans several repositories, libraries, experiments, and technical
+documents. New visitors need one place to understand the ideas, explore the
+projects, and find out what is available without reading the source first.
+
+This website is that starting point. It explains the framework and provides
+project information, learning materials, and links to the tools. Each project's
+repository remains the place to check implementation status and test evidence.
+
+**[Visit the website](https://uor.foundation/)**
+
+## Contents
+
+- [Why this site exists](#why-this-site-exists)
+- [What you can explore](#what-you-can-explore)
+- [Develop locally](#develop-locally)
+- [Build and test](#build-and-test)
+- [Deployment and documentation updates](#deployment-and-documentation-updates)
+- [Machine-readable entry points](#machine-readable-entry-points)
+- [Repository navigation](#repository-navigation)
+
+## What you can explore
+
+- [Framework explainer](https://uor.foundation/framework/): a reader-facing
+  introduction to UOR's ideas.
+- [Blog](https://uor.foundation/blog/): updates and longer explanations.
+- [Prism source](https://github.com/UOR-Foundation/prism) and
+  [PrismPM source](https://github.com/UOR-Foundation/prismpm): technical
+  implementations and their own verification records.
+- [UOR Foundation organization](https://github.com/UOR-Foundation):
+  the complete repository list and governance resources.
+
+This repository is the **website**, not the UOR mathematical specification
+or a release of the tools it describes. Presence on a page is not evidence
+that a product is production-ready.
+
+## Develop locally
+
+This is a React, Vite, and Tailwind project. The repository uses Bun for
+development tasks. From a source checkout with Bun installed:
+
+```sh
+git clone https://github.com/UOR-Foundation/website.git
+cd website
 bun install
 bun run dev
 ```
 
-## Deploy
+Open the local address Vite prints to preview changes. These commands are
+declared in the repository; they were not executed during this README uplift.
 
-The site deploys to GitHub Pages at https://uor.foundation from the `main` branch:
+## Build and test
 
-- Every push to `main` runs `.github/workflows/deploy.yml`, which builds the site and publishes `dist/` to Pages.
-- Every 6 hours, `.github/workflows/sync-prism-docs.yml` pulls the Prism SDK docs from the PrismPM docs-site branch and redeploys when they changed.
-- Deep links work everywhere: the build emits a real `index.html` for every route plus a `404.html` fallback (`scripts/emit-pages.mjs`).
+```sh
+bun run test
+bun run lint
+bun run build
+```
 
-## Agent entry points
+The build runs Vite and then `scripts/emit-pages.mjs` to write the static
+route files. The current test runner is Vitest; linting uses ESLint. See
+[`package.json`](package.json) for the exact scripts and dependency versions.
 
-Machines and agents should start at `/llms.txt`, `/agents.md` and `/sitemap.xml`. Every page has a Markdown twin next to it.
+## Deployment and documentation updates
+
+The production publishing workflow is
+[`deploy.yml`](.github/workflows/deploy.yml). On pushes to `main`, it runs
+the site's tests, builds the static output, publishes to GitHub Pages at
+[uor.foundation](https://uor.foundation/), and performs a later check of
+the published agent-skill digest. A workflow's existence alone is not proof
+that the latest deployment succeeded.
+
+The scheduled [Prism docs sync](.github/workflows/sync-prism-docs.yml)
+checks the PrismPM docs-site branch every six hours, updating generated
+documentation and triggering a deployment only when changes are detected.
+
+Deep links use route-specific `index.html` files plus a `404.html` fallback
+emitted by [`scripts/emit-pages.mjs`](scripts/emit-pages.mjs).
+
+## Machine-readable entry points
+
+The site publishes [`/llms.txt`](https://uor.foundation/llms.txt),
+[`/agents.md`](https://uor.foundation/agents.md), and
+[`/sitemap.xml`](https://uor.foundation/sitemap.xml). Pages also have
+Markdown versions for readers and automated tools. These are discovery
+resources, not separate sources of implementation authority.
+
+## Repository navigation
+
+- [Project-specific development notes](AGENTS.md)
+- [Website source](src/)
+- [Static assets](public/)
+- [Build and deployment scripts](scripts/)
+- [GitHub Actions workflows](.github/workflows/)
+
+Contributions should preserve working routes, links, generated Markdown
+counterparts, and the accuracy of the public documentation.
