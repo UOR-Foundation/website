@@ -8,6 +8,9 @@
 
 **Explore UOR, learn how its tools fit together, and find their source and evidence.**
 
+[Explore projects](#what-you-can-explore) · [Develop](#develop-locally) ·
+[Build and test](#build-and-test) · [Deployment](#deployment-and-documentation-updates)
+
 ## Why this site exists
 
 The UOR Foundation works on shared ways to describe and identify digital objects.
