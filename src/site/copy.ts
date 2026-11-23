@@ -3,8 +3,8 @@ export const RIBBON = { text: "Prism SDK v0.4", tag: "Beta", cta: "Start buildin
 
 /** The single canonical entry point for humans and agents. Every page and agent file reads it from here. */
 export const START = {
-  command: "npx prism-code@latest setup",
-  line: "One command sets up Prism in your project, installs the Prism skill into your agent and registers two MCP servers: prism, which runs on your machine, and lexlean, the hosted verifier at https://mcp.uor.foundation/ that checks and proves LexLean models.",
+  command: "npx prism-code@latest init",
+  line: "One command starts every Prism app: it writes the canonical template into a new folder, with the LexLean model to edit, and installs the Prism skill there so your coding agent follows the one path. It writes only inside that folder and fetches nothing.",
   capabilities: [
     "Build, run and check self verifying Prism applications",
     "Give any file or object an identity computed from its content",
@@ -12,10 +12,10 @@ export const START = {
     "Teach your coding agent the Prism SDK through the bundled skill",
   ],
   tools: [
-    { name: "prism-code", what: "Runtime, command line and setup command. No account. Checks and proofs run on the hosted verifier unless the SDK image is on this machine." },
-    { name: "prism MCP server", what: "prism-code mcp on stdio, on this machine. Setup registers it with every agent it finds." },
-    { name: "lexlean MCP server", what: "The UOR Foundation hosted verifier at https://mcp.uor.foundation/. Setup registers it with every agent it finds. It receives source, see Hosted verifier." },
-    { name: "Prism skill", what: "Instructions and verified examples for coding agents, added by setup." },
+    { name: "prism-code", what: "Runtime, command line and init command. No account. LexLean and Lean's kernel ship in the package as WebAssembly, so check, build and verify run on this machine." },
+    { name: "prism MCP server", what: "prism-code mcp on stdio, on this machine. Optional; init does not register it." },
+    { name: "lexlean MCP server", what: "The UOR Foundation hosted verifier at https://mcp.uor.foundation/. Optional; init does not register it. It receives source, see Hosted verifier." },
+    { name: "Prism skill", what: "Instructions and verified examples for coding agents, written into the project by init." },
     { name: "Docs", what: "Plain text at /docs.md; every page has a .md twin." },
   ],
 };
