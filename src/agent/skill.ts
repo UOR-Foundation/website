@@ -1,7 +1,7 @@
 // The agent skill served for `npx skills add https://uor.foundation`.
 // The site publishes exactly one skill, `prism`: the skill/SKILL.md bundled in the prism-code npm
 // release that scripts/sync-prism-docs.mjs pulls (npm `latest`), byte for byte. It is the same file
-// `npx prism-code@latest setup` installs, so the site and the package cannot give different instructions.
+// `npx prism-code@latest init` writes into each project, so the site and the package cannot give different instructions.
 // The skills CLI reads /.well-known/agent-skills/index.json (v2, digest checked) first,
 // then /.well-known/skills/index.json (v1). Both point at the same SKILL.md bytes.
 // Build and test only: uses node:crypto, so browser code must not import this file.
@@ -39,7 +39,7 @@ export function retiredSkillMarkdown() {
     "",
     `# ${RETIRED_SKILL} (retired)`,
     "",
-    `This skill is retired. It covered prism-code 0.2.0 only and now contradicts the current release. Use the \`${SKILL_NAME}\` skill, the one bundled with prism-code: \`npx prism-code@latest setup\` installs it, and ${ORIGIN}/.well-known/agent-skills/${SKILL_NAME}/SKILL.md serves the same bytes.`,
+    `This skill is retired. It covered prism-code 0.2.0 only and now contradicts the current release. Use the \`${SKILL_NAME}\` skill, the one bundled with prism-code: \`npx prism-code@latest init\` writes it into each project, and ${ORIGIN}/.well-known/agent-skills/${SKILL_NAME}/SKILL.md serves the same bytes.`,
     "",
   ].join("\n");
 }

@@ -44,8 +44,8 @@ import { aboutMarkdown, homeMarkdown } from "@/agent/site";
 import { startCommand, siteTerms } from "@/docs/vocabulary";
 import { GOLDEN_PATH, STEPS } from "@/docs/content";
 describe("one canonical start", () => {
-  const CMD = "npx prism-code@latest setup";
-  it("every agent file opens with the setup command", () => {
+  const CMD = "npx prism-code@latest init";
+  it("every agent file opens with the init command", () => {
     for (const t of [frontDoor("# D\n", "- x"), agentsMarkdown(), homeMarkdown(), aboutMarkdown()])
       expect(t.split("\n").slice(0, 20).join("\n")).toContain(CMD);
     expect(JSON.parse(wellKnownJson()).start).toBe(CMD);
@@ -54,7 +54,7 @@ describe("one canonical start", () => {
     const all = [frontDoor("# D\n", "- x"), agentsMarkdown(), homeMarkdown(), aboutMarkdown(), wellKnownJson(), JSON.stringify([GOLDEN_PATH, STEPS])].join("\n");
     expect(all).not.toMatch(/npm install prism-code|skills add/);
   });
-  it("upstream install lines display as the setup command", () => {
+  it("upstream install lines display as the init command", () => {
     expect(startCommand("npm install prism-code@0.2.0")).toBe(CMD);
     expect(siteTerms("Run `npm install prism-code`.")).toContain(CMD);
   });
@@ -62,7 +62,7 @@ describe("one canonical start", () => {
 
 import { HOSTED } from "@/agent/site";
 describe("hosted verifier disclosure", () => {
-  it("llms.txt, agents.md and agents.json say what setup sends and who can read it", () => {
+  it("llms.txt, agents.md and agents.json say what the hosted verifier receives and who can read it", () => {
     const files = [frontDoor("# D\n", "- x"), agentsMarkdown(), wellKnownJson()];
     for (const t of files) {
       expect(t).toContain(HOSTED.url);

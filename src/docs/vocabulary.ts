@@ -86,8 +86,8 @@ export function siteTerms(md: string) {
   return startCommand(md.split(/(```[\s\S]*?```|`[^`\n]*`)/g).map((part, i) => (i % 2 ? part : prose(part))).join(""));
 }
 
-/** The one canonical start: any upstream `npm install prism-code` line shows as the setup command. */
-export const START_COMMAND = "npx prism-code@latest setup";
+/** The one canonical start: any upstream `npm install prism-code` line shows as the init command. */
+export const START_COMMAND = "npx prism-code@latest init";
 export const startCommand = (md: string) => md.replace(/npm (?:install|i)(?: --save-exact| -E| -D| --save-dev)* prism-code(?:@[\w.-]+)?/g, START_COMMAND);
 
 /** Reword upstream pages so the container equivalence stays implicit: no visible Docker wording. Prose rules never touch code spans. */

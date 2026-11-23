@@ -51,7 +51,7 @@ export const PAGES = [
 /** What leaves the machine. Stated in llms.txt, agents.md and agents.json, so an agent can decide before it sends a user's source anywhere. */
 export const HOSTED = {
   url: "https://mcp.uor.foundation/",
-  registered_by: "npx prism-code@latest setup, which adds it as the MCP server lexlean to every agent it finds (setup --dry-run prints every change first)",
+  registered_by: "nothing by default: npx prism-code@latest init writes only inside the new project folder and sends nothing. A user or agent opts in by adding this URL as an MCP server (lexlean)",
   uploads: "The files under src/ (prism/src/ in the guided build) whenever a check or proof runs without the SDK image on this machine: prism_prove and prism_build from the prism MCP server, prism-code build --check and prism-code verify --lean. Agents calling the lexlean tools directly send the drafts they write.",
   readable_by: "Anyone with the draft ID. Drafts are stored unlisted: not searchable, but not private. Put no secrets in source sent there.",
   stay_local: "--local runs checks and proofs in the SDK image on this machine instead (Docker, about 5.5 GB).",
@@ -59,7 +59,7 @@ export const HOSTED = {
 };
 const hostedSection = () => [
   "## Hosted verifier", "",
-  `Setup registers a hosted verifier run by the UOR Foundation. Registered by: ${HOSTED.registered_by}.`, "",
+  `The UOR Foundation runs an optional hosted verifier. Registered by: ${HOSTED.registered_by}.`, "",
   `- URL: ${HOSTED.url}`,
   `- What is uploaded: ${HOSTED.uploads}`,
   `- Who can read it: ${HOSTED.readable_by}`,
@@ -71,7 +71,7 @@ const hostedSection = () => [
 export const startBanner = () => [`> Start: \`${START.command}\`. Agent manual: [/agents.md](/agents.md).`, ""].join("\n");
 const startSection = () => [
   "## Start", "", START.line, "", "```sh", START.command, "```", "",
-  "Requires Node 22 or later. No account is needed. Setup also registers the hosted verifier described under Hosted verifier, which receives source when it checks or proves.", "",
+  "Requires Node 22 or later. No account is needed. Init writes only inside the new folder and fetches nothing; source leaves the machine only if you connect the optional hosted verifier described under Hosted verifier.", "",
   hostedSection(),
 ].join("\n");
 const capabilitiesSection = () => [
@@ -162,7 +162,7 @@ export function agentsMarkdown() {
     "2. Any page has a plain text twin: add `.md` to its path (for example `/docs/get-started/install.md`, `/blog/<slug>.md`).",
     "3. Machine index: [/.well-known/agents.json](/.well-known/agents.json) and [/sitemap.xml](/sitemap.xml).", "",
     "## What you can do", "",
-    `- Set up Prism and its agent skill: \`${START.command}\` (skill index: [${SKILL_INDEX}](${SKILL_INDEX})).`,
+    `- Start a Prism app with its agent skill: \`${START.command}\` (skill index: [${SKILL_INDEX}](${SKILL_INDEX})).`,
     `- What ships today: prism-code ${PRISM_CODE.version}, the npm \`latest\` release. \`npx prism-code@latest --help\` lists its commands and the [prism skill](/.well-known/agent-skills/prism/SKILL.md), copied from that release, says what each does. [/docs/reference/versions.md](/docs/reference/versions.md) lists the version of each part of Prism SDK v0.4.`,
     "- Run this first example:", "", "```ts", FIRST_EXAMPLE, "```", "",
     `- Read the code: https://github.com/${SDK_REPO}`,

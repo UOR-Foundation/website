@@ -52,7 +52,7 @@ export const DOCS_ASK = {
   title: "How can we help?",
   placeholder: "Ask anything about Prism",
   questions: [
-    "How do I set up Prism with my coding agent?",
+    "How do I start a Prism app with my coding agent?",
     "Why is my first run refused?",
     "What is proved, and what is only tested?",
     "Where does my source code go during a check?",
@@ -80,7 +80,7 @@ export const releaseStatusMarkdown = () => [
 export const pageMarkdown = (p: DocPage) => `# ${p.title}\n\n> ${p.summary}\n\n${p.availableIn ? `Available in: ${p.availableIn}\n\n` : ""}${releaseStatusMarkdown()}\n${p.body}`;
 
 export function llmsTxt(origin = "") {
-  const lines = ["# Prism documentation", "", `> Prism SDK ${SDK_VERSION}: build apps whose rules are proved by Lean, sealed into one file anyone can check before running. Start with \`npx prism-code@latest setup\`. Every command is \`npx prism-code <command>\`; there is no separate \`prism\` command.`, ""];
+  const lines = ["# Prism documentation", "", `> Prism SDK ${SDK_VERSION}: build apps whose rules are proved by Lean, sealed into one file anyone can check before running. Start with \`npx prism-code@latest init\`. Every command is \`npx prism-code <command>\`; there is no separate \`prism\` command.`, ""];
   for (const t of TABS) {
     lines.push(`## ${t.label}`, "");
     for (const p of t.groups.flatMap((g) => g.pages)) {
