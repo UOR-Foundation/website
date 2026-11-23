@@ -9,7 +9,7 @@ on:
 
 permissions:
   contents: write
-  actions: write
+  pull-requests: write
 
 concurrency:
   group: sync-prism-docs
@@ -31,14 +31,23 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/sync-prism-requests.mjs
-      - name: Commit and redeploy when the docs changed
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if git diff --quiet -- src/docs/prism.generated.ts src/docs/npm.generated.ts src/docs/requests.generated.ts; then echo "No changes."; exit 0; fi
-          git config user.name "prism-docs-sync[bot]"
-          git config user.email "actions@users.noreply.github.com"
-          git add src/docs/prism.generated.ts src/docs/npm.generated.ts src/docs/requests.generated.ts
-          git commit -m "Sync Prism docs and feature requests from PrismPM"
-          git push
-          gh workflow run deploy.yml --ref main
+      # PR-required branch rules are intentional. Never push generated source to main.
+      # GitHub-token PR runs require maintainer approval before their CI executes.
+      - name: Propose generated docs changes for review
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
+        with:
+          add-paths: |
+            src/docs/prism.generated.ts
+            src/docs/npm.generated.ts
+            src/docs/requests.generated.ts
+          branch: automation/sync-prism-docs
+          base: main
+          title: "docs(sync): refresh Prism docs and feature requests"
+          commit-message: "docs(sync): refresh generated Prism documentation"
+          delete-branch: true
+          body: |
+            Automated, generated-only update from the scheduled Prism docs sync.
+            Review the upstream content and source-bound generated diff.
+            GitHub-token-authored PR checks may require maintainer approval to run.
+            Do not merge until the exact PR head passes site / test and build.
+            Main push will trigger the existing deployment automatically.
