@@ -224,6 +224,63 @@
       </div></section>
     </main>
 
+    <main data-page="blog" hidden>
+      <section class="wrap page-top blog-top">
+        <p class="eyebrow" data-text="blog.label"></p>
+        <h1 class="as-section" data-text="blog.title"></h1>
+        <div class="filters" id="filters" role="tablist" aria-label="Categories" data-list></div>
+        <div class="entries" id="entries" data-list></div>
+      </section>
+    </main>
+
+    <main data-page="post" hidden>
+      <section class="wrap post-page">
+        <a class="back" data-href="back.href"><span aria-hidden="true">←</span> <span data-text="back.label"></span></a>
+        <article class="article">
+          <p class="category article-meta"><span data-text="post.category"></span><span class="dot">·</span><span class="dim" data-text="post.date"></span><span class="dot">·</span><span class="dim" data-text="post.read"></span></p>
+          <h1 class="article-title" data-text="post.title"></h1>
+          <p class="body article-summary" data-text="post.summary"></p>
+        </article>
+        <div class="article-cover"><div id="post-cover"></div></div>
+        <div class="article prose" id="prose" data-list></div>
+        <nav class="article neighbours">
+          <a class="neighbour" id="newer" data-href="newer.href"><span class="neighbour-label"><span aria-hidden="true">←</span> <span data-text="newer.label"></span></span><span class="neighbour-title" data-text="newer.title"></span></a>
+          <a class="neighbour right" id="older" data-href="older.href"><span class="neighbour-label"><span data-text="older.label"></span> <span aria-hidden="true">→</span></span><span class="neighbour-title" data-text="older.title"></span></a>
+        </nav>
+      </section>
+    </main>
+
+    <main data-page="agents" hidden>
+      <section class="wrap page-top">
+        <p class="eyebrow" data-text="lead.label"></p>
+        <h1 data-text="lead.title"></h1>
+        <p class="lead left" data-text="lead.line"></p>
+        <div class="refs" id="actions" data-list></div>
+        <pre class="prompt" data-text="lead.prompt"></pre>
+      </section>
+      <section class="sec"><div class="wrap">
+        <p class="eyebrow" data-text="steps.label"></p>
+        <h2 data-text="steps.title"></h2>
+        <div class="cards four" id="moves" data-list></div>
+      </div></section>
+      <section class="sec"><div class="wrap">
+        <p class="eyebrow" data-text="places.label"></p>
+        <h2 data-text="places.title"></h2>
+        <div class="cards three" id="places" data-list></div>
+      </div></section>
+      <section class="sec"><div class="wrap">
+        <p class="eyebrow" data-text="wall.label"></p>
+        <h2 data-text="wall.title"></h2>
+        <p class="body after-title" data-text="wall.empty"></p>
+      </div></section>
+      <section class="sec"><div class="wrap">
+        <p class="eyebrow" data-text="better.label"></p>
+        <h2 data-text="better.title"></h2>
+        <p class="body after-title" data-text="better.line"></p>
+        <a class="button primary top-cta" data-href="better.cta.href"><span data-text="better.cta.label"></span><svg class="out" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </div></section>
+    </main>
+
     <footer>
       <div class="wrap wordmark-wrap">
         <div class="wordmark-row">

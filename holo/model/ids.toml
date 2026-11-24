@@ -36,15 +36,15 @@ spec = "template/2"
 id = "SITE-01"
 level = "build"
 suite = "site"
-statement = "The site routes a request to the home page exactly when the request is the one byte path /"
-theorems = ["Site.home_exactly_root", "Site.home_served"]
+statement = "The site answers the home page exactly at its own path /: that path alone sets its flag, no other page's flag is set with it, and the router picks it when its flag alone is set"
+theorems = ["Site.home_exactly_root", "Site.home_alone", "Site.home_picked"]
 
 [[id]]
 id = "SITE-02"
 level = "build"
 suite = "site"
-statement = "The site answers not found to every request that is not the path of a page it holds"
-theorems = ["Site.unknown_refused"]
+statement = "The site answers not found to a request that is no page's path: with no flag set the router picks no page, and a flag is set only at its own page's path"
+theorems = ["Site.none_picked", "Site.home_exactly_root", "Site.about_exactly_path", "Site.framework_exactly_path", "Site.agents_exactly_path", "Site.blog_exactly_path", "Site.post01_exactly_path", "Site.post02_exactly_path", "Site.post03_exactly_path", "Site.post04_exactly_path", "Site.post05_exactly_path", "Site.post06_exactly_path", "Site.post07_exactly_path", "Site.post08_exactly_path", "Site.post09_exactly_path", "Site.post10_exactly_path", "Site.post11_exactly_path"]
 failure = "not found"
 negative = "SITE-02"
 
@@ -52,12 +52,33 @@ negative = "SITE-02"
 id = "SITE-03"
 level = "build"
 suite = "site"
-statement = "The site routes a request to the about page exactly when the request is the seven byte path /about/"
-theorems = ["Site.about_exactly_path", "Site.about_served"]
+statement = "The site answers the about page exactly at its own path /about/: that path alone sets its flag, no other page's flag is set with it, and the router picks it when its flag alone is set"
+theorems = ["Site.about_exactly_path", "Site.about_alone", "Site.about_picked"]
 
 [[id]]
 id = "SITE-04"
 level = "build"
 suite = "site"
-statement = "The site routes a request to the framework page exactly when the request is the eleven byte path /framework/"
-theorems = ["Site.framework_exactly_path", "Site.framework_served"]
+statement = "The site answers the framework page exactly at its own path /framework/: that path alone sets its flag, no other page's flag is set with it, and the router picks it when its flag alone is set"
+theorems = ["Site.framework_exactly_path", "Site.framework_alone", "Site.framework_picked"]
+
+[[id]]
+id = "SITE-05"
+level = "build"
+suite = "site"
+statement = "The site answers the agents page exactly at its own path /agents/: that path alone sets its flag, no other page's flag is set with it, and the router picks it when its flag alone is set"
+theorems = ["Site.agents_exactly_path", "Site.agents_alone", "Site.agents_picked"]
+
+[[id]]
+id = "SITE-06"
+level = "build"
+suite = "site"
+statement = "The site answers the blog index exactly at its own path /blog/: that path alone sets its flag, no other page's flag is set with it, and the router picks it when its flag alone is set"
+theorems = ["Site.blog_exactly_path", "Site.blog_alone", "Site.blog_picked"]
+
+[[id]]
+id = "SITE-07"
+level = "build"
+suite = "site"
+statement = "The site answers each of the eleven blog posts it holds exactly at that post's own path: that path alone sets its flag, no other page's flag is set with it, and the router picks it when its flag alone is set"
+theorems = ["Site.post01_exactly_path", "Site.post01_alone", "Site.post01_picked", "Site.post02_exactly_path", "Site.post02_alone", "Site.post02_picked", "Site.post03_exactly_path", "Site.post03_alone", "Site.post03_picked", "Site.post04_exactly_path", "Site.post04_alone", "Site.post04_picked", "Site.post05_exactly_path", "Site.post05_alone", "Site.post05_picked", "Site.post06_exactly_path", "Site.post06_alone", "Site.post06_picked", "Site.post07_exactly_path", "Site.post07_alone", "Site.post07_picked", "Site.post08_exactly_path", "Site.post08_alone", "Site.post08_picked", "Site.post09_exactly_path", "Site.post09_alone", "Site.post09_picked", "Site.post10_exactly_path", "Site.post10_alone", "Site.post10_picked", "Site.post11_exactly_path", "Site.post11_alone", "Site.post11_picked"]

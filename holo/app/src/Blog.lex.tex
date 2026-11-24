@@ -1,0 +1,1660 @@
+\begin{lexlean}{Blog}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Lines}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: indexLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "page=blog"
+    (cons "blog.label=Blog"
+    (cons "blog.title=Writing."
+    (cons "blog.all=All"
+    (cons "entry.1.title=Prism SDK v0.4: Describe It Once. Run It Anywhere."
+    (cons "entry.1.category=Engineering"
+    (cons "entry.1.date=November 12, 2026"
+    (cons "entry.1.summary=Prism SDK v0.4 is here. Every app is declared in one LexLean spec, formally verified in Lean, and all of its code and screens are generated from it. The same result on any machine, serverless and self verifying."
+    (cons "entry.1.href=/blog/prism-sdk-v0-4/"
+    (cons "entry.1.image=prism-sdk-v0-4"
+    (cons "entry.2.title=Write It Once. Read It, Prove It, Run It."
+    (cons "entry.2.category=Engineering"
+    (cons "entry.2.date=October 27, 2026"
+    (cons "entry.2.summary=LexLean v0.4 is here. Write an idea once in plain, precise English and get a readable paper, a machine checked proof and a working program that provably say the same thing."
+    (cons "entry.2.href=/blog/lexlean-v0-4/"
+    (cons "entry.2.image=lexlean-v0-4"
+    (cons "entry.3.title=Same Data, Different Bytes: Integrity Checks That Survive Reserialization"
+    (cons "entry.3.category=Open Research"
+    (cons "entry.3.date=October 21, 2026"
+    (nil String))))))))))))))))))))
+}
+
+definition{
+  name: indexLine2,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (prim utf8_encode "entry.3.summary=Joint research with MIT Project NANDA, accepted at IEEE TPS ISA 2026. A serialization invariant identifier lifts agent verification of equivalent reencodings from 28.5" : Bytes) (prim append 0x25 (prim append (prim utf8_encode " to 98.8" : Bytes) (prim append 0x25 (prim append (prim utf8_encode "." : Bytes) 0x0a : Bytes) : Bytes) : Bytes) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: indexLines3,
+  parameters: [],
+  result: (List String),
+  body: (cons "entry.3.href=/blog/serialization-invariant-integrity/"
+    (cons "entry.3.image=serialization-invariant-integrity"
+    (cons "entry.4.title=Agents don't need more pages. They need objects they can trust."
+    (cons "entry.4.category=Field Notes"
+    (cons "entry.4.date=August 10, 2026"
+    (cons "entry.4.summary=Notes from the Project NANDA workshop at Stanford. Today's agentic web is file oriented. Structural addressing gives agents objects they can identify, verify, route, and act on."
+    (cons "entry.4.href=/blog/object-internet-nanda/"
+    (cons "entry.4.image=object-internet-nanda"
+    (cons "entry.5.title=The Path to Sustainable AI: Notes from the Uganda Deep Tech Summit"
+    (cons "entry.5.category=Field Notes"
+    (cons "entry.5.date=May 6, 2026"
+    (cons "entry.5.summary=Alex Flom represented the UOR Foundation in Kampala. The pitch: compute once, lookup forever. AI that runs on devices people already own, with data that stays local."
+    (cons "entry.5.href=/blog/sustainable-ai-uganda/"
+    (cons "entry.5.image=sustainable-ai-uganda"
+    (cons "entry.6.title=uor-foundation v0.3.1 is live on crates.io"
+    (cons "entry.6.category=Engineering"
+    (cons "entry.6.date=May 5, 2026"
+    (cons "entry.6.summary=The complete UOR Foundation vocabulary as typed Rust traits. 34 namespaces, 471 classes, 948 properties, plus the uor! macro. One line to install: cargo add uor-foundation."
+    (cons "entry.6.href=/blog/uor-foundation-v0-3-1/"
+    (cons "entry.6.image=uor-foundation-v0-3-1"
+    (cons "entry.7.title=A Universal Data Fingerprint for Your AI Agent"
+    (cons "entry.7.category=Standards"
+    (cons "entry.7.date=April 21, 2026"
+    (cons "entry.7.summary=Two agents, one verifiable identifier. UOR derives a 256 bit fingerprint from canonical structure. same object, same hash, in any language or runtime."
+    (cons "entry.7.href=/blog/universal-data-fingerprint/"
+    (cons "entry.7.image=universal-data-fingerprint"
+    (cons "entry.8.title=What If Every Piece of Data Had One Permanent Address?"
+    (cons "entry.8.category=Open Research"
+    (cons "entry.8.date=February 19, 2026"
+    (cons "entry.8.summary=The open specification is live. Browse the full framework, review the architecture, and start building."
+    (cons "entry.8.href=/blog/uor-framework-launch/"
+    (cons "entry.8.image=uor-framework-launch"
+    (cons "entry.9.title=Unveiling a Universal Mathematical Language"
+    (cons "entry.9.category=Open Research"
+    (cons "entry.9.date=October 10, 2025"
+    (cons "entry.9.summary=A breakthrough that reveals the hidden order behind nature's most complex systems and could reshape the future of open science, next generation AI, and quantum computing."
+    (cons "entry.9.href=/blog/universal-mathematical-language/"
+    (cons "entry.9.image=universal-mathematical-language"
+    (cons "entry.10.title=UOR: Building the Internet's Knowledge Graph"
+    (cons "entry.10.category=Vision"
+    (cons "entry.10.date=December 21, 2023"
+    (cons "entry.10.summary=How a single addressing system could turn the internet into a structured, navigable knowledge graph."
+    (cons "entry.10.href=/blog/building-the-internets-knowledge-graph/"
+    (cons "entry.10.image=building-the-internets-knowledge-graph"
+    (cons "entry.11.title=The UOR Framework: Everything Is an Object"
+    (cons "entry.11.category=Origin"
+    (cons "entry.11.date=July 13, 2022"
+    (cons "entry.11.summary=The original framework introduction. Universal Object Reference reframes information systems around content derived addresses, attribute queries, and embedded runtimes."
+    (nil String)))))))))))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: indexLines4,
+  parameters: [],
+  result: (List String),
+  body: (cons "entry.11.href=/blog/uor-framework-origin/"
+    (cons "entry.11.image=uor-framework-origin"
+    (nil String)))
+}
+
+definition{
+  name: indexHead,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (Lines::joinLines (indexLines1)) (prim append (indexLine2) (prim append (Lines::joinLines (indexLines3)) (Lines::joinLines (indexLines4)) : Bytes) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post01HeadLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "page=post"
+    (cons "post.title=Prism SDK v0.4: Describe It Once. Run It Anywhere."
+    (cons "post.category=Engineering"
+    (cons "post.date=November 12, 2026"
+    (cons "post.read=6 min read"
+    (cons "post.summary=Prism SDK v0.4 is here. Every app is declared in one LexLean spec, formally verified in Lean, and all of its code and screens are generated from it. The same result on any machine, serverless and self verifying."
+    (cons "post.image=prism-sdk-v0-4"
+    (cons "back.label=All posts"
+    (cons "back.href=/blog/"
+    (cons "older.label=Older"
+    (cons "older.title=Write It Once. Read It, Prove It, Run It."
+    (cons "older.href=/blog/lexlean-v0-4/"
+    (nil String)))))))))))))
+}
+
+definition{
+  name: post01Head,
+  parameters: [],
+  result: Bytes,
+  body: (Lines::joinLines (post01HeadLines1)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post01BodyLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "For years, the way to make software behave the same everywhere was to pack it in a box. Docker made that box famous: put the app and everything it needs inside, and it runs the same on any machine."
+    (cons ""
+    (cons "That solved shipping. It did not solve trust. You still could not tell, from the box, whether the software does what it claims."
+    (cons ""
+    (cons "**Prism SDK v0.4** takes the next step. It does not just package software. It packages the proof of what the software is."
+    (cons ""
+    (cons "## The problem: code nobody can check"
+    (cons ""
+    (cons "AI now writes code faster than any person can review it. Every edit is a fresh chance for a bug, a security hole or quiet drift from what was intended. And the same code can behave a little differently from one machine to the next."
+    (cons ""
+    (cons "Reviews and tests help, but they are belief, not evidence. As agents build more of our software, belief is not enough."
+    (cons ""
+    (cons "## Why now: the field is saying the same thing"
+    (cons ""
+    (cons "This is not only our view. Over the past year, the people closest to frontier AI have reached the same conclusion: as machines write more code, proof has to replace hope."
+    (cons ""
+    (cons "- **Anthropic: AI finds bugs faster than we can fix them.** In October 2026, Anthropic's research team, working with Theorem, used Claude to prove security properties in [123 real open source libraries](https://www.anthropic.com/research/formal-verification), right down to the machine code. Along the way it found bugs that had survived trillions of automated test runs. Their warning is blunt: AI can now find and exploit bugs with ease, so the usual defenses are no longer enough, and we need ways to **prove** code is free of them."
+    (cons "- **Proof used to cost twenty years. AI is collapsing that cost.** The seL4 operating system core took two person years to write and twenty to prove correct. Martin Kleppmann, the Cambridge researcher behind *Designing Data Intensive Applications*, predicts that [AI will make formal verification go mainstream](https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html): the same models that write code can now write the proofs, and the proof checker catches them when they are wrong."
+    (cons "- **The industry is building shared foundations.** [CSLib](https://www.sdu.dk/en/forskning/form/news/cslib), a new international effort with Google DeepMind, Amazon, Stanford and the Lean FRO (the nonprofit behind Lean), aims to turn formal methods into reusable infrastructure for everyday software built with AI."
+    (cons "- **A proof is only as good as what it proves.** *Science* reported in October 2026 that [AI generated Lean proofs sometimes quietly weaken](https://www.science.org/content/article/ai-shaking-math-can-its-proofs-be-trusted) the claims they were meant to prove. The checker confirms the math. It cannot tell whether the statement matches what a person meant."
+    (cons ""
+    (cons "Put together, the picture is clear. Proofs are becoming cheap. Code written by AI is becoming the norm. And the weak point moves to the **specification**: the description of what the software is supposed to do. If that description is buried in code no one reads, or translated by a model that drifts, the proof protects the wrong thing."
+    (cons ""
+    (cons "That is exactly the gap Prism is built to close."
+    (cons ""
+    (cons "## The idea: describe it once, generate everything else"
+    (cons ""
+    (cons "With Prism, every AI system or app is declared in one place: a **LexLean spec**. A spec is a precise description of what the app does, written in a careful, English like language where every word has one fixed meaning."
+    (cons ""
+    (cons "That spec is **formally verified in Lean**. Lean is a proof checker: software that checks an argument one step at a time and rejects anything that does not follow. If the spec claims something, Lean has checked it."
+    (cons ""
+    (cons "Because the spec is written in plain, precise language, a person can read it and see exactly what was proved: no hidden translation step where meaning can slip."
+    (cons ""
+    (cons "Everything else is a **projection** of the spec, meaning it is generated from it, the way a shadow is cast by an object:"
+    (cons ""
+    (cons "```text"
+    (cons "LexLean spec (proved in Lean)"
+    (cons "  -> Code (Rust crate, Wasm)"
+    (cons "  -> Interface (the app's screens)"
+    (cons "  -> Proof (checked by Lean)"
+    (cons "  -> Fingerprint (identity from content)"
+    (cons "```"
+    (cons ""
+    (cons "The code is not written by hand. The screens are not written by hand. They are produced from the spec, and they come with evidence that they say the same thing."
+    (cons ""
+    (cons "## The agent edits the spec, never the code"
+    (cons ""
+    (cons "This changes what an AI agent actually does. The agent (the language model) only writes and edits the LexLean spec. It never touches the generated code."
+    (nil String)))))))))))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: post01BodyLines2,
+  parameters: [],
+  result: (List String),
+  body: (cons ""
+    (cons "```text"
+    (cons "AI agent --edits--> Spec"
+    (cons "AI agent --never--> Code"
+    (cons "Spec --generates--> Code"
+    (cons "```"
+    (cons ""
+    (cons "Here is the shape of it. The spec is the part you and your agent work on:"
+    (cons ""
+    (cons "```text"
+    (cons "# You edit this: the spec (Calculator.lex.tex)"
+    (cons "Calculating applies an operation to two numbers."
+    (cons "Adding 20 and 22 gives 42."
+    (cons "```"
+    (cons ""
+    (cons "The rest is generated, and nobody edits it:"
+    (cons ""
+    (cons "```rust"
+    (cons "// Generated from the spec. Never touched by hand."
+    (cons "use prism_calculator::{calculate, Operation};"
+    (cons ""
+    (cons "assert_eq!(calculate(Operation::Add, 20, 22), Ok(42));"
+    (cons "```"
+    (cons ""
+    (cons "The result is software that stays **lean**, because there is one small source instead of piles of code; **fast**, because the generated program is compiled Rust and WebAssembly; and **secure**, because nothing reaches the program without passing the proof checker first."
+    (cons ""
+    (cons "## The same result on every machine"
+    (cons ""
+    (cons "Because the code is a pure projection of a proved spec, building it is fully **deterministic**: the same spec always produces exactly the same bytes. Those bytes get a fingerprint computed from their content."
+    (cons ""
+    (cons "```text"
+    (cons "Phone at the edge : same spec -> same bytes -> same fingerprint"
+    (cons "Laptop            : same spec -> same bytes -> same fingerprint"
+    (cons "Cloud server      : same spec -> same bytes -> same fingerprint"
+    (cons "```"
+    (cons ""
+    (cons "A phone at the edge, a laptop and a cloud server all arrive at the same fingerprint. If even one byte differs, the fingerprint changes completely, so a difference can never hide."
+    (cons ""
+    (cons "## The evolution of Docker"
+    (cons ""
+    (cons "Prism keeps the ideas that made Docker work and adds the one it was missing: proof."
+    (cons ""
+    (cons "| Docker | Prism | What changes |"
+    (cons "|---|---|---|"
+    (cons "| Dockerfile | LexLean spec (the model) | The recipe is proved, not just followed |"
+    (cons "| Image | Holo | A sealed app that carries its own evidence |"
+    (cons "| Container | Instance | A running copy that checks itself first |"
+    (cons "| Registry | Registry | Packages identified by their content |"
+    (nil String)))))))))))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: post01BodyLines3,
+  parameters: [],
+  result: (List String),
+  body: (cons "| `docker build` | `prism build` | Builds are reproducible byte for byte |"
+    (cons "| Trust the publisher | Check the fingerprint | Anyone can verify, anywhere |"
+    (cons ""
+    (cons "Docker made software portable. Prism makes it portable **and provable**."
+    (cons ""
+    (cons "## Serverless and self verifying"
+    (cons ""
+    (cons "A Prism app needs no server and no account to prove itself. A **holo**, the packaged app, carries its own fingerprints and evidence. When it loads, it recomputes them and refuses to run if anything changed."
+    (cons ""
+    (nil String))))))))))
+}
+
+definition{
+  name: post01BodyLine4,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (prim utf8_encode "- **100" : Bytes) (prim append 0x25 (prim append (prim utf8_encode " serverless.** Checks run where the app runs: in the browser, on a device, or in the cloud." : Bytes) 0x0a : Bytes) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post01BodyLines5,
+  parameters: [],
+  result: (List String),
+  body: (cons "- **Self verifying.** The app proves its own identity every time it starts."
+    (cons "- **No middleman.** No registry you have to trust, no service that has to stay online."
+    (cons ""
+    (cons "## What ships in v0.4"
+    (cons ""
+    (cons "- **One source of truth.** An app is a single LexLean spec plus a lock file. Nothing else defines its behavior."
+    (cons "- **Proved before it is built.** LexLean turns the spec into Lean, and Lean checks every proof."
+    (cons "- **Generated targets.** A Rust crate, a WebAssembly core, a portable interface and a browser app, all from the same spec."
+    (cons "- **Holo packages.** A sealed app file that bundles the code, the interface and its evidence."
+    (cons "- **Check, build, verify.** Three commands. Only `verify` may say something is verified."
+    (cons "- **A complete example.** A calculator built end to end from one spec, with a published reference app."
+    (cons ""
+    (cons "Prism publishes its release status openly on GitHub, including what is still in progress. It never claims more than its evidence shows."
+    (cons ""
+    (cons "## Start in one command"
+    (cons ""
+    (cons "```sh"
+    (cons "npx prism-code@latest init"
+    (cons "```"
+    (cons ""
+    (cons "This starts a Prism app from the canonical template and writes the Prism skill into the project, so your coding agent knows the one path. From there, ask your agent to describe an app, and let Prism generate the rest."
+    (cons ""
+    (cons "- Read the [docs](https://uor.foundation/docs/)"
+    (cons "- Explore [PrismPM on GitHub](https://github.com/UOR-Foundation/PrismPM)"
+    (cons "- Join the community on [Discord](https://discord.gg/U7EAUXFTVF)"
+    (nil String))))))))))))))))))))))))))
+}
+
+definition{
+  name: post01Body,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (Lines::joinLines (post01BodyLines1)) (prim append (Lines::joinLines (post01BodyLines2)) (prim append (Lines::joinLines (post01BodyLines3)) (prim append (post01BodyLine4) (Lines::joinLines (post01BodyLines5)) : Bytes) : Bytes) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post02HeadLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "page=post"
+    (cons "post.title=Write It Once. Read It, Prove It, Run It."
+    (cons "post.category=Engineering"
+    (cons "post.date=October 27, 2026"
+    (cons "post.read=5 min read"
+    (cons "post.summary=LexLean v0.4 is here. Write an idea once in plain, precise English and get a readable paper, a machine checked proof and a working program that provably say the same thing."
+    (cons "post.image=lexlean-v0-4"
+    (cons "back.label=All posts"
+    (cons "back.href=/blog/"
+    (cons "newer.label=Newer"
+    (cons "newer.title=Prism SDK v0.4: Describe It Once. Run It Anywhere."
+    (cons "newer.href=/blog/prism-sdk-v0-4/"
+    (cons "older.label=Older"
+    (cons "older.title=Same Data, Different Bytes: Integrity Checks That Survive Reserialization"
+    (cons "older.href=/blog/serialization-invariant-integrity/"
+    (nil String))))))))))))))))
+}
+
+definition{
+  name: post02Head,
+  parameters: [],
+  result: Bytes,
+  body: (Lines::joinLines (post02HeadLines1)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post02BodyLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "Most software comes with two stories. One is the paper or report that explains what the program is supposed to do. The other is the code that actually runs. People read the first and trust the second, and almost nobody can check that the two really match."
+    (cons ""
+    (cons "**LexLean** closes that gap. You write your idea once, in plain, carefully structured English. From that single source, LexLean produces a document you can read, a proof a computer can check, and a program you can run, and it shows that all three say exactly the same thing."
+    (cons ""
+    (cons "Version 0.4 is out today, and you can try the result below."
+    (cons ""
+    (cons "## Why this matters"
+    (cons ""
+    (cons "When a paper says \"this model always returns a digit from 0 to 9\", you are taking someone's word for it. When the code is rewritten, optimized or translated into another language, every step is a new chance for the story and the behavior to drift apart."
+    (cons ""
+    (cons "The usual fixes are reviews, tests and good intentions. They help, but they are belief, not evidence. LexLean is built around a stricter idea: **a claim only counts if a machine has checked it, and anyone can check it again.**"
+    (cons ""
+    (cons "## How it works"
+    (cons ""
+    (cons "You write in a controlled language that reads like English but has a fixed, precise meaning, a little like a legal contract where every word is defined. Because nothing is ambiguous, LexLean never has to guess what you meant. From that one source it produces:"
+    (cons ""
+    (cons "- **A paper.** A clean, readable document, generated fresh from your source rather than copied, so it cannot fall out of date."
+    (cons "- **A proof.** A program for Lean, a widely used proof checker: software that checks a mathematical argument one step at a time and rejects anything that does not follow."
+    (cons "- **A program.** Working Rust code, a fast and widely used programming language, ready to deploy."
+    (cons ""
+    (cons "Each translation step comes with a **certificate**: machine checked evidence that nothing changed meaning along the way. The paper you read, the proof that was checked and the program that runs are tied together, link by link."
+    (cons ""
+    (cons "## Evidence, not belief"
+    (cons ""
+    (cons "LexLean is strict about what it will say about itself."
+    (cons ""
+    (cons "- Only the `verify` command runs the real proof checker and writes a tamper evident record. The everyday `check` and `build` commands never claim that anything is verified."
+    (cons "- Every claim the project makes is backed by an automated test. If a test is weakened or removed, the release fails."
+    (cons "- What is still missing is reported openly. Version 0.4 does not claim to meet the full specification; that is reserved for version 1.0."
+    (cons ""
+    (cons "## What is new in v0.4"
+    (cons ""
+    (cons "Earlier versions focused on proving mathematical statements. Version 0.4 moves into **real programs**: you can now write substantial software in the controlled language and turn it into certified Rust. Parts of LexLean's own compiler are already written in LexLean and pass the same checks, with the rest planned for coming releases."
+    (cons ""
+    (cons "The release adds:"
+    (cons ""
+    (cons "- **A richer language.** Nested data, functions you can pass around, loops that are proven to finish, and predictable lists, maps and graphs."
+    (cons "- **Certified Rust.** Certificates that link your source, an intermediate step and the final Rust code."
+    (cons "- **Proven best answers.** A program may only claim it found the best possible result when there is a proof behind it."
+    (cons "- **Checked models.** Rules, scoring systems and small neural networks, each with a contract the machine verifies."
+    (cons "- **Safe reasoning systems.** Rule based systems with proven safety properties."
+    (cons "- **Text and language model parts** with an audited guarantee that a prompt can never be run as code."
+    (cons "- **A standard library**, including the SHA 256 fingerprint function, checked against official US government (NIST) test values."
+    (cons "- **Trustworthy releases.** Checksums, a full list of ingredients and a container that anyone can use to verify the release again."
+    (cons ""
+    (cons "## See it work: a digit reader you can check"
+    (cons ""
+    (cons "The clearest example of v0.4 is a small handwriting reader. It recognizes digits drawn by hand, a classic test known as MNIST, using a compact model of about 6,000 numbers."
+    (nil String)))))))))))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: post02BodyLines2,
+  parameters: [],
+  result: (List String),
+  body: (cons ""
+    (cons "The entire model is written in LexLean's controlled language; nothing else implements it. Draw a digit below and it is read live, entirely in your browser."
+    (cons ""
+    (cons "[Try the live digit reader](https://uor.foundation/blog/lexlean-v0-4/mnist-demo.html)"
+    (cons ""
+    (cons "Before it runs, the page recomputes the program's fingerprint, a short code that changes completely if even one byte changes. If the fingerprint does not match the certified program, the page refuses to run."
+    (cons ""
+    (cons "From that one source, LexLean derived:"
+    (cons ""
+    (cons "- **Fingerprinted weights.** The model's numbers are stored under their SHA 256 fingerprints, with a proof that the decoded numbers match those bytes exactly."
+    (cons "- **A checked run.** A step by step, machine checked calculation on a real test image."
+    (cons "- **A proven contract.** The input must be 784 bytes (a 28 by 28 image), and the output is always a digit from 0 to 9."
+    (cons "- **Linked certificates** from source to intermediate step to Rust."
+    (cons "- **A standalone Rust package** with no outside dependencies that can be verified again offline, without the source, without Lean and without a network connection."
+    (cons ""
+    (cons "## The honest scorecard"
+    (cons ""
+    (cons "| | What it covers | Status |"
+    (cons "|---|---|---|"
+    (cons "| **Proved** | The contract, the step by step run on one image, decoding of the stored numbers, and the certificates from source to Rust | Machine checked |"
+    (nil String)))))))))))))))))))))
+}
+
+definition{
+  name: post02BodyLine3,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (prim utf8_encode "| **Measured** | 98.92" : Bytes) (prim append 0x25 (prim append (prim utf8_encode " accuracy on all 10,000 test images, identical to the industry standard runtime (onnxruntime) | Gated by tests |" : Bytes) 0x0a : Bytes) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post02BodyLines4,
+  parameters: [],
+  result: (List String),
+  body: (cons "| **Measured** | About 8.7 ms per image versus about 66 µs for onnxruntime | Reported only |"
+    (cons "| **Not proved** | That internal running totals never overflow | Checked at every step instead |"
+    (cons ""
+    (cons "This is a demonstration of correctness, not speed, and the project says so itself."
+    (cons ""
+    (cons "## How it compares"
+    (cons ""
+    (cons "There are other serious tools for trustworthy software, and they solve different problems."
+    (cons ""
+    (cons "- **Proof assistants** such as Lean, Coq and Isabelle are tools you write proofs inside. LexLean uses Lean as its checker, rather than competing with it."
+    (cons "- **Languages with built in contracts** such as Dafny and F\\* let you write code with rules attached and try to prove those rules automatically. They are more flexible and more mature, and F\\* already secures widely used encryption software."
+    (cons "- **LexLean** trades that freedom for a closed, precise language. There is no back door and no guessing, so every result can be reproduced byte for byte. And it is the only one that produces the readable paper from the same source as the proof and the program."
+    (cons ""
+    (cons "LexLean is still early. Its language is deliberately small, it is slower than established runtimes, and it is not yet at 1.0. Its strength is the complete, auditable chain: **one document, from which the paper, the proof and the program are all generated and bound together, and which never claims more than its evidence shows.**"
+    (cons ""
+    (cons "## Try it"
+    (cons ""
+    (cons "- Explore the project on GitHub: [LexLean](https://github.com/UOR-Foundation/LexLean)"
+    (cons "- See the full digit reader example: [MNIST](https://github.com/UOR-Foundation/MNIST)"
+    (cons "- Share questions and feedback with the community on [Discord](https://discord.gg/U7EAUXFTVF)"
+    (nil String)))))))))))))))))))))
+}
+
+definition{
+  name: post02Body,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (Lines::joinLines (post02BodyLines1)) (prim append (Lines::joinLines (post02BodyLines2)) (prim append (post02BodyLine3) (Lines::joinLines (post02BodyLines4)) : Bytes) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post03HeadLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "page=post"
+    (cons "post.title=Same Data, Different Bytes: Integrity Checks That Survive Reserialization"
+    (cons "post.category=Open Research"
+    (cons "post.date=October 21, 2026"
+    (cons "post.read=4 min read"
+    (nil String))))))
+}
+
+definition{
+  name: post03HeadLine2,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (prim utf8_encode "post.summary=Joint research with MIT Project NANDA, accepted at IEEE TPS ISA 2026. A serialization invariant identifier lifts agent verification of equivalent reencodings from 28.5" : Bytes) (prim append 0x25 (prim append (prim utf8_encode " to 98.8" : Bytes) (prim append 0x25 (prim append (prim utf8_encode "." : Bytes) 0x0a : Bytes) : Bytes) : Bytes) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post03HeadLines3,
+  parameters: [],
+  result: (List String),
+  body: (cons "post.image=serialization-invariant-integrity"
+    (cons "back.label=All posts"
+    (cons "back.href=/blog/"
+    (cons "newer.label=Newer"
+    (cons "newer.title=Write It Once. Read It, Prove It, Run It."
+    (cons "newer.href=/blog/lexlean-v0-4/"
+    (cons "older.label=Older"
+    (cons "older.title=Agents don't need more pages. They need objects they can trust."
+    (cons "older.href=/blog/object-internet-nanda/"
+    (nil String))))))))))
+}
+
+definition{
+  name: post03Head,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (Lines::joinLines (post03HeadLines1)) (prim append (post03HeadLine2) (Lines::joinLines (post03HeadLines3)) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post03BodyLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "**New joint research from [MIT Project NANDA](https://www.projectnanda.org/) and the UOR Foundation.** When AI agents pass data to each other, the receiver needs a simple answer: is this the data the owner published? The paper [_Same Data, Different Bytes_](https://arxiv.org/abs/2610.24916) by Jin Gao and Maura Clark, accepted at the NANDA Workshop at IEEE TPS ISA 2026, shows how to answer it reliably, even after the data has been reformatted along the way."
+    (cons ""
+    (cons "## A mismatch tells you nothing"
+    (cons ""
+    (cons "A checksum is a fingerprint of bytes, not of meaning. Write `34` as `34.0` and the checksum changes, exactly as if the value had become `43`. The receiving agent sees two identical alarms and cannot tell a harmless reformat from a real change. So it either rejects good data or learns to ignore warnings."
+    (cons ""
+    (cons "This happens constantly in agent networks. Agents generate output, tools parse and resave JSON, and every step can change how numbers and text are written without changing what they mean. Data catalogs such as [DataFacts](https://arxiv.org/abs/2606.26211) already sort keys and strip whitespace before hashing, but different number formats and Unicode forms still break the match."
+    (cons ""
+    (cons "| Copy | Data | Checksum | Invariant identifier |"
+    (cons "| --- | --- | --- | --- |"
+    (cons "| Owner's reference | {\"age\": 34} | Reference | Reference |"
+    (cons "| Copy A: reencoded | {\"age\": 34.0} | Mismatch | Match |"
+    (cons "| Copy B: altered | {\"age\": 43} | Mismatch | Mismatch |"
+    (cons ""
+    (cons "## The method in four steps"
+    (cons ""
+    (cons "The same steps run on the owner's data and on the received copy. If the two results match, the data is the same under clearly written rules."
+    (cons ""
+    (cons "1. **Read exactly.** Parse the JSON and keep every number as its exact decimal value, so `0.1`, `0.10` and `1e-1` are the same number."
+    (cons "2. **Normalize text.** Convert every string and key to [Unicode NFC](https://unicode.org/reports/tr15/), so visually identical characters are stored identically."
+    (cons "3. **Write one way.** Serialize with the JSON Canonicalization Scheme ( [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785)), then read it back and confirm no number lost precision."
+    (cons "4. **Hash.** Take the SHA 256 of those bytes. That is the identifier."
+    (cons ""
+    (cons "### Treated as the same"
+    (cons ""
+    (cons "- **Formatting**: Whitespace, key order"
+    (cons "- **Integers**: 64 vs 64.0"
+    (cons "- **Trailing zeros**: 21.5 vs 21.500"
+    (cons "- **Exponents**: 0.0000001 vs `1e-7`"
+    (cons "- **Unicode**: Composed vs decomposed é"
+    (cons "- **Escapes**: \"a\" vs \"\\\\u0061\""
+    (cons ""
+    (cons "### Treated as a change"
+    (cons ""
+    (cons "- **Values**: 0.1 vs 0.1001"
+    (cons "- **Types**: 7 vs \"7\""
+    (cons "- **Arrays**: Different order or length"
+    (cons "- **Structure**: Field moved elsewhere"
+    (cons ""
+    (cons "Input the rules cannot handle, such as invalid UTF 8, duplicate keys, or numbers too large to represent safely, is reported as unsupported or invalid. It is never reported as a mismatch, so an agent is not misled into thinking the data was tampered with."
+    (cons ""
+    (cons "## Adding it to existing systems"
+    (cons ""
+    (cons "Nothing is replaced. In the DataFacts case study, the owner's gateway publishes the new identifier next to the existing checksum, along with the name of the processing profile used. The receiving agent recomputes the identifier and compares it with the owner's record, not with whatever identifier travelled with the copy, since both could have been swapped. If the owner's record cannot be reached, the agent reports that the data cannot be verified instead of guessing."
+    (cons ""
+    (cons "## What the study found"
+    (cons ""
+    (cons "The authors tested 36 datasets in three situations, with six AI models (three sizes each from two providers), three runs per combination, in isolated agent deployments. Each agent had to accept, reject, or abstain, and back its decision with evidence."
+    (nil String)))))))))))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: post03BodyLines2,
+  parameters: [],
+  result: (List String),
+  body: (cons ""
+    (cons "| Situation | Ordinary tools | Checksum | Invariant identifier |"
+    (cons "| --- | --- | --- | --- |"
+    (nil String))))
+}
+
+definition{
+  name: post03BodyLine3,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (prim utf8_encode "| Equivalent copy (should accept) | 18.4" : Bytes) (prim append 0x25 (prim append (prim utf8_encode " | 28.5" : Bytes) (prim append 0x25 (prim append (prim utf8_encode " | 98.8" : Bytes) (prim append 0x25 (prim append (prim utf8_encode " |" : Bytes) 0x0a : Bytes) : Bytes) : Bytes) : Bytes) : Bytes) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post03BodyLine4,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (prim utf8_encode "| Altered copy (should reject) | 65.9" : Bytes) (prim append 0x25 (prim append (prim utf8_encode " | 93.8" : Bytes) (prim append 0x25 (prim append (prim utf8_encode " | 97.4" : Bytes) (prim append 0x25 (prim append (prim utf8_encode " |" : Bytes) 0x0a : Bytes) : Bytes) : Bytes) : Bytes) : Bytes) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post03BodyLine5,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (prim utf8_encode "| No reference (should abstain) | 99.2" : Bytes) (prim append 0x25 (prim append (prim utf8_encode " | 99.5" : Bytes) (prim append 0x25 (prim append (prim utf8_encode " | 99.5" : Bytes) (prim append 0x25 (prim append (prim utf8_encode " |" : Bytes) 0x0a : Bytes) : Bytes) : Bytes) : Bytes) : Bytes) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post03BodyLines6,
+  parameters: [],
+  result: (List String),
+  body: (cons ""
+    (cons "On reformatted but equivalent data, correct outcomes rose by 80.4 points over ordinary tools and 70.2 points over checksums. Evidence backed rejection of altered data also improved by 3.5 points over checksums. Agents stopped confusing format with content."
+    (cons ""
+    (cons "## Where it helps"
+    (cons ""
+    (cons "### Agent to agent handoff"
+    (cons ""
+    (cons "An agent forwards a dataset it reformatted. The receiver can still confirm it matches the owner's original."
+    (cons ""
+    (cons "### Data pipelines"
+    (cons ""
+    (cons "Tools that parse and resave JSON no longer trigger false alarms. Only real changes do."
+    (cons ""
+    (cons "### Caches and mirrors"
+    (cons ""
+    (cons "A mirrored copy keeps the same identity as the source, so it can be checked without contacting the owner's server for the data itself."
+    (cons ""
+    (cons "### Audit and reproducibility"
+    (cons ""
+    (cons "Record the identifier of the exact inputs an AI used. Anyone can later prove the inputs were the same."
+    (cons ""
+    (cons "## Try it"
+    (cons ""
+    (cons "The UOR Foundation's open source [uor-addr](https://github.com/UOR-Foundation/uor-addr) library implements this kind of structural content addressing for Rust, JavaScript and Python. Install it for your language:"
+    (cons ""
+    (cons "Rust"
+    (cons ""
+    (cons "`cargo add uor-addr`"
+    (cons ""
+    (cons "JavaScript / TypeScript"
+    (cons ""
+    (cons "`npm install @uor-foundation/uor-addr`"
+    (cons ""
+    (cons "Python"
+    (cons ""
+    (cons "`pip install uor-addr`"
+    (cons ""
+    (cons "Then hash two versions of the same JSON, for example `{\"age\": 34}` and `{ \"age\": 34.0 }`. Both return the same `sha256:` address. Change the value to `43` and the address changes. The [repository README](https://github.com/UOR-Foundation/uor-addr) has a quickstart and per language examples."
+    (cons ""
+    (cons "## Sources"
+    (cons ""
+    (cons "- [Paper on arXiv](https://arxiv.org/abs/2610.24916) (abstract and PDF)"
+    (cons "- [HTML version](https://arxiv.org/html/2610.24916) for reading in the browser"
+    (cons "- [DataFacts](https://arxiv.org/abs/2606.26211), the data layer used as the case study"
+    (cons "- [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785), JSON Canonicalization Scheme"
+    (cons "- [Unicode UAX #15](https://unicode.org/reports/tr15/), normalization forms"
+    (cons "- [MIT Project NANDA](https://www.projectnanda.org/)"
+    (cons "- [uor-addr on GitHub](https://github.com/UOR-Foundation/uor-addr)"
+    (nil String)))))))))))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: post03BodyLines7,
+  parameters: [],
+  result: (List String),
+  body: (cons "- [Our NANDA workshop field notes](/blog/object-internet-nanda/)"
+    (cons ""
+    (nil String)))
+}
+
+definition{
+  name: post03Body,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (Lines::joinLines (post03BodyLines1)) (prim append (Lines::joinLines (post03BodyLines2)) (prim append (post03BodyLine3) (prim append (post03BodyLine4) (prim append (post03BodyLine5) (prim append (Lines::joinLines (post03BodyLines6)) (Lines::joinLines (post03BodyLines7)) : Bytes) : Bytes) : Bytes) : Bytes) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post04HeadLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "page=post"
+    (cons "post.title=Agents don't need more pages. They need objects they can trust."
+    (cons "post.category=Field Notes"
+    (cons "post.date=August 10, 2026"
+    (cons "post.read=2 min read"
+    (cons "post.summary=Notes from the Project NANDA workshop at Stanford. Today's agentic web is file oriented. Structural addressing gives agents objects they can identify, verify, route, and act on."
+    (cons "post.image=object-internet-nanda"
+    (cons "back.label=All posts"
+    (cons "back.href=/blog/"
+    (cons "newer.label=Newer"
+    (cons "newer.title=Same Data, Different Bytes: Integrity Checks That Survive Reserialization"
+    (cons "newer.href=/blog/serialization-invariant-integrity/"
+    (cons "older.label=Older"
+    (cons "older.title=The Path to Sustainable AI: Notes from the Uganda Deep Tech Summit"
+    (cons "older.href=/blog/sustainable-ai-uganda/"
+    (nil String))))))))))))))))
+}
+
+definition{
+  name: post04Head,
+  parameters: [],
+  result: Bytes,
+  body: (Lines::joinLines (post04HeadLines1)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post04BodyLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "**That was the core message we shared from the UOR Foundation at the Project NANDA workshop at Stanford.** Project NANDA is building the foundational infrastructure for the Open Agentic Web."
+    (cons ""
+    (cons "## Today's agentic internet is still file oriented"
+    (cons ""
+    (cons "Agents scrape text, chase URLs, and reverify everything from scratch. Nothing they read carries its own identity, so every hop is an act of faith. The Object Internet flips this by giving agents stable, verifiable objects instead of fragile pages."
+    (cons ""
+    (cons "The failure is quiet and specific. When agents reserialize the same data through different key orders, number types, or Unicode forms, byte level identity forks and provenance silently breaks. The fact never changed. The checksum did. Two addresses, and history splits in half."
+    (cons ""
+    (cons "## An address derived from structure, not bytes"
+    (cons ""
+    (cons "`uor-addr` solves this by turning content into a structural address. Same meaning produces the same address. Any tamper produces a different one. Key order, integer versus float, and Unicode normalization form all resolve to one identity; a single changed value resolves to another."
+    (cons ""
+    (cons "The viewer owns the meaning. The registry resolves, verifies, and retrieves without exposing the underlying storage: no buckets, no paths, no shards, no peer locations. An address stops being a location and becomes a routing decision. Resolve what is already verified, compute only what is missing."
+    (cons ""
+    (cons "## What this unlocks"
+    (cons ""
+    (cons "### Memory"
+    (cons ""
+    (cons "An object that carries identity, provenance, freshness, and permissions. Not a paragraph of remembered text."
+    (cons ""
+    (cons "### Tool use"
+    (cons ""
+    (cons "Acting on a verified object under a real capability. Not calling an API and hoping the response is honest."
+    (cons ""
+    (cons "### Multiagent messages"
+    (cons ""
+    (cons "Signed, verifiable exchanges with shared codebooks. Not text passed between strangers."
+    (cons ""
+    (cons "### Compute"
+    (cons ""
+    (cons "Resolve the closure, compute only what is missing. Not run the whole job again somewhere else."
+    (cons ""
+    (cons "It is the shift from calling an API to acting on a verified object."
+    (cons ""
+    (cons "## Explore the work"
+    (cons ""
+    (cons "- [Universal type library](https://crates.io/crates/uor-foundation): the UOR Foundation vocabulary as typed Rust traits."
+    (cons "- [Content addressable storage](https://crates.io/crates/uor-addr): structural addressing for content that carries its own identity."
+    (cons ""
+    (cons "The agentic web needs objects, not just more pages."
+    (cons ""
+    (nil String))))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: post04Body,
+  parameters: [],
+  result: Bytes,
+  body: (Lines::joinLines (post04BodyLines1)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post05HeadLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "page=post"
+    (cons "post.title=The Path to Sustainable AI: Notes from the Uganda Deep Tech Summit"
+    (cons "post.category=Field Notes"
+    (cons "post.date=May 6, 2026"
+    (cons "post.read=2 min read"
+    (cons "post.summary=Alex Flom represented the UOR Foundation in Kampala. The pitch: compute once, lookup forever. AI that runs on devices people already own, with data that stays local."
+    (cons "post.image=sustainable-ai-uganda"
+    (cons "back.label=All posts"
+    (cons "back.href=/blog/"
+    (cons "newer.label=Newer"
+    (cons "newer.title=Agents don't need more pages. They need objects they can trust."
+    (cons "newer.href=/blog/object-internet-nanda/"
+    (cons "older.label=Older"
+    (cons "older.title=uor-foundation v0.3.1 is live on crates.io"
+    (cons "older.href=/blog/uor-foundation-v0-3-1/"
+    (nil String))))))))))))))))
+}
+
+definition{
+  name: post05Head,
+  parameters: [],
+  result: Bytes,
+  body: (Lines::joinLines (post05HeadLines1)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post05BodyLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "**Last week [Alexander Flom](https://www.linkedin.com/in/alexander-flom/) represented the UOR Foundation at the Uganda Deep Tech Summit in Kampala.** Uganda is quickly emerging as East Africa's gateway for applied AI."
+    (cons ""
+    (cons "The challenges are clear: top talent leaving for opportunities abroad, valuable local data flowing out of the country, and computing power locked in foreign data centers. These are not just policy issues. They are holding back real national progress, for Uganda and beyond."
+    (cons ""
+    (cons "## The Scalability Trap"
+    (cons ""
+    (cons "Every time you use AI today, the answer is computed from scratch in a giant centralized data center. The more we use it, the more energy it burns and the more data it captures. The data of billions of people is collected to build these systems, then rented back to us. This is not sustainable."
+    (cons ""
+    (cons "## Compute Once. Lookup Forever."
+    (cons ""
+    (cons "The UOR Foundation is pursuing a disciplined, long term research effort to solve this at the root. We are developing the _Universal Object Reference_, a new way to give every piece of information a permanent address, and a new foundation for sustainable AI."
+    (cons ""
+    (cons "Instead of computing every AI task from scratch in centralized data centers, we precompile the operation once into a universal, verifiable UOR address. Future uses become fast, zero cost lookups."
+    (cons ""
+    (cons "## What This Research Makes Possible"
+    (cons ""
+    (cons "### Runs on your own device"
+    (cons ""
+    (cons "Heavy AI work happens on your device, with almost no energy use and no dependency on a central cloud."
+    (cons ""
+    (cons "### Your data stays yours"
+    (cons ""
+    (cons "Nothing ever leaves your device. True ownership and privacy by design, secured by fully homomorphic encryption."
+    (cons ""
+    (cons "### Anyone can verify it"
+    (cons ""
+    (cons "Complete trust is no longer required. Results can be checked by anyone, anywhere."
+    (cons ""
+    (cons "### Compute once, reuse forever"
+    (cons ""
+    (cons "Every result gets a permanent address based on what it is. Future uses become instant, free lookups."
+    (cons ""
+    (cons "## Toward Real AI Sovereignty"
+    (cons ""
+    (cons "This is the path we see toward real AI sovereignty: sustainable, local, and built for lasting impact. The UOR Foundation is looking forward to ongoing engagement and collaboration toward this brighter future."
+    (cons ""
+    (cons "We are openly sharing our research and tooling with Uganda's builders and developers."
+    (cons ""
+    (nil String)))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: post05Body,
+  parameters: [],
+  result: Bytes,
+  body: (Lines::joinLines (post05BodyLines1)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post06HeadLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "page=post"
+    (cons "post.title=uor-foundation v0.3.1 is live on crates.io"
+    (cons "post.category=Engineering"
+    (cons "post.date=May 5, 2026"
+    (cons "post.read=3 min read"
+    (cons "post.summary=The complete UOR Foundation vocabulary as typed Rust traits. 34 namespaces, 471 classes, 948 properties, plus the uor! macro. One line to install: cargo add uor-foundation."
+    (cons "post.image=uor-foundation-v0-3-1"
+    (cons "back.label=All posts"
+    (cons "back.href=/blog/"
+    (cons "newer.label=Newer"
+    (cons "newer.title=The Path to Sustainable AI: Notes from the Uganda Deep Tech Summit"
+    (cons "newer.href=/blog/sustainable-ai-uganda/"
+    (cons "older.label=Older"
+    (cons "older.title=A Universal Data Fingerprint for Your AI Agent"
+    (cons "older.href=/blog/universal-data-fingerprint/"
+    (nil String))))))))))))))))
+}
+
+definition{
+  name: post06Head,
+  parameters: [],
+  result: Bytes,
+  body: (Lines::joinLines (post06HeadLines1)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post06BodyLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "**Today we are publishing version 0.3.1 of the `uor-foundation` Rust crate.** It brings the complete UOR Foundation vocabulary into Rust as typed traits, so any Rust project can describe, address, and verify objects using the same standard the rest of the ecosystem speaks."
+    (cons ""
+    (cons "## What is in the release"
+    (cons ""
+    (cons "34"
+    (cons ""
+    (cons "Namespaces"
+    (cons ""
+    (cons "471"
+    (cons ""
+    (cons "OWL classes"
+    (cons ""
+    (cons "948"
+    (cons ""
+    (cons "Properties"
+    (cons ""
+    (cons "Apache 2.0"
+    (cons ""
+    (cons "License"
+    (cons ""
+    (cons "## Why it matters"
+    (cons ""
+    (cons "Until now, working with the UOR vocabulary in Rust meant copying schema definitions by hand. With v0.3.1, the entire vocabulary lives in one crate that you can pull in with a single command. Your code expresses meaning, not plumbing, and the compiler keeps it honest."
+    (cons ""
+    (cons "- **The full ontology, as Rust types.** Every class and property in the UOR Foundation ontology is now available as a typed Rust trait. Your editor autocompletes the vocabulary, and the compiler catches mistakes before they ship."
+    (cons "- **The uor! macro.** A short, readable way to describe objects in code. Write once, and the macro turns it into the canonical form used across every UOR system, with no hand written boilerplate."
+    (cons "- **One source of truth.** The crate is generated directly from the published specification. The Rust types, the ontology, and the addresses they produce always stay in sync."
+    (cons "- **Ready for production.** Stable API surface, semantic versioning, no unsafe code, and zero runtime dependencies on the network. Drop it into any Rust project today."
+    (cons ""
+    (cons "## Install"
+    (cons ""
+    (cons "One line in any Rust project:"
+    (cons ""
+    (cons "```"
+    (cons "$ cargo add uor-foundation"
+    (cons "```"
+    (cons ""
+    (cons "Or pin it explicitly in `Cargo.toml`:"
+    (cons ""
+    (cons "```"
+    (cons "[dependencies]"
+    (cons "uor-foundation = \"0.3.1\""
+    (cons "```"
+    (cons ""
+    (cons "## A first taste"
+    (cons ""
+    (cons "The `uor!` macro lets you describe an object in plain Rust and get back a fully typed, canonical UOR object ready to address, store, or send to another agent."
+    (cons ""
+    (nil String)))))))))))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: post06BodyLines2,
+  parameters: [],
+  result: (List String),
+  body: (cons "```"
+    (cons "use uor_foundation::uor;"
+    (cons ""
+    (cons "let post = uor! {"
+    (cons "    type: BlogPost,"
+    (cons "    title: \"Hello, UOR\","
+    (cons "    author: \"alex@example.com\","
+    (cons "};"
+    (cons ""
+    (cons "let address = post.address(); // permanent, content-derived address"
+    (cons "```"
+    (cons ""
+    (cons "The same object always produces the same address, in any language and on any machine."
+    (cons ""
+    (cons "## Release notes"
+    (cons ""
+    (cons "What changed in v0.3.1, at a glance."
+    (cons ""
+    (cons "New"
+    (cons ""
+    (cons "- Complete UOR Foundation vocabulary: 34 namespaces, 471 classes, 948 properties, all available as typed Rust traits."
+    (cons "- uor! procedural macro for writing canonical objects in plain Rust."
+    (cons "- Built in helpers to compute the permanent address of any object with a single call."
+    (cons "- Generated docs on docs.rs covering every namespace and trait."
+    (cons ""
+    (cons "Improved"
+    (cons ""
+    (cons "- Faster compile times through smaller, focused modules per namespace."
+    (cons "- Clearer error messages when a required field is missing or has the wrong type."
+    (cons "- Smaller binary footprint by tree shaking unused namespaces at build time."
+    (cons ""
+    (cons "Fixed"
+    (cons ""
+    (cons "- Edge cases in canonical ordering for nested arrays."
+    (cons "- Property aliases that previously resolved to the wrong namespace."
+    (cons "- Documentation links for crossreferenced classes."
+    (cons ""
+    (cons "## Module structure"
+    (cons ""
+    (cons "The crate is organized so you can pull in just the pieces you need. Most projects start with `use uor_foundation::prelude::*;` and grow from there."
+    (cons ""
+    (cons "| Module | What it provides |"
+    (cons "| --- | --- |"
+    (cons "| `uor_foundation::core` | Base types, traits, and the address pipeline shared by every namespace. |"
+    (cons "| `uor_foundation::ontology` | Generated traits for all 34 namespaces in the UOR vocabulary. |"
+    (cons "| `uor_foundation::macros` | The uor! macro and supporting derive macros for canonical objects. |"
+    (cons "| `uor_foundation::address` | Deterministic, content derived address computation and verification. |"
+    (cons "| `uor_foundation::prelude` | One line import that brings the most common types into scope. |"
+    (nil String)))))))))))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: post06BodyLines3,
+  parameters: [],
+  result: (List String),
+  body: (cons ""
+    (cons "## License & compatibility"
+    (cons ""
+    (cons "Apache 2.0"
+    (cons ""
+    (cons "Free for commercial and personal use. Patent grant included."
+    (cons ""
+    (cons "Rust 1.75+"
+    (cons ""
+    (cons "Builds on the current stable toolchain. No nightly required."
+    (cons ""
+    (cons "No unsafe"
+    (cons ""
+    (cons "`#![forbid(unsafe_code)]` across the crate. Zero network dependencies at runtime."
+    (cons ""
+    (cons "## Get the crate"
+    (cons ""
+    (cons "[View on crates.io](https://crates.io/crates/uor-foundation) [Read the docs](https://docs.rs/uor-foundation)"
+    (cons ""
+    (cons "Found a bug, a missing class, or a rough edge?"
+    (cons ""
+    (nil String))))))))))))))))))))))
+}
+
+definition{
+  name: post06Body,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (Lines::joinLines (post06BodyLines1)) (prim append (Lines::joinLines (post06BodyLines2)) (Lines::joinLines (post06BodyLines3)) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post07HeadLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "page=post"
+    (cons "post.title=A Universal Data Fingerprint for Your AI Agent"
+    (cons "post.category=Standards"
+    (cons "post.date=April 21, 2026"
+    (cons "post.read=8 min read"
+    (cons "post.summary=Two agents, one verifiable identifier. UOR derives a 256 bit fingerprint from canonical structure. same object, same hash, in any language or runtime."
+    (cons "post.image=universal-data-fingerprint"
+    (cons "back.label=All posts"
+    (cons "back.href=/blog/"
+    (cons "newer.label=Newer"
+    (cons "newer.title=uor-foundation v0.3.1 is live on crates.io"
+    (cons "newer.href=/blog/uor-foundation-v0-3-1/"
+    (cons "older.label=Older"
+    (cons "older.title=What If Every Piece of Data Had One Permanent Address?"
+    (cons "older.href=/blog/uor-framework-launch/"
+    (nil String))))))))))))))))
+}
+
+definition{
+  name: post07Head,
+  parameters: [],
+  result: Bytes,
+  body: (Lines::joinLines (post07HeadLines1)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post07BodyLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "## What it is"
+    (cons ""
+    (cons "Two AI agents exchange a tool call. Today, neither one can prove the object that arrived is the object that was sent. Reserialize the JSON, the hash changes. Sign the bytes, the signature breaks at the first parse. Add a PKI, now you operate a PKI."
+    (cons ""
+    (cons "**UOR** (Universal Object Reference) gives every structured object a permanent, decentralized, content derived, self-verifying 256 bit identifier, a universal data fingerprint that travels with the object across languages, runtimes, and reserializations. It is an open standard with a reference Rust implementation, [`uor-foundation`](https://crates.io/crates/uor-foundation), designed to sit underneath MCP today, and under any structured data transport that carries JSON, including A2A."
+    (cons ""
+    (cons "UOR is a content addressing scheme for digital objects, not an identity system for people. It answers _\"what is this?\"_ with a 256 bit identifier, not _\"who made this?\"_ The two questions compose: keep your existing identity layer (OAuth, mTLS, Sigstore, DIDs) for the second; UOR handles the first, everywhere, with no infrastructure."
+    (cons ""
+    (cons "## Why it exists"
+    (cons ""
+    (cons "MCP and A2A specify _how_ agents talk. Neither lets the receiver prove the object it got is the one the sender produced."
+    (cons ""
+    (cons "Existing fixes hash bytes. The instant a JSON library reorders keys, normalizes a number, or reencodes a string (routine across LangGraph, AutoGen, CrewAI), the hash changes and trust breaks. Signing the bytes ( [JCS](https://www.rfc-editor.org/rfc/rfc8785), JWS) doesn't help: the guarantee dies at the first deserialize."
+    (cons ""
+    (cons "The obvious fix has already been tried. [SEP 2395 (MCPS)](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/2395), which proposed canonical JSON signing for MCP, was closed on **March 15, 2026** after canonical JSON was shown to produce different bytes in Node.js and Python."
+    (cons ""
+    (cons "**Where UOR sits relative to prior art.** The pattern, canonicalize structure, hash canonical bytes, rederive on receipt, is not new. IPFS CIDs do this over canonical CBOR / DAG JSON. JSON LD URDNA2015 does this over RDF graphs. Git does it over tree objects. UOR’s contribution is not a new cryptographic primitive; it is the packaging:"
+    (cons ""
+    (cons "- IPFS CIDs require transcoding plain JSON into DAG JSON or CBOR first. MCP and A2A speak plain JSON on the wire; asking every agent framework to adopt DAG JSON is a larger ask than adopting a fingerprint field in `_meta`."
+    (cons "- JSON LD URDNA2015 requires the payload to be modeled as RDF. Most agent JSON isn’t and won’t be."
+    (cons "- JCS + SHA 256 is what everyone converged on after SEP 2395. UOR’s only addition on top of JCS is NFC normalization of strings, load bearing for the crossruntime claim, but small."
+    (cons ""
+    (cons "UOR is to MCP / A2A what CIDs are to content addressable storage: the same pattern, applied in the ecosystem that needs it. The novelty is _where_ it plugs in (a `_meta` field any MCP server can emit, any MCP client can verify, no protocol change) and the NFC extension that makes the universality claim actually hold on realistic string data. Not a new primitive."
+    (cons ""
+    (cons "## How it works"
+    (cons ""
+    (cons "The scheme is **`uor-sha256-v1`**, NFC Unicode normalization, then RFC 8785 JCS canonicalization, then SHA 256. It factors out key order, Unicode normalization form, integer width (`1` vs `1.0`), float representation including `-0`, and whitespace. Same object, same fingerprint, on any runtime, in any language."
+    (cons ""
+    (cons "NFC normalization is a documented UOR extension on top of RFC 8785. RFC 8785 JCS itself does not mandate NFC on input strings; UOR adds it so that `\"café\"` (NFC, U+00E9) and `\"café\"` (NFD, e + U+0301) produce the same fingerprint. The normalization is a pure function of the object's typed structure, deterministic by construction. Collision resistance is SHA 256, the same primitive Git and IPFS rely on."
+    (cons ""
+    (cons "```"
+    (cons "object → normalize → SHA-256 → 256-bit fingerprint"
+    (cons "```"
+    (cons ""
+    (cons "## What UOR does not do"
+    (cons ""
+    (cons "UOR Passport provides content integrity, proof that the bytes you hold are bit for bit the canonical form the content producer produced. It does not provide:"
+    (cons ""
+    (cons "- **Identity binding.** The public key embedded in an MCPS receipt proves a keypair was used to sign the fingerprint; it does not prove whose keypair. Anyone can generate an Ed25519 keypair, sign a receipt, and embed their own public key. If you need \"this came from Alice, not Bob,\" layer Sigstore, JWS + X.509, OIDC, or a DID method on top."
+    (cons "- **Replay protection.** Receipts are stateless; the same receipt verifies forever. If your protocol cares about freshness, track nonces or timestamps at the application layer."
+    (cons "- **Channel security.** A MITM who replaces payload + fingerprint atomically is invisible to UOR alone. Use TLS / mTLS for the wire."
+    (cons "- **Content addressable storage.** UOR makes a CAS possible and interoperable across runtimes; it does not ship one. Deduplication and provenance are capabilities you build on top of the fingerprint."
+    (cons ""
+    (cons "## Limits today"
+    (cons ""
+    (nil String))))))))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: post07BodyLine2,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (prim utf8_encode "The canonical form of a single fingerprinted object is capped at 64" : Bytes) (prim append 0xc2a0 (prim append (prim utf8_encode "KB to bound worst case canonicalization cost and prevent DoS against the server. Realistic MCP tool responses that carry long code snippets, multipage search results, or dense structured data can exceed this." : Bytes) 0x0a : Bytes) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post07BodyLines3,
+  parameters: [],
+  result: (List String),
+  body: (cons ""
+    (cons "**Workarounds available now:**"
+    (cons ""
+    (cons "- Chunk large payloads and fingerprint each chunk, storing chunk identifiers in a manifest object you fingerprint separately."
+    (cons "- Fingerprint the manifest, not the raw payload, the manifest is small and the chunk identifiers carry the integrity guarantee transitively."
+    (cons ""
+    (cons "On the roadmap: `uor-sha256-v2` will use a Merkle tree over canonical chunks to lift the cap while preserving the single identifier property. Versioning is explicit (`algorithm: \"uor-sha256-v1\"` today, `\"uor-sha256-v2\"` when shipped); `verify_passport` rejects unsupported versions, so migration is safe."
+    (cons ""
+    (cons "## Why not just mTLS?"
+    (cons ""
+    (cons "A reasonable question: if you already run mTLS between agents, don’t you already have integrity and identity? For a single, direct two agent call, largely yes, and UOR adds little. UOR earns its keep in the case mTLS does not cover: **multihop agent pipelines.**"
+    (cons ""
+    (cons "In a LangGraph, CrewAI, AutoGen, or A2A pipeline, an object typically traverses several agents before it reaches the verifier. Every hop terminates TLS, parses the JSON, acts on it, reserializes it, reencrypts it, and forwards it. The wire level integrity guarantee mTLS provided dies at hop 1. Only the object’s structural content continues to the next hop, and, without UOR, there is no way for a downstream agent to prove the object it now holds is bit for bit what the originator emitted."
+    (cons ""
+    (cons "UOR’s fingerprint rides with the object, through every hop, in `_meta.uor.passport`. Any downstream verifier rederives it from the object alone and compares. **mTLS secures the wire; UOR secures the payload across wires.** Use both. They compose."
+    (cons ""
+    (cons "## Architecture"
+    (cons ""
+    (cons "One pipeline, two ends. Sender derives the fingerprint and ships it alongside the payload. Receiver rederives it from whatever arrived and compares. Match → trust. Mismatch → refuse. No third party in the loop for verification."
+    (cons ""
+    (cons "Agent ASenderAgent BReceiverMCP · A2Athe wire agents talk overpayload · text · image · audioUOR sealsha256 · 256 bit · self verifiable1 · derive sealcanonical form → hash2 · rederive · comparematch → trust locallyThe identifier is derived from the content, same object, same identifier.no PKI · no registry · no third party for verificationUOR Identity rides inside every MCP / A2A message. Both agents derive the same seal from the same bytes. Trust is local, instant, and needs no authority."
+    (cons ""
+    (cons "## How it compares"
+    (cons ""
+    (cons "Content addressing is well trodden ground. Git shipped it in 2005, IPFS generalized it in 2015, Sigstore bolted PKI around it. Each is the right tool inside its lane. The unsolved part, and what UOR targets, is **an identifier that holds through reserialization** (which happens on every parse, mutation, and hop between agents) **without standing up a signing stack to keep it alive**."
+    (cons ""
+    (cons "| System | What it hashes | Survives reserialization | Needs PKI / registry |"
+    (cons "| --- | --- | --- | --- |"
+    (cons "| UOR | canonical structure of typed objects | yes | no |"
+    (cons "| [Git](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects) · [IPFS / CIDs](https://docs.ipfs.tech/concepts/content-addressing/) · [Sigstore](https://www.sigstore.dev/) | specific byte encoding | no, bytes change, hash changes | Sigstore: yes |"
+    (cons "| [JSON LD + URDNA2015](https://www.w3.org/TR/rdf-canon/) | canonical RDF graph | yes (RDF only) | yes, for signatures |"
+    (cons "| [JCS (RFC 8785)](https://www.rfc-editor.org/rfc/rfc8785) | canonical JSON bytes | guarantee ends at first deserialize | yes, for signatures |"
+    (cons "| [SEP 2395 (MCP signing)](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/2395) | message + signature | closed Mar 2026, operational cost | yes, across every hop |"
+    (cons "| [W3C SRI](https://www.w3.org/TR/SRI/) | byte stream of a resource | rederive on arrival | no |"
+    (cons ""
+    (cons "Closest cousin: **W3C SRI**. Rederive on arrival, refuse on mismatch. UOR is the same pattern lifted from byte streams to structured objects. Two agents can adopt it without coordinating with anyone else."
+    (cons ""
+    (cons "## How UOR resolves the SEP 2395 failure modes"
+    (cons ""
+    (cons "[SEP 2395](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/2395) hashed the _bytes_ and layered trust on top. UOR hashes the _structure_ and has no trust layer. The five failures collapse:"
+    (cons ""
+    (cons "| SEP 2395 failure | How UOR resolves it |"
+    (cons "| --- | --- |"
+    (cons "| **Canonical JSON differs across languages.** Node and Python produce different bytes for the same JSON. | Normalize structure, not bytes. Same object, same fingerprint, any runtime. Deterministic by construction. |"
+    (cons "| **Downgrade attack.** Drop a key, server falls back to unsigned. | No signed mode to fall back from. The fingerprint _is_ the identifier. |"
+    (cons "| **Self signed trust anchors.** An anchor could stamp itself L4. | No PKI, no levels, no issuers. Trust is a local hash comparison. |"
+    (cons "| **Fail open revocation.** Unauthenticated revocation lists failed open. | Nothing to revoke. No keys, no lists. Change the object, change the identifier. |"
+    (cons "| **CVE attributions and endorsement claims contested during review.** Several supporting claims did not hold up under procedural review; see the SEP 2395 closure for details. | No social trust surface. Around 1000 lines of Rust, small enough that a full read takes an afternoon, and we'd welcome one. \"Small\" does not mean \"audited\"; if your use case is security sensitive, read the code or fund a review. |"
+    (nil String)))))))))))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: post07BodyLines4,
+  parameters: [],
+  result: (List String),
+  body: (cons ""
+    (cons "SEP 2395 layered integrity _on top of_ MCP. UOR pushes it _into the object_, so MCP and A2A carry it unchanged."
+    (cons ""
+    (cons "## What this unlocks"
+    (cons ""
+    (cons "- **Provable agent to agent calls.** The receiver knows the tool call, memory, or result it ran is bit for bit the one the sender produced, across any language or transport."
+    (cons "- **Free deduplication and caching.** Identical objects collapse to one identifier. Caches, audit logs, and replay systems stop storing the same payload twice."
+    (cons "- **Portable provenance.** Fork an object, move it between MCP servers, hand it to a different agent, the identifier still resolves to the same content."
+    (cons "- **No trust infrastructure to operate.** No certificates to issue, rotate, or revoke. Verification is a local hash, not a network call."
+    (cons ""
+    (nil String)))))))))))
+}
+
+definition{
+  name: post07Body,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (Lines::joinLines (post07BodyLines1)) (prim append (post07BodyLine2) (prim append (Lines::joinLines (post07BodyLines3)) (Lines::joinLines (post07BodyLines4)) : Bytes) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post08HeadLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "page=post"
+    (cons "post.title=What If Every Piece of Data Had One Permanent Address?"
+    (cons "post.category=Open Research"
+    (cons "post.date=February 19, 2026"
+    (cons "post.read=3 min read"
+    (cons "post.summary=The open specification is live. Browse the full framework, review the architecture, and start building."
+    (cons "post.image=uor-framework-launch"
+    (cons "back.label=All posts"
+    (cons "back.href=/blog/"
+    (cons "newer.label=Newer"
+    (cons "newer.title=A Universal Data Fingerprint for Your AI Agent"
+    (cons "newer.href=/blog/universal-data-fingerprint/"
+    (cons "older.label=Older"
+    (cons "older.title=Unveiling a Universal Mathematical Language"
+    (cons "older.href=/blog/universal-mathematical-language/"
+    (nil String))))))))))))))))
+}
+
+definition{
+  name: post08Head,
+  parameters: [],
+  result: Bytes,
+  body: (Lines::joinLines (post08HeadLines1)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post08BodyLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "Every file you have ever shared, every dataset you have ever published, every piece of research you have ever cited, lives at an address that someone else controls. Move it, and the link breaks. Copy it, and you lose track of which version is real. Send it to another system, and half the meaning disappears."
+    (cons ""
+    (cons "We built UOR to end that."
+    (cons ""
+    (cons "## One Address. Derived from Content. Permanent."
+    (cons ""
+    (cons "The UOR Framework gives every piece of information a single address based on what it _is_, not where it happens to be stored. The same content always resolves to the same address, on any platform, in any format, at any point in time. No central registry. No intermediary. No single point of failure."
+    (cons ""
+    (cons "Think of it as GPS for data. GPS does not care which map app you use. The coordinates are the coordinates. UOR works the same way for information. One address per object, everywhere, forever."
+    (cons ""
+    (cons "## What This Unlocks"
+    (cons ""
+    (cons "Until now, every system that stores or processes data has been its own island. Getting data between islands means building bridges, and every bridge is different, fragile, and expensive to maintain."
+    (cons ""
+    (cons "UOR replaces the bridges with a shared foundation. When your data has a permanent, verifiable address, everything changes."
+    (cons ""
+    (cons "- **You can verify anything.** Did this dataset change since it was published? Was this research actually produced by the person who claims it? You do not need to trust the source. The math tells you."
+    (cons "- **You can find anything.** Search by what data contains, not by where someone decided to put it. Discovery works across every system that speaks UOR."
+    (cons "- **You can move anything.** Change formats, move between platforms, transform representations. The identity and meaning of your data survive the journey intact."
+    (cons "- **You can compose anything.** Build complex structures from simple parts. Take them apart again. Nothing is lost."
+    (cons ""
+    (cons "## Six Layers. One Foundation."
+    (cons ""
+    (cons "The framework is built in layers, each one adding a new capability on top of the last. Together, they form a complete system for working with data the way it should have always worked."
+    (cons ""
+    (cons "### The Foundation"
+    (cons ""
+    (cons "Everything starts here. Four core principles guarantee that any object can be broken into its simplest parts and perfectly reassembled. No information is ever lost. This is the bedrock."
+    (cons ""
+    (cons "### Identity"
+    (cons ""
+    (cons "Every object gets one address, derived from its content. Same content, same address. Always. Everywhere. No central authority required."
+    (cons ""
+    (cons "### Structure"
+    (cons ""
+    (cons "Combine objects into larger wholes. Pull them apart again. The composition is lossless. Complex systems become navigable, auditable, and fully transparent."
+    (cons ""
+    (cons "### Resolution"
+    (cons ""
+    (cons "Find what you need by describing it, not by knowing where it is stored. Content based discovery that works across every system."
+    (cons ""
+    (cons "### Verification"
+    (cons ""
+    (cons "Every operation comes with proof. You can verify integrity, trace history, and audit transformations. Trust is built into the system, not bolted on after the fact."
+    (cons ""
+    (cons "### Transformation"
+    (cons ""
+    (cons "Change format, change system, change representation. The meaning and identity of your data travel with it. Nothing is lost in translation."
+    (nil String)))))))))))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: post08BodyLines2,
+  parameters: [],
+  result: (List String),
+  body: (cons ""
+    (cons "## Who This Is For"
+    (cons ""
+    (cons "If you work with data, this is for you."
+    (cons ""
+    (cons "- **Researchers** who want datasets that can be independently verified and precisely cited, no matter where they are hosted."
+    (cons "- **Developers** who want a data layer that guarantees integrity and interoperability without building custom integrations for every service."
+    (cons "- **AI builders** who need verifiable data provenance so their systems can reason with confidence instead of guessing."
+    (cons "- **Organizations** tired of spending engineering hours gluing incompatible systems together."
+    (cons ""
+    (cons "## Where It Applies"
+    (cons ""
+    (cons "A single foundation opens the door to breakthroughs across disciplines."
+    (cons ""
+    (cons "### Semantic Web"
+    (cons ""
+    (cons "Give every piece of data a meaning machines can understand, making the web truly interoperable."
+    (cons ""
+    (cons "### Proof Based Computation"
+    (cons ""
+    (cons "Verified AI where outputs reduce to compact proofs anchored to deterministic coordinates."
+    (cons ""
+    (cons "### Agentic AI"
+    (cons ""
+    (cons "Enable autonomous agents to reason, verify, and act across all data sources within one unified space."
+    (cons ""
+    (cons "### Open Science"
+    (cons ""
+    (cons "Make research data findable, reproducible, and composable across institutions and fields."
+    (cons ""
+    (cons "### CrossDomain Unification"
+    (cons ""
+    (cons "Bridge ideas across disciplines with a shared coordinate system that preserves meaning."
+    (cons ""
+    (cons "### Frontier Technologies"
+    (cons ""
+    (cons "A foundational layer for emerging fields like topological quantum computing and neuro symbolic AI."
+    (cons ""
+    (cons "## See for Yourself"
+    (cons ""
+    (cons "The full specification, source code, and documentation are open, right now. Read it. Challenge it. Build on it at [github.com/UOR-Foundation/UOR Framework](https://github.com/UOR-Foundation/UOR-Framework)."
+    (cons ""
+    (cons "This is not a finished product. It is a foundation, and it is designed to grow through real world use, honest critique, and open collaboration. Your perspective, especially where you see gaps, is exactly what makes this better."
+    (cons ""
+    (nil String)))))))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: post08Body,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (Lines::joinLines (post08BodyLines1)) (Lines::joinLines (post08BodyLines2)) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post09HeadLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "page=post"
+    (cons "post.title=Unveiling a Universal Mathematical Language"
+    (cons "post.category=Open Research"
+    (cons "post.date=October 10, 2025"
+    (cons "post.read=2 min read"
+    (cons "post.summary=A breakthrough that reveals the hidden order behind nature's most complex systems and could reshape the future of open science, next generation AI, and quantum computing."
+    (cons "post.image=universal-mathematical-language"
+    (cons "back.label=All posts"
+    (cons "back.href=/blog/"
+    (cons "newer.label=Newer"
+    (cons "newer.title=What If Every Piece of Data Had One Permanent Address?"
+    (cons "newer.href=/blog/uor-framework-launch/"
+    (cons "older.label=Older"
+    (cons "older.title=UOR: Building the Internet's Knowledge Graph"
+    (cons "older.href=/blog/building-the-internets-knowledge-graph/"
+    (nil String))))))))))))))))
+}
+
+definition{
+  name: post09Head,
+  parameters: [],
+  result: Bytes,
+  body: (Lines::joinLines (post09HeadLines1)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post09BodyLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "**DENVER, October 10th, 2025.** The UOR Foundation today announced the discovery of a Universal Mathematical Language, a breakthrough that reveals the hidden order behind nature's most complex systems and could reshape the future of science, artificial intelligence, and quantum computing."
+    (cons ""
+    (cons "In 1977, Carl Sagan's Voyager Golden Record carried Earth's message to the stars. The newly discovered **Golden Seed Vector** is its mathematical counterpart: not a universal message to the cosmos, but a message _from_ it, revealing the universal language that underlies all structure and symmetry."
+    (cons ""
+    (cons "## The Discovery"
+    (cons ""
+    (cons "Led by researcher Alex Flom, the team found that the five \"exceptional Lie groups,\" among the most intricate structures in modern mathematics, can all be derived from a single, elegant 96 vertex construct known as **Atlas**."
+    (cons ""
+    (cons "This computational framework even reproduces the famously complex **E8 lattice**, a structure so vast it once required years of supercomputing to [map](https://news.mit.edu/2007/e8), now emerging from the same simple mathematical principles."
+    (cons ""
+    (cons "> \"We started by studying the relationship between schemas and software artifacts as our approach to defining Universal Object Reference. It turns out the UOR embeddings model that we proposed for decentralized artifact search was mathematically grounded in something far more fundamental.\""
+    (cons ""
+    (cons "From this foundation, the Golden Seed Vector emerged, revealing the universal mathematical language encoded within Atlas itself."
+    (cons ""
+    (cons "## The Golden Seed Vector"
+    (cons ""
+    (cons "Just as Sagan's Golden Record carried humanity's message to the stars, the Golden Seed Vector reveals the universal mathematical language that shapes reality itself."
+    (cons ""
+    (cons "It is a unified framework showing how the universe builds its most complex forms, the five exceptional Lie groups, from a single simple object through five fundamental operations. These same elegant rules govern every exceptional structure in nature, offering a blueprint to generate and verify complexity with mathematical certainty."
+    (cons ""
+    (cons "More than a mathematical discovery, it's a practical framework with applications across science, artificial intelligence and computing."
+    (cons ""
+    (cons "## Real world Applications"
+    (cons ""
+    (cons "This discovery could revolutionize how we compute, model, and understand the world across multiple domains:"
+    (cons ""
+    (cons "- **Science:** A unified mathematical lens for string theory and particle interactions, potentially bridging gaps in our understanding of fundamental forces."
+    (cons "- **Artificial Intelligence:** Systems that are energy efficient, interoperable, and interpretable by leveraging the universal mathematical language underlying all data structures."
+    (cons "- **Quantum Computing:** More stable qubits and breakthrough error correction through understanding the fundamental mathematical structures that govern quantum systems."
+    (cons ""
+    (cons "Its implications may extend far beyond these fields, opening possibilities that reach beyond the limits of our current imagination."
+    (cons ""
+    (cons "## Open Source and Community Driven"
+    (cons ""
+    (cons "The proofs, code, and documentation are developed and maintained by the UOR Community and are available at [github.com/UOR-Foundation/research/atlas embeddings](https://github.com/UOR-Foundation/research/tree/main/atlas-embeddings)."
+    (cons ""
+    (cons "Researchers, creators, and curious minds alike are invited to explore, challenge, and expand upon these findings, together writing the next chapter of humanity's dialogue with the universe."
+    (cons ""
+    (cons "> \"The cosmos is within us. We are made of star stuff. We are a way for the universe to know itself.\""
+    (cons ""
+    (nil String)))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: post09Body,
+  parameters: [],
+  result: Bytes,
+  body: (Lines::joinLines (post09BodyLines1)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post10HeadLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "page=post"
+    (cons "post.title=UOR: Building the Internet's Knowledge Graph"
+    (cons "post.category=Vision"
+    (cons "post.date=December 21, 2023"
+    (cons "post.read=5 min read"
+    (cons "post.summary=How a single addressing system could turn the internet into a structured, navigable knowledge graph."
+    (cons "post.image=building-the-internets-knowledge-graph"
+    (cons "back.label=All posts"
+    (cons "back.href=/blog/"
+    (cons "newer.label=Newer"
+    (cons "newer.title=Unveiling a Universal Mathematical Language"
+    (cons "newer.href=/blog/universal-mathematical-language/"
+    (cons "older.label=Older"
+    (cons "older.title=The UOR Framework: Everything Is an Object"
+    (cons "older.href=/blog/uor-framework-origin/"
+    (nil String))))))))))))))))
+}
+
+definition{
+  name: post10Head,
+  parameters: [],
+  result: Bytes,
+  body: (Lines::joinLines (post10HeadLines1)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post10BodyLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "## Introduction"
+    (cons ""
+    (cons "At the UOR Foundation, we often find ourselves contemplating ordinary objects in extraordinary ways. Take a simple coffee mug, for instance. To most, it's just a vessel for their morning caffeine fix. But to us, it represents something far more profound: a node in an infinite web of relationships, meanings, and possibilities."
+    (cons ""
+    (cons "This is the vision behind UOR (Universal Object Reference), a technology that promises to transform the internet from a chaotic collection of websites into a unified knowledge graph of everything. It's not just about organizing information. It's about fundamentally reimagining how digital systems understand, relate to, and interact with the world around us."
+    (cons ""
+    (cons "## The Digital Chaos We Live In"
+    (cons ""
+    (cons "Today's internet is a marvel of human achievement, yet it's also a labyrinth of disconnected information. When you search for something online, you're not accessing a coherent understanding of the world. You're sifting through billions of isolated documents, hoping to piece together meaning from fragments."
+    (cons ""
+    (cons "> \"The current web is like a library where every book is written in a different language, filed in a different system, and the librarians don't talk to each other.\""
+    (cons ""
+    (cons "This fragmentation isn't just inconvenient; it's fundamentally limiting. It prevents us from building truly intelligent systems that can understand context, maintain relationships, and provide meaningful insights across domains."
+    (cons ""
+    (cons "## A Universal Language for Everything"
+    (cons ""
+    (cons "UOR addresses this challenge by creating a universal language for describing and relating objects in the digital realm. Every piece of information, whether it's a document, an image, a concept, or even a relationship between concepts, gets a unique, mathematically derived identifier."
+    (cons ""
+    (cons "But here's where it gets interesting: these identifiers aren't just random strings. They're based on the fundamental mathematical properties of the objects they represent. This means that similar objects naturally cluster together, relationships become discoverable, and the entire system becomes self organizing."
+    (cons ""
+    (cons "- **Mathematical Foundation:** Built on prime number theory for universal uniqueness."
+    (cons "- **Self Organizing:** Similar objects naturally cluster and relate."
+    (cons "- **Context Aware:** Maintains semantic relationships across domains."
+    (cons "- **Verifiable:** Every relationship can be mathematically proven."
+    (cons ""
+    (cons "## The Digital Twin Revolution"
+    (cons ""
+    (cons "Imagine if every physical object, every concept, every relationship in the real world had a perfect digital twin. Not just a representation, but a mathematically precise mirror that maintains all the essential properties and relationships of its physical counterpart."
+    (cons ""
+    (cons "This is what UOR enables. That coffee mug we mentioned earlier? In a UOR powered system, its digital twin would know that it's made of ceramic, that it has a handle, that it's designed to hold liquids, that it was manufactured in a specific factory, that it's currently sitting on your desk next to your laptop, and that it has a small chip on the rim from when you accidentally knocked it against the sink last Tuesday."
+    (cons ""
+    (cons "More importantly, it would understand the relationships: how it relates to other mugs, to the concept of containers, to the morning routine, to the coffee supply chain, and to thousands of other objects and concepts in ways that create a rich, interconnected web of meaning."
+    (cons ""
+    (cons "## The Internet, Reimagined"
+    (cons ""
+    (cons "Now scale this concept to the entire internet. Instead of isolated websites and disconnected databases, imagine a unified knowledge graph where every piece of information is precisely positioned in a vast web of relationships and meanings."
+    (cons ""
+    (cons "In this world:"
+    (cons ""
+    (cons "- Search becomes discovery. Systems don't just find documents, they understand what you're really looking for."
+    (cons "- Applications can seamlessly share and build upon each other's knowledge."
+    (cons "- Data maintains its context and meaning as it moves between systems."
+    (cons "- New insights emerge from the connections between previously unrelated information."
+    (cons ""
+    (cons "This isn't just a better search engine or a more efficient database. It's a fundamental reimagining of how digital systems understand and interact with information."
+    (cons ""
+    (cons "## The Semantic Revolution"
+    (cons ""
+    (nil String)))))))))))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: post10BodyLines2,
+  parameters: [],
+  result: (List String),
+  body: (cons "What we're describing is essentially a semantic revolution, a shift from syntax based computing (where systems manipulate symbols without understanding their meaning) to truly semantic computing (where systems understand the meaning and relationships of the information they process)."
+    (cons ""
+    (cons "> \"We're not just building better tools; we're creating a new form of digital intelligence that understands the world the way humans do, through relationships, context, and meaning.\""
+    (cons ""
+    (cons "This has profound implications for artificial intelligence, data science, and virtually every field that deals with information. When systems can truly understand the semantic relationships between concepts, they can reason, infer, and discover in ways that were previously impossible."
+    (cons ""
+    (cons "## From Vision to Reality"
+    (cons ""
+    (cons "The UOR Foundation isn't just dreaming about this future. We're building it. Our work spans multiple domains:"
+    (cons ""
+    (cons "- **Mathematical Foundations:** Developing the prime number theory and algorithms that make universal object reference possible."
+    (cons "- **Protocol Development:** Creating the standards and protocols that enable systems to communicate semantically."
+    (cons "- **Application Development:** Building real world applications that demonstrate the power of semantic interoperability."
+    (cons ""
+    (cons "Each piece of this puzzle is essential. The mathematics provides the foundation for trust and verifiability. The protocols enable interoperability and communication. The applications prove that the vision can become reality."
+    (cons ""
+    (cons "## The Promise of Permanence"
+    (cons ""
+    (cons "One of the most exciting aspects of UOR is its promise of permanence. In today's digital world, links break, websites disappear, and information becomes inaccessible. But in a UOR powered system, every object has a permanent, mathematically derived address that can't be broken or lost."
+    (cons ""
+    (cons "This means that knowledge, once created and properly referenced, becomes part of the permanent fabric of human understanding. Future generations won't just inherit our information. They'll inherit our understanding, our relationships, and our insights in a form that can be built upon indefinitely."
+    (cons ""
+    (cons "## The Knowledge Graph Awaits"
+    (cons ""
+    (cons "We stand at the threshold of a new era in computing, one where systems don't just process information, but truly understand it. Where the internet isn't just a collection of documents, but a living, breathing knowledge graph that grows more intelligent with every connection."
+    (cons ""
+    (cons "The coffee mug on your desk is more than just a container for your morning coffee. It's a node in an infinite web of relationships, waiting to be discovered, understood, and connected to the vast tapestry of human knowledge."
+    (cons ""
+    (cons "The question isn't whether this future will arrive. It's whether we'll be ready for it when it does."
+    (cons ""
+    (cons "> The knowledge graph awaits. Are you ready to help build it?"
+    (cons ""
+    (nil String)))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: post10Body,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (Lines::joinLines (post10BodyLines1)) (Lines::joinLines (post10BodyLines2)) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post11HeadLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "page=post"
+    (cons "post.title=The UOR Framework: Everything Is an Object"
+    (cons "post.category=Origin"
+    (cons "post.date=July 13, 2022"
+    (cons "post.read=3 min read"
+    (cons "post.summary=The original framework introduction. Universal Object Reference reframes information systems around content derived addresses, attribute queries, and embedded runtimes."
+    (cons "post.image=uor-framework-origin"
+    (cons "back.label=All posts"
+    (cons "back.href=/blog/"
+    (cons "newer.label=Newer"
+    (cons "newer.title=UOR: Building the Internet's Knowledge Graph"
+    (cons "newer.href=/blog/building-the-internets-knowledge-graph/"
+    (nil String)))))))))))))
+}
+
+definition{
+  name: post11Head,
+  parameters: [],
+  result: Bytes,
+  body: (Lines::joinLines (post11HeadLines1)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: post11BodyLines1,
+  parameters: [],
+  result: (List String),
+  body: (cons "**Universal Object Reference (UOR) is a radically different approach to serverless and decentralized systems.**"
+    (cons ""
+    (cons "The phrase \"everything is an object\" is familiar from object oriented programming. UOR takes the idea one step further: what if we treated _every_ piece of information the same way, including websites, videos, build pipelines, network addresses, DNS zones, and infrastructure configurations, and gave each one a unique reference derived from its content?"
+    (cons ""
+    (cons "A unique fingerprint can represent any object, but a fingerprint alone tells you nothing about what the object _is_. The only thing we can really know about an object is the description we attach to it: its attributes. Addressing objects by their attributes is the heart of Universal Object Reference, and it is what gives the framework its name."
+    (cons ""
+    (cons "## The Four Core Components"
+    (cons ""
+    (cons "The original framework introduced four building blocks that work together to turn any information system into a queryable, executable graph of objects."
+    (cons ""
+    (cons "### UOR Model"
+    (cons ""
+    (cons "A standard for referencing any object by its attributes, including size, media type, digest, and any extension schemas a community defines. Shared schemas turn collections of objects into datasets."
+    (cons ""
+    (cons "### UOR Client"
+    (cons ""
+    (cons "A reference implementation that retrieves, publishes, queries, deletes and executes attribute addressed objects across protocols like HTTP, S3, Git, IPFS and OCI."
+    (cons ""
+    (cons "### Universal Runtime"
+    (cons ""
+    (cons "A serverless engine that makes datasets executable. Universal Runtime Objects (UROs) ship inside datasets and provide rendering logic, storage drivers, and any utility a dataset needs to run."
+    (cons ""
+    (cons "### Attribution"
+    (cons ""
+    (cons "Datasets carry intent. By combining attributes with embedded runtimes, a dataset can convey behavior to an expert system, making it possible to reason about objects across domains."
+    (cons ""
+    (cons "## Three Modes of Objects"
+    (cons ""
+    (cons "Not every piece of information has the same lifecycle. UOR recognizes three modes so that the right guarantees apply to the right kind of content."
+    (cons ""
+    (cons "### Immutable Singular"
+    (cons ""
+    (cons "Addressed by digest. Hashing the bytes proves integrity. Ideal for content that must never change."
+    (cons ""
+    (cons "### Mutable Singular"
+    (cons ""
+    (cons "Human readable addresses with dynamic content. The pointer is stable; the payload can evolve."
+    (cons ""
+    (cons "### Mutable Array"
+    (cons ""
+    (cons "An unbounded collection of any object type, only known when observed. Useful for streams like comments, events, or logs."
+    (cons ""
+    (cons "A blog post illustrates the pattern: the post itself is a single object that can be updated and points at a permanent record of its body, while its comments, which arrive over time, live as a growing list."
+    (cons ""
+    (cons "## Why This Matters"
+    (cons ""
+    (cons "Once everything in a system is an object, and every object can be referenced by its attributes, three properties fall out naturally."
+    (cons ""
+    (nil String)))))))))))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: post11BodyLines2,
+  parameters: [],
+  result: (List String),
+  body: (cons "- **Everything is an object.** One model spans files, services, infrastructure, and content."
+    (cons "- **Objects have attributes.** Discovery becomes describing what you want rather than knowing where it lives."
+    (cons "- **Objects can be executable.** Datasets carry the runtime needed to render or process them, no central server required."
+    (cons ""
+    (cons "Combine those three, and a dataset stops being a passive bundle of files. It becomes a complete setup configuration, a webpage you can render, a knowledge graph you can query, or training material for an expert system, all addressable, verifiable, and portable across every system that speaks UOR."
+    (cons ""
+    (cons "## Looking Ahead"
+    (cons ""
+    (cons "By shifting how we perceive information systems, UOR makes the efficiencies of serverless and decentralized computing reachable, while turning scattered data into consistent, attribute addressable datasets ready for expert reasoning. The framework was, and still is, being cultivated in the open. Everything published since builds on this foundation."
+    (cons ""
+    (cons "Originally written by Alex Flom and Andrew Block on the [Red Hat Emerging Technologies blog](https://next.redhat.com/2022/07/13/the-uor-framework/) in July 2022."
+    (cons ""
+    (nil String)))))))))))))
+}
+
+definition{
+  name: post11Body,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (Lines::joinLines (post11BodyLines1)) (Lines::joinLines (post11BodyLines2)) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

@@ -1,13 +1,19 @@
 // The page's behaviour. The model decides every word, link and page; this file only places them.
 import { invoke } from './prism.js';
+import { prose } from './prose.js';
 
 const HOME = '/';
 const REFUSAL = 'not found';
 
-/** The model's answer for a page, as a map: one `key=value` per line, the key up to the first `=`. */
+/**
+ * The model's answer for a page, as a map: one `key=value` per line, the key up to the first `=`.
+ * After the first empty line, the rest is the page's text, kept whole as `page.text`.
+ */
 function read(answer) {
   const page = new Map();
-  for (const line of answer.split('\n')) {
+  const end = answer.indexOf('\n\n');
+  page.text = end < 0 ? '' : answer.slice(end + 2);
+  for (const line of (end < 0 ? answer : answer.slice(0, end)).split('\n')) {
     const cut = line.indexOf('=');
     if (cut > 0) page.set(line.slice(0, cut), line.slice(cut + 1));
   }
@@ -37,7 +43,7 @@ function link(node, href) {
   node.removeAttribute('href');
   node.removeAttribute('target');
   delete node.dataset.path;
-  if (/^\/[a-z/-]*$/.test(href ?? '')) { node.href = '#'; node.dataset.path = href; }
+  if (/^\/[a-z0-9/-]*$/.test(href ?? '')) { node.href = '#'; node.dataset.path = href; }
   else if (/^https:\/\//.test(href ?? '')) { node.href = href; node.target = '_blank'; node.rel = 'noreferrer'; }
 }
 
@@ -168,7 +174,71 @@ function drawFramework(page) {
   }
 }
 
-const DRAW = { home: drawHome, about: drawAbout, framework: drawFramework };
+function entryCard(item, big) {
+  const a = el('a', big ? 'entry big' : 'entry');
+  link(a, item('href'));
+  const cover = el('div', 'entry-cover');
+  cover.append(el('div', picture('post', item('image'))));
+  const text = el('div', 'entry-text');
+  text.append(el('p', 'category', item('category')), el('h3', '', item('title')));
+  if (big) text.append(el('p', 'entry-summary', item('summary')));
+  text.append(el('p', 'date', item('date')));
+  a.append(cover, text);
+  return a;
+}
+
+// The blog index. Which category is shown is the reader's choice, kept here; the posts and their order are the model's.
+function drawBlog(page, chosen = page.get('blog.all') ?? '') {
+  const all = page.get('blog.all') ?? '';
+  const items = [...entries(page, 'entry', 'title')];
+  const categories = [all, ...new Set(items.map((item) => item('category')))];
+  at('filters').replaceChildren();
+  at('entries').replaceChildren();
+  for (const name of categories) {
+    const tab = el('button', name === chosen ? 'filter on' : 'filter', name);
+    tab.type = 'button';
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-selected', String(name === chosen));
+    tab.addEventListener('click', () => drawBlog(page, name));
+    at('filters').append(tab);
+  }
+  items.filter((item) => chosen === all || item('category') === chosen).forEach((item, index) => at('entries').append(entryCard(item, index === 0)));
+}
+
+function drawPost(page) {
+  at('post-cover').className = picture('post', page.get('post.image') ?? '');
+  at('prose').append(...prose(page.text, link));
+  at('newer').hidden = !page.has('newer.href');
+  at('older').hidden = !page.has('older.href');
+}
+
+function drawAgents(page) {
+  let first = true;
+  for (const item of entries(page, 'action', 'label')) {
+    const a = el('a', first ? 'button primary' : 'button ghost', item('label'));
+    link(a, item('href'));
+    at('actions').append(a);
+    first = false;
+  }
+  let n = 0;
+  for (const item of entries(page, 'move', 'title')) {
+    n += 1;
+    at('moves').append(card(el('p', 'step-number', number(n)), el('h3', 'big', item('title')), el('p', 'card-body', item('body'))));
+  }
+  for (const item of entries(page, 'place', 'name')) {
+    const name = el('a', 'place-name', item('name'));
+    link(name, item('href'));
+    const place = card(name, el('p', 'card-body', item('where')));
+    if (item('profile') !== '') {
+      const profile = el('a', 'place-profile', page.get('place.profile') ?? '');
+      link(profile, item('profile'));
+      place.append(profile);
+    }
+    at('places').append(place);
+  }
+}
+
+const DRAW = { home: drawHome, about: drawAbout, framework: drawFramework, blog: drawBlog, post: drawPost, agents: drawAgents };
 let current = null;
 
 function draw(page) {
@@ -243,7 +313,7 @@ function behave() {
     const href = a.getAttribute('href') ?? '';
     if (href.startsWith('#')) {
       event.preventDefault();
-      if (href.length > 1) at(href.slice(1))?.scrollIntoView({ behavior: 'smooth' });
+      if (href.length > 1) at(decodeURIComponent(href.slice(1)))?.scrollIntoView({ behavior: 'smooth' });
     }
   });
 
