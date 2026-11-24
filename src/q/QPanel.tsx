@@ -2,14 +2,14 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ArrowUp, Check, ChevronDown, CircleAlert, Copy } from "lucide-react";
 import { DISCORD_URL } from "@/site/links";
 import AnswerText from "./AnswerText";
-import { Decoded, Spinner } from "./Braille";
+import { Decoded, Spinner, Swept } from "./Braille";
 import { useSweep } from "./sweep";
 import QOrb, { type OrbMode } from "./QOrb";
 import { loadAddressing } from "./addr";
 import { labeller, QClient, sourceMatches, type LabelOf, type Level, type Source } from "./client";
 import { fetchKernel, type FetchedKernel } from "./kernel";
 import { ask, start, type Path, type Session, type Turn } from "./session";
-import { VoiceButton, VoiceLine } from "./voice/QVoice";
+import { MicButton, SpeakerButton, VoiceLine } from "./voice/QVoice";
 import { useVoice } from "./voice/useVoice";
 import { Q_API, Q_CHECK_LIMIT, Q_GREETING, Q_HOLO_URL, Q_PRIVACY, Q_REPOSITORY } from "./site";
 
@@ -70,7 +70,9 @@ function Exchange({ turn, client, labelOf, kernel, latest, compact, citing = [] 
   // word by word was already seen arriving, so it is left as it is.
   const streamed = useRef(false);
   if (turn.phase === "speaking") streamed.current = true;
-  const front = useSweep(turn.text.length, turn.phase === "done" && !streamed.current);
+  const swept = useSweep(turn.text.length, turn.phase === "done" && !streamed.current);
+  // Said aloud, an answer is shown as far as the voice has got: what is heard and what is read are the same words.
+  const front = turn.front ?? swept;
   const copy = async () => { await navigator.clipboard.writeText(turn.text).catch(() => {}); setCopied(true); window.setTimeout(() => setCopied(false), 1400); };
   return (
     <article>
@@ -78,7 +80,9 @@ function Exchange({ turn, client, labelOf, kernel, latest, compact, citing = [] 
         <h2 className="max-w-[85%] rounded-[21px] bg-[hsl(var(--fd-fg)/0.07)] px-[21px] py-[8px] text-base font-normal leading-[1.618] tracking-normal">{turn.question}</h2>
       </div>
       <div className="mt-[21px]" aria-live={latest ? "polite" : "off"} aria-busy={turn.phase === "thinking" || turn.phase === "speaking"}>
-        {turn.text ? <AnswerText text={turn.text} sources={turn.sources} front={front} /> : <p className="leading-[1.618] text-[hsl(var(--fd-dim))]"><Spinner className="mr-[13px]" />{turn.status}</p>}
+        {/* Until the voice reaches the answer, the line it is saying stays: "Let me look." is shown while it is heard. */}
+        {turn.text && turn.front !== 0 ? <AnswerText text={turn.text} sources={turn.sources} front={front} /> : <p className="leading-[1.618] text-[hsl(var(--fd-dim))]"><Spinner className="mr-[13px]" />{turn.status}</p>}
+        {turn.closing && <p className="mt-[13px] leading-[1.618] text-[hsl(var(--fd-dim))]">{turn.closing}</p>}
       </div>
 
       {cited.length > 0 && (
@@ -179,7 +183,9 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
     setTurns((all) => { index = all.length; return [...all, start(question)]; });
     return (patch: Partial<Turn>) => setTurns((all) => all.map((turn, i) => (i === index ? { ...turn, ...patch } : turn)));
   };
-  const voice = useVoice(ready.state === "ready" ? { client, labelOf: ready.session.labelOf, kernel: ready.session.kernel, begin } : null);
+  const asked = useRef(0);
+  asked.current = turns.length;
+  const voice = useVoice(ready.state === "ready" ? { client, labelOf: ready.session.labelOf, kernel: ready.session.kernel, begin, fresh: () => asked.current === 0 } : null, active);
 
   const last = turns[turns.length - 1];
   const busy = last?.phase === "thinking" || last?.phase === "speaking";
@@ -192,12 +198,22 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
 
   const submit = (question: string) => {
     if (ready.state !== "ready" || !question.trim()) return;
-    // While voice is on, a typed question joins the spoken conversation and is answered aloud.
-    if (voice.on) { setInput(""); return voice.ask(question.trim()); }
+    // With Q's voice on, a question is answered aloud, and at once: whatever Q was saying gives way to it.
+    if (voice.audio) {
+      setInput("");
+      box.current?.focus();
+      void voice.ask(question.trim()).then((spoken) => { if (!spoken) written(question.trim()); });
+      return;
+    }
     if (busy) return;
-    const index = turns.length;
-    setTurns((all) => [...all, start(question.trim())]);
     setInput("");
+    written(question.trim());
+  };
+  /** A question asked the written way: Q's voice is off, or cannot start here. */
+  const written = (question: string) => {
+    if (ready.state !== "ready") return;
+    const index = asked.current;
+    setTurns((all) => [...all, start(question)]);
     box.current?.focus();
     void ask(ready.session, question.trim(), (patch) => {
       setTurns((all) => all.map((turn, i) => (i === index ? { ...turn, ...patch } : turn)));
@@ -244,7 +260,10 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
           <div>
             {/* The orb is the wider part of the column at the golden section, and never taller than a quarter of a short window. */}
             <QOrb mode={mode} pulse={pulse} level={voice.on ? voice.level : undefined} paused={!active} className={`mx-auto ${compact ? "w-[61.8%] max-w-[min(233px,26vh)]" : "w-[min(55vw,233px)]"}`} />
-            <p aria-hidden="true" className={`fd-head mt-[34px] text-center font-medium leading-[1.3] tracking-[-0.02em] text-[hsl(var(--fd-fg))] ${compact ? "text-[21px]" : "text-[26px]"}`}><Decoded text={Q_GREETING} /></p>
+            {voice.view.greeting
+              // Q's greeting, as it is said: the words under the orb are the words being heard.
+              ? <p aria-live="polite" className={`mx-auto mt-[34px] max-w-[34rem] text-balance text-center leading-[1.618] text-[hsl(var(--fd-fg))] ${compact ? "text-base" : "text-[17px]"}`}><Swept text={voice.view.greeting.text} start={0} front={voice.view.greeting.front} /></p>
+              : <p aria-hidden="true" className={`fd-head mt-[34px] text-center font-medium leading-[1.3] tracking-[-0.02em] text-[hsl(var(--fd-fg))] ${compact ? "text-[21px]" : "text-[26px]"}`}><Decoded text={Q_GREETING} /></p>}
           </div>
           {compact && <div aria-hidden="true" className="min-h-[21px] flex-[1.618]" />}
         </div>
@@ -270,8 +289,9 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
               placeholder="Ask Q" disabled={ready.state !== "ready"}
               className="min-w-0 flex-1 bg-transparent text-base text-[hsl(var(--fd-fg))] outline-none placeholder:text-[hsl(var(--fd-dim))]"
             />
-            <VoiceButton view={voice.view} on={voice.on} toggle={voice.toggle} disabled={ready.state !== "ready"} />
-            <button type="submit" disabled={ready.state !== "ready" || (busy && !voice.on) || !input.trim()} aria-label="Ask" className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-[hsl(var(--fd-fg))] text-[hsl(var(--fd-bg))] transition-opacity disabled:opacity-20">
+            <SpeakerButton audio={voice.audio} toggle={voice.toggleAudio} disabled={ready.state !== "ready"} />
+            <MicButton view={voice.view} toggle={() => void voice.toggleMic()} disabled={ready.state !== "ready"} />
+            <button type="submit" disabled={ready.state !== "ready" || (busy && !voice.audio) || !input.trim()} aria-label="Ask" className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-[hsl(var(--fd-fg))] text-[hsl(var(--fd-bg))] transition-opacity disabled:opacity-20">
               <ArrowUp className="h-5 w-5" aria-hidden />
             </button>
           </form>
@@ -280,7 +300,7 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
         <VoiceLine view={voice.view} className="mt-[13px]" />
         {!compact && starters("mt-[21px]")}
 
-        {empty && !voice.on && <p className="mt-[13px] text-balance text-center text-[13px] leading-[21px] text-[hsl(var(--fd-dim)/0.7)]">{Q_PRIVACY} <a href={Q_REPOSITORY} target="_blank" rel="noreferrer" className="whitespace-nowrap underline underline-offset-4 hover:text-[hsl(var(--fd-fg))]">How Q works</a></p>}
+        {empty && !voice.view.mic && <p className="mt-[13px] text-balance text-center text-[13px] leading-[21px] text-[hsl(var(--fd-dim)/0.7)]">{Q_PRIVACY} <a href={Q_REPOSITORY} target="_blank" rel="noreferrer" className="whitespace-nowrap underline underline-offset-4 hover:text-[hsl(var(--fd-fg))]">How Q works</a></p>}
       </div>
       {empty && !compact && <div aria-hidden="true" className="flex-[1.618]" />}
     </div>

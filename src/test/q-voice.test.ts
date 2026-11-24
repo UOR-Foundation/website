@@ -7,7 +7,9 @@ import type { Turn } from "@/q/session";
 import { corrected, echoes, levelOf, listener, meaningful, type Heard } from "@/q/voice/hearing";
 import { GREETING, GREETING_CLIP_LABEL, HEARING, LEXICON, STORE_LABEL, VOICE_FILES, VOICE_LABEL, VOICE_MANIFEST, fileOf, urlsOf, type VoiceFile } from "@/q/voice/manifest";
 import { openMemo, pack, sayingKey, unpack } from "@/q/voice/memo";
-import { CLOSING, reading, sayable, sayings, splitter } from "@/q/voice/speech";
+import { Reveal } from "@/q/voice/reveal";
+import { CLOSING, reading, sayable, sayings, shown, splitter } from "@/q/voice/speech";
+import { audioByDefault } from "@/q/voice/useVoice";
 import { openStore } from "@/q/voice/store.mjs";
 import { THREAD, converse, spellings, threadKey, type Thread } from "@/q/voice/thread";
 import { admit, obtain, read } from "@/q/voice/verified";
@@ -282,6 +284,64 @@ describe("an answer as it is said aloud", () => {
     expect(Object.keys(CLOSING)).toEqual(["build", "some-true", "open"]);
     expect(reading(1)).toBe("One source. Reading.");
     expect(reading(6)).toBe("Six sources. Reading.");
+  });
+});
+
+describe("what Q says is on the page as it is said", () => {
+  it("counts the characters the page draws: a citation as its number, a link as its words, marks as nothing", () => {
+    expect(shown("A holo checks itself.")).toBe(21);
+    expect(shown("A **holo** checks itself [1].")).toBe("A holo checks itself 1.".length);
+    expect(shown("See [the docs](https://uor.foundation/docs) and `prism-code`.")).toBe("See the docs and prism-code.".length);
+    expect(shown("One.\n\n- first [2]\n- second")).toBe("One.".length + "first 2".length + "second".length);
+    expect(shown("")).toBe(0);
+  });
+  it("gives each spoken stretch the place the page shows it at, in order, to the end of the answer", () => {
+    const text = "A **holo** is a sealed app [1]. It checks itself again every time it loads [2].";
+    const places = sayings(text).map((saying) => shown(text.slice(0, saying.end)));
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+    expect(places[places.length - 1]).toBe(shown(text));
+  });
+  it("shows a stretch over the time it takes to say, and all of it once it is heard", () => {
+    const fronts: (number | undefined)[] = [];
+    const reveal = new Reveal((front) => fronts.push(front));
+    // A clip: its length is known. Half way through, half of it is shown.
+    reveal.begin(100, 10_000, 0);
+    reveal.tick(5_000);
+    expect(last(fronts)).toBe(50);
+    reveal.tick(60_000);
+    expect(last(fronts)).toBe(100);
+    reveal.end(10_000);
+    expect([last(fronts), reveal.front, reveal.pace]).toEqual([100, 100, 80]);
+    // Speech: its length is not known, so it is paced, and the pace learns from how long it took.
+    reveal.begin(200, undefined, 20_000);
+    reveal.tick(20_000 + 50 * 80);
+    expect(last(fronts)).toBe(150);
+    reveal.end(20_000 + 100 * 120);
+    expect(last(fronts)).toBe(200);
+    expect(reveal.pace).toBeCloseTo(0.6 * 80 + 0.4 * 120, 5);
+    // Never backwards, and never past what has been said.
+    reveal.begin(260, undefined, 40_000);
+    expect(last(fronts)).toBe(200);
+    reveal.tick(40_000 + 1_000_000);
+    expect(last(fronts)).toBe(260);
+    // Nothing more to say: everything written is shown.
+    reveal.done();
+    expect(last(fronts)).toBeUndefined();
+  });
+  it("counts a stretch that was written before Q had a voice as shown", () => {
+    const fronts: (number | undefined)[] = [];
+    const reveal = new Reveal((front) => fronts.push(front));
+    reveal.skip(40);
+    reveal.begin(90, 1000, 0);
+    expect(last(fronts)).toBe(40);
+    reveal.done();
+  });
+  it("speaks by default, unless the browser asks to save data or the connection is a slow mobile one", () => {
+    expect(audioByDefault({})).toBe(true);
+    expect(audioByDefault({ effectiveType: "4g" })).toBe(true);
+    expect(audioByDefault({ saveData: true, effectiveType: "4g" })).toBe(false);
+    expect(audioByDefault({ effectiveType: "2g" })).toBe(false);
+    expect(audioByDefault({ effectiveType: "slow-2g" })).toBe(false);
   });
 });
 
