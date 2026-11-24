@@ -9,7 +9,7 @@ export type { OrbMode };
  * density. A still of the same orb is there from the first paint and stays wherever the browser
  * cannot draw the live one. Decorative: what Q is doing is always also said in words nearby.
  */
-export default function QOrb({ mode, pulse, className = "" }: { mode: OrbMode; /** Counts up with each piece of the answer, so the orb moves as Q speaks. */ pulse?: number; className?: string }) {
+export default function QOrb({ mode, pulse, paused = false, className = "" }: { mode: OrbMode; /** Counts up with each piece of the answer, so the orb moves as Q speaks. */ pulse?: number; /** True while the orb cannot be seen: it stops drawing and keeps its last frame. */ paused?: boolean; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const handle = useRef<OrbHandle | null>(null);
   const level = useRef(0);
@@ -24,6 +24,14 @@ export default function QOrb({ mode, pulse, className = "" }: { mode: OrbMode; /
     const settle = window.setTimeout(() => { if (orb.mode === "webgl") setLive(true); }, 700);
     return () => { window.clearTimeout(settle); handle.current = null; orb.stop(); };
   }, []);
+
+  // Out of sight, the orb rests. The renderer wakes itself when the tab returns, so the rest is asked for again then.
+  useEffect(() => {
+    const rest = () => { if (paused) handle.current?.pause?.(); else if (!document.hidden) handle.current?.resume?.(); };
+    rest();
+    document.addEventListener("visibilitychange", rest);
+    return () => document.removeEventListener("visibilitychange", rest);
+  }, [paused]);
 
   // Speaking follows the answer itself: each piece lifts the level, which then falls away.
   useEffect(() => { if (mode === "speaking") level.current = 1; }, [pulse, mode]);

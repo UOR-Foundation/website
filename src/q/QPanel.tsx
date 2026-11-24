@@ -133,7 +133,7 @@ function Exchange({ turn, client, labelOf, kernel, latest, compact }: { turn: Tu
  * exchange, with the question box held at the bottom and the orb living inside it. The same component fills
  * the /q/ page and the corner panel, and fills whatever height its parent gives it.
  */
-export default function QPanel({ compact = false, autoFocus = false }: { compact?: boolean; autoFocus?: boolean }) {
+export default function QPanel({ compact = false, autoFocus = false, active = true }: { compact?: boolean; autoFocus?: boolean; /** False while the frame that holds this is closed: the orb rests and nothing takes the focus. */ active?: boolean }) {
   const client = useMemo(() => new QClient(Q_API), []);
   const [ready, setReady] = useState<Ready>({ state: "loading" });
   const [labelOf, setLabelOf] = useState<LabelOf | null>(null);
@@ -169,7 +169,7 @@ export default function QPanel({ compact = false, autoFocus = false }: { compact
     return () => { gone = true; };
   }, [client]);
 
-  useEffect(() => { if (autoFocus) box.current?.focus(); }, [autoFocus]);
+  useEffect(() => { if (autoFocus && active) box.current?.focus({ preventScroll: true }); }, [autoFocus, active]);
 
   const last = turns[turns.length - 1];
   const busy = last?.phase === "thinking" || last?.phase === "speaking";
@@ -198,17 +198,17 @@ export default function QPanel({ compact = false, autoFocus = false }: { compact
   return (
     // Proportions follow the golden ratio. Sizes and gaps step through 8, 13, 21, 34, 55, 89 and 233, text
     // runs at a line height of 1.618, and each division of the space is 1 to 1.618: on the page the block sits
-    // with that much more room below it than above; in the corner panel, itself a golden rectangle, the orb
-    // and its line fill the square and the question box, the starters and the note fill the rest.
+    // with that much more room below it than above; in the frame that slides out from the corner, the orb and
+    // its line take the larger part of the height and the question box, the starters and the note the smaller.
     <div className="mx-auto flex w-full max-w-[754px] flex-1 flex-col">
       {/* What the orb shows, in words, for a reader who cannot see it. */}
       <p role="status" className="sr-only">{ready.state === "loading" ? "Waking Q" : ready.state === "down" ? "Q is not reachable" : busy ? last?.status : "Q is ready"}</p>
 
       {empty && !compact && <div aria-hidden="true" className="flex-[1]" />}
       {empty ? (
-        <div className={`grid place-items-center ${compact ? "flex-1 py-[21px]" : ""}`}>
+        <div className={`grid place-items-center ${compact ? "min-h-0 flex-[1.618] py-[21px]" : ""}`}>
           <div>
-            <QOrb mode={mode} pulse={pulse} className="mx-auto w-[min(55vw,233px)]" />
+            <QOrb mode={mode} pulse={pulse} paused={!active} className="mx-auto w-[min(55vw,233px)]" />
             <p aria-hidden="true" className={`fd-head mt-[34px] text-center font-medium leading-[1.3] tracking-[-0.02em] text-[hsl(var(--fd-fg))] ${compact ? "text-[21px]" : "text-[26px]"}`}><Decoded text={Q_GREETING} /></p>
           </div>
         </div>
@@ -219,12 +219,12 @@ export default function QPanel({ compact = false, autoFocus = false }: { compact
         </div>
       )}
 
-      <div className={empty ? (compact ? "" : "mt-[34px]") : "sticky bottom-0 bg-gradient-to-t from-[hsl(var(--fd-bg))] from-70% to-transparent pb-[21px] pt-[34px]"}>
+      <div className={empty ? (compact ? "flex-[1] pb-[21px]" : "mt-[34px]") : "sticky bottom-0 bg-gradient-to-t from-[hsl(var(--fd-bg))] from-70% to-transparent pb-[21px] pt-[34px]"}>
         {ready.state === "down" ? (
           <p className="text-center text-[hsl(var(--fd-dim))]">Q is resting. It also answers on <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-[hsl(var(--fd-fg))]">Discord</a>.</p>
         ) : (
           <form onSubmit={onSubmit} className="flex h-[55px] items-center gap-[13px] rounded-full border border-[hsl(var(--fd-line))] bg-[hsl(var(--fd-panel))] pl-[8px] pr-[6.5px] shadow-[0_8px_34px_rgb(0_0_0/0.34)] transition-colors focus-within:border-[hsl(var(--fd-line-strong))]">
-            {empty ? <span className="grid w-[13px] shrink-0 place-items-center pl-[13px] text-[hsl(var(--fd-dim))]">{ready.state === "loading" && <Spinner />}</span> : <QOrb mode={mode} pulse={pulse} className="ml-[2px] w-[34px] shrink-0" />}
+            {empty ? <span className="grid w-[13px] shrink-0 place-items-center pl-[13px] text-[hsl(var(--fd-dim))]">{ready.state === "loading" && <Spinner />}</span> : <QOrb mode={mode} pulse={pulse} paused={!active} className="ml-[2px] w-[34px] shrink-0" />}
             <label htmlFor={compact ? "q-question-corner" : "q-question"} className="sr-only">Your question for Q</label>
             <input
               id={compact ? "q-question-corner" : "q-question"} ref={box} value={input} maxLength={limit} autoComplete="off" enterKeyHint="send"
@@ -237,21 +237,21 @@ export default function QPanel({ compact = false, autoFocus = false }: { compact
             </button>
           </form>
         )}
+
+        {empty && suggestions.length > 0 && (
+          <ul className="mt-[13px]" aria-label="Suggested questions">
+            {suggestions.map(({ question, key }) => (
+              <li key={key}>
+                <button type="button" onClick={() => submit(question)} className={`flex h-[42px] w-full items-center gap-[13px] rounded-[21px] px-[21px] text-left text-base hover:bg-[hsl(var(--fd-fg)/0.04)] ${quiet}`}>
+                  <CornerDownRight className="h-4 w-4 shrink-0" aria-hidden />{question}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {empty && <p className="mt-[13px] text-center text-[13px] leading-[21px] text-[hsl(var(--fd-dim)/0.7)]">{Q_PRIVACY} <a href={Q_REPOSITORY} target="_blank" rel="noreferrer" className="whitespace-nowrap underline underline-offset-4 hover:text-[hsl(var(--fd-fg))]">How Q works</a></p>}
       </div>
-
-      {empty && suggestions.length > 0 && (
-        <ul className="mt-[13px]" aria-label="Suggested questions">
-          {suggestions.map(({ question, key }) => (
-            <li key={key}>
-              <button type="button" onClick={() => submit(question)} className={`flex h-[42px] w-full items-center gap-[13px] rounded-[21px] px-[21px] text-left text-base hover:bg-[hsl(var(--fd-fg)/0.04)] ${quiet}`}>
-                <CornerDownRight className="h-4 w-4 shrink-0" aria-hidden />{question}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {empty && <p className="mt-[13px] text-center text-[13px] leading-[21px] text-[hsl(var(--fd-dim)/0.7)]">{Q_PRIVACY} <a href={Q_REPOSITORY} target="_blank" rel="noreferrer" className="whitespace-nowrap underline underline-offset-4 hover:text-[hsl(var(--fd-fg))]">How Q works</a></p>}
       {empty && !compact && <div aria-hidden="true" className="flex-[1.618]" />}
     </div>
   );
