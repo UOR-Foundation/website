@@ -1,91 +1,67 @@
-# UOR Prism template
+# Motion
 
-The starting point for every Prism application: a repository whose every claim
-is registered, specified as a scenario, and proved by Lean's kernel, all
-checked by one command that runs in its own process.
+How uor.foundation moves, as a Prism application. Two motions, both braille:
+
+- **Wait.** One braille cell, an arc of three dots circling its eight dots in eight frames.
+- **Decode.** Text is drawn as its own bytes in braille, and a front 13 characters wide sweeps across it, turning the bytes into letters.
+
+The model in `app/src/` states both as total functions on natural numbers, and Lean's kernel proves what they guarantee. The website draws only what this app answers.
+
+Started with `npx prism-code@latest init`, from the canonical template `UOR-Foundation/template`.
+
+## What is proved
+
+`CONFORMANCE.md` is the register, generated from `model/ids.toml`. In short:
+
+| ID | Guarantee |
+| --- | --- |
+| MO-01 | Every loader frame is one braille cell with at least one dot |
+| MO-02 | The loader's phase stays below eight and repeats every eight ticks |
+| MO-03 | A sweep never changes a line's length |
+| MO-04 | Shown never passes coded, coded never passes the end, and at most 13 characters are coded at once |
+| MO-05 | A sweep never takes back what it has shown or decoded |
+| MO-06 | Nothing is shown before the front arrives, and everything once it has passed |
+| MO-07 | Every byte has a cell of its own between U+2800 and U+28FF |
+| MO-08 | A sweep lasts from 233 to 610 ms, and a longer line never takes less |
+| MO-09 | Anything that is not a motion is answered `invalid request` |
+| MO-10 | Open: what a browser was measured to do. Never asserted |
+
+Two facts are cited, not proved: that Unicode orders its braille cells as byte values, and that the three bytes answered for a cell are its UTF-8 encoding.
+
+## Requests
+
+A request is one to seven bytes. The first names the motion. Numbers of two bytes are big-endian.
+
+| Request | Answer |
+| --- | --- |
+| `01 tick` | the loader's cell at that tick, three bytes of UTF-8 |
+| `02 byte` | the cell of that byte, three bytes of UTF-8 |
+| `03 length start front`, two bytes each | `shown coded`, two bytes each: how many characters of the line are decoded, and how many the front has reached |
+| `04 length`, two bytes | the sweep's duration in milliseconds, two bytes |
+| `05` | the pace: frames, frame ms, front width, ms a wait stays unseen, then the least and the most ms of a sweep, two bytes each |
+| anything else | `invalid request` |
+
+## Commands
+
+Run from this folder with the website's own copy of prism-code.
 
 ```sh
-npx prism-code@latest init my-app
-cd my-app
-npx prism-code check
-npx prism-code build
+node ../node_modules/prism-code/bin/prism-code.mjs check
+node ../node_modules/prism-code/bin/prism-code.mjs build
+node ../node_modules/prism-code/bin/prism-code.mjs verify
 ```
 
-`init` writes this template from the copy `prism-code` carries, each file
-admitted by its BLAKE3 label, so it reads nothing from the network. `check` and
-`build` need no container, toolchain, workflow or server.
+To change how the site moves: register the claim and its scenario, change the model, run `check` and `build`, then run `node scripts/sync-motion.mjs` from the website's root. That rewrites `src/motion/motion.generated.ts`, which is never edited by hand. The website's tests run `check` and `build` themselves and fail when that file is not what the holo answers.
 
-A Prism application is modeled in [LexLean](https://github.com/UOR-Foundation/LexLean),
-proved by Lean's kernel, and built by [`prism-code`](https://www.npmjs.com/package/prism-code)
-into a holo: one content-addressed archive that holds the model, the
-WebAssembly guest, its view and its acceptance vectors. Anyone can check a holo
-before it runs, offline, with `prism-code verify`.
+## Where things are
 
-## What you get
-
-| Feature | What it means |
+| Path | What |
 | --- | --- |
-| **One command** | `prism-code check` is the acceptance boundary, the same on every machine. `prism-code build` also writes the app and replays every acceptance vector. |
-| **Claims you can audit** | `model/` registers every claim with an honesty level, and `CONFORMANCE.md` is generated from it. A claim without a scenario, or a `build` claim whose theorems Lean does not prove, fails `check`. |
-| **Proof, not tests** | A `build` claim names the theorems of the model that prove it. `check` refuses the claim unless Lean's kernel proved each, within its declared axioms, in that same run. |
-| **Typed refusals** | A registered failure names the exact refusal it answers, and `build` refuses it unless an acceptance vector answered with that refusal is replayed. |
-| **A bound policy** | `template.lock` binds the universal policy files by BLAKE3 label, and `check` refuses one that changed. |
+| `app/src/Motion.lex.tex` | the motions and their theorems |
+| `app/src/Contract.lex.tex` | request bytes to answers, and the acceptance vectors |
+| `model/` | the registers: IDs, authorities, claims |
+| `features/suites/motion.feature` | one scenario for each ID |
+| `docs/verification.md` | what was run, the planted defects, and what was measured |
+| `AGENTS.md`, `VERIFICATION.md`, `template-contract.json`, `template.lock` | the template's policy, bound by label. Never edited here |
 
-## The template is a Prism application
-
-`app/` is the **template contract checker**. A repository built from this
-template inherits universal policy files it must never edit. For each of the
-three that `template.lock` binds, the checker takes the locked label and the
-label actually on disk, and answers `conformant` or names every file that
-drifted.
-
-What makes it Prism and not a script: Lean proves the verdict is right.
-
-```
-theorem conformant_decides : conformant observation = true ↔ Conformant observation
-theorem accepts_exactly_a_request : accepts length = true ↔ length = 192
-```
-
-`Conformant` says every observed label equals its locked label. The first
-claim is registered as `TC-01`; the second, `TC-02`, is its refusal: any request
-that is not three pins answers `invalid request`, which `build` replays on four
-such requests. Both are specified in `features/suites/contract.feature`. Keep
-them as a worked example, or replace `app/src/Contract.lex.tex` with your own
-model and the rows of `model/ids.toml` with your own claims.
-
-## Everyday commands
-
-| Command | What it does |
-| --- | --- |
-| `prism-code check` | Checks the model, has Lean's kernel prove every theorem, and enforces R1 to R6 over the registers, the scenarios and `template.lock`. |
-| `prism-code build` | Regenerates `CONFORMANCE.md` from `model/`, runs `check`, then writes the app under `app/.prism/build` and replays every acceptance vector. |
-| `prism-code verify` | Checks a built app again: its archive, its world and its vectors. |
-
-## For coding agents
-
-[AGENTS.md](AGENTS.md) holds the rules R1 to R6 and the required order of work.
-Read it first. Every refusal `check` reports names the rule it enforces.
-`init` also writes the Prism skill into `.claude/skills/prism` and
-`.agents/skills/prism`.
-
-Repositories generated from this template are already Qortara-initialized; do
-not re-append managed sections; keep `.qortara/` journals empty here. The kit
-these files came from is pinned in
-[docs/qortara-template-pin.json](docs/qortara-template-pin.json).
-
-## Repository layout
-
-| Path | Owner | Purpose |
-| --- | --- | --- |
-| `app/` | project | The Prism application: its LexLean model, the Foundation library it imports, and its project files. |
-| `model/` | project | The claim, authority and ledger registers: the single source of every claim (R1). |
-| `features/suites/` | project | One Gherkin scenario per registered ID (R3). |
-| `CONFORMANCE.md` | generated | Written by `prism-code build`, never by hand. |
-| `AGENTS.md`, `VERIFICATION.md`, `template-contract.json`, `template.lock` | universal policy | Bound by `template.lock`. Changes arrive only as a template release. |
-
-[TEMPLATE-CONTRACT.md](TEMPLATE-CONTRACT.md) defines the inherited policy, the
-`template/2` register and the lock. [VERIFICATION.md](VERIFICATION.md) defines
-the acceptance boundary, and [TEMPLATE-VERIFICATION.md](TEMPLATE-VERIFICATION.md)
-records this repository's planted defects.
-
-Licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE).
+The governance files in this folder are the template's, kept as `init` wrote them. The website's own, at the repository root, govern the repository.

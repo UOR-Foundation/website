@@ -37,8 +37,12 @@ An authority is cited, never re-derived: what it states is not claimed as establ
 
 | Authority | Citation | Realized by |
 | --- | --- | --- |
+| `unicode-braille` | The Unicode Standard, Braille Patterns, U+2800 to U+28FF: the pattern at U+2800 plus n raises dot k exactly when bit k-1 of n is set | `MO-07` |
+| `utf-8` | RFC 3629, UTF-8, section 3: a code point from U+0800 to U+FFFF is three bytes, 1110xxxx 10xxxxxx 10xxxxxx | `MO-07` |
 
 ## Claims that are not conformance IDs
 
 | ID | Level | Claim |
 | --- | --- | --- |
+| `MU-01` | `some-true` | A braille cell has eight dots and Unicode orders its 256 cells as the 256 values of a byte, so the cell of a byte shows that byte's eight bits |
+| `MU-02` | `some-true` | The three bytes the app answers for a cell are that cell's UTF-8 encoding |

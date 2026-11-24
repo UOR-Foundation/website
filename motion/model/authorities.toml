@@ -21,9 +21,19 @@
 # realizes the cited fact. Evidence is not proof, and the meta-gate fails the
 # build if any document blurs the two registers.
 #
-# Empty. The first authority this repository cites goes here, before any claim
-# is allowed to say `some-true`.
 
 spec = "template/2"
 
-authority = []
+[[authority]]
+id = "unicode-braille"
+citation = "The Unicode Standard, Braille Patterns, U+2800 to U+28FF: the pattern at U+2800 plus n raises dot k exactly when bit k-1 of n is set"
+checksum = "none"
+checksum_reason = "The standard is cited from the Unicode Consortium and not copied here"
+realized_by = ["MO-07"]
+
+[[authority]]
+id = "utf-8"
+citation = "RFC 3629, UTF-8, section 3: a code point from U+0800 to U+FFFF is three bytes, 1110xxxx 10xxxxxx 10xxxxxx"
+checksum = "none"
+checksum_reason = "The RFC is cited from the IETF and not copied here"
+realized_by = ["MO-07"]

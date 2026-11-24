@@ -10,9 +10,19 @@
 # The meta-gate proves the suite never asserts an `open` claim as established,
 # and `CM-03` proves every `some-true` row cites an authority that exists.
 #
-# The ledger is empty. A claim added here needs its level chosen first, because
-# the level decides what evidence it owes.
+# A claim added here needs its level chosen first, because the level decides
+# what evidence it owes.
 
 spec = "template/2"
 
-claim = []
+[[claim]]
+id = "MU-01"
+level = "some-true"
+statement = "A braille cell has eight dots and Unicode orders its 256 cells as the 256 values of a byte, so the cell of a byte shows that byte's eight bits"
+authority = "unicode-braille"
+
+[[claim]]
+id = "MU-02"
+level = "some-true"
+statement = "The three bytes the app answers for a cell are that cell's UTF-8 encoding"
+authority = "utf-8"
