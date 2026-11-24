@@ -57,6 +57,17 @@ export const SILERO_REPO = SILERO.repo;
 export const MOONSHINE_REPO = MOONSHINE.repo;
 export const PHONON_REPO = PHONON.repo;
 
+/**
+ * How much of the parts asked for has arrived, from 0 to 1: one figure for the whole download,
+ * however many parts it comes in. Absent once all of it is here.
+ */
+export function arriving(got: Partial<Record<VoiceFile["part"], number>>, parts: readonly VoiceFile["part"][]): number | undefined {
+  const wanted = VOICE_FILES.filter((file) => parts.includes(file.part));
+  const total = wanted.reduce((sum, file) => sum + file.bytes, 0);
+  const have = parts.reduce((sum, part) => sum + Math.min(got[part] ?? 0, wanted.filter((file) => file.part === part).reduce((bytes, file) => bytes + file.bytes, 0)), 0);
+  return total === 0 || have >= total ? undefined : have / total;
+}
+
 export const fileOf = (repo: string, path: string): VoiceFile => {
   const file = VOICE_FILES.find((f) => f.repo === repo && f.path === path);
   if (!file) throw new Error(`voice: ${repo}/${path} is not in the manifest`);

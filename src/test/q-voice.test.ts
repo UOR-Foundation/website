@@ -5,7 +5,7 @@ import { labeller, type LabelOf, type ManifestReply, type Published, type QClien
 import { holoLabel } from "@/q/kernel";
 import type { Turn } from "@/q/session";
 import { corrected, echoes, levelOf, listener, meaningful, type Heard } from "@/q/voice/hearing";
-import { GREETING, GREETING_CLIP_LABEL, HEARING, LEXICON, STORE_LABEL, VOICE_FILES, VOICE_LABEL, VOICE_MANIFEST, fileOf, urlsOf, type VoiceFile } from "@/q/voice/manifest";
+import { GREETING, GREETING_CLIP_LABEL, HEARING, LEXICON, STORE_LABEL, VOICE_FILES, VOICE_LABEL, VOICE_MANIFEST, arriving, fileOf, urlsOf, type VoiceFile } from "@/q/voice/manifest";
 import { openMemo, pack, sayingKey, unpack } from "@/q/voice/memo";
 import { CLOSING, reading, sayable, sayings, splitter } from "@/q/voice/speech";
 import { openStore } from "@/q/voice/store.mjs";
@@ -68,6 +68,19 @@ describe("the voice is made of files named by their bytes", () => {
     expect(urlsOf(file, "")).toEqual([`https://huggingface.co/gradium/phonon-31m-en/resolve/${file.commit}/model.q8.gguf`]);
     expect(urlsOf(file, "https://voice.example/cas/")[0]).toBe(`https://voice.example/cas/${file.label.slice(7)}`);
     expect(() => fileOf("gradium/phonon-31m-en", "other.bin")).toThrow(/not in the manifest/);
+  });
+  it("gives one figure for how much of the whole download has arrived", () => {
+    const bytes = (part: VoiceFile["part"]) => VOICE_FILES.filter((file) => file.part === part).reduce((sum, file) => sum + file.bytes, 0);
+    const [ear, voice] = [bytes("ear"), bytes("voice")];
+    expect(arriving({}, ["ear", "voice"])).toBe(0);
+    expect(arriving({ ear }, ["ear", "voice"])).toBeCloseTo(ear / (ear + voice), 10);
+    expect(arriving({ ear, voice: voice / 2 }, ["ear", "voice"])).toBeCloseTo((ear + voice / 2) / (ear + voice), 10);
+    // Never past the whole, and absent once everything asked for is here.
+    expect(arriving({ ear: ear * 2 }, ["ear", "voice"])).toBeCloseTo(ear / (ear + voice), 10);
+    expect(arriving({ ear, voice }, ["ear", "voice"])).toBeUndefined();
+    // Only what was asked for counts.
+    expect(arriving({ voice: voice / 4 }, ["voice"])).toBeCloseTo(0.25, 10);
+    expect(arriving({ voice }, ["voice"])).toBeUndefined();
   });
   it("ships the greeting as the clip the manifest names", () => {
     expect(kappa(bytesOf("../assets/q/voice/greeting.m4a"))).toBe(GREETING_CLIP_LABEL);

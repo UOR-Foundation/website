@@ -14,7 +14,7 @@ import type { Turn } from "../session";
 import greetingUrl from "@/assets/q/voice/greeting.m4a";
 import type { FromEar, ToEar } from "./ear.worker";
 import { corrected, echoes, meaningful } from "./hearing";
-import { GREETING, GREETING_CLIP_LABEL, HEARING } from "./manifest";
+import { GREETING, GREETING_CLIP_LABEL, HEARING, arriving, type VoiceFile } from "./manifest";
 import { openMemo } from "./memo";
 import { Mouth } from "./mouth";
 import { CLOSING, LOOKING, LOW_CONFIDENCE, reading, sayings, splitter } from "./speech";
@@ -28,8 +28,8 @@ export interface VoiceView {
   state: VoiceState;
   /** Whether the microphone is open. Without it Q still says its answers to typed questions. */
   mic: boolean;
-  /** What is still arriving, as a share from 0 to 1. */
-  loading?: { part: "ear" | "voice"; share: number };
+  /** How much of the voice has arrived, from 0 to 1, while it is still arriving: one figure for the whole download. */
+  loading?: number;
   /** Q's greeting, once it has begun to be said: its words. */
   greeting?: string;
   /** One plain sentence when something is limited or wrong. */
@@ -81,6 +81,9 @@ export class Voice {
   #asking?: Asking;
   #carry?: { question: string; update: Asking["update"] };
   #earAsked = false;
+  #got: Partial<Record<VoiceFile["part"], number>> = {};
+  /** Parts that could not be fetched: they are no longer waited for. */
+  #lost = new Set<VoiceFile["part"]>();
   #earReady = false;
   #deaf = false;
   #micLevel = 0;
@@ -104,7 +107,7 @@ export class Voice {
    */
   async start(hears = false): Promise<void> {
     if (this.view.state !== "off") return;
-    this.#set({ state: "starting", note: undefined, greeting: undefined, citing: [] });
+    this.#set({ state: "starting", loading: 0, note: undefined, greeting: undefined, citing: [] });
     const mouth = new Mouth(await openMemo(this.#host.labelOf).catch(() => undefined));
     this.#mouth = mouth;
     mouth.onSpeaking = () => { this.#tellEar(true); this.#set({ state: "speaking" }); };
@@ -122,6 +125,8 @@ export class Voice {
     // Hearing first when both are wanted: it is the smaller, and with it Q can take a spoken
     // question and write its answer while its voice is still arriving.
     if (hears) { this.#earAsked = true; ear.postMessage({ type: "load", part: "ear" } satisfies ToEar); }
+    // From the press itself the page can show how much has arrived: nothing yet, then every byte as it comes.
+    this.#arrived();
     ear.postMessage({ type: "load", part: "voice" } satisfies ToEar);
     this.#whenAudible(mouth, () => { if (this.#host.greets()) void this.#greet(mouth); });
     this.#settle();
@@ -134,7 +139,7 @@ export class Voice {
     const ear = this.#ear;
     if (!mouth || !ear || this.#stream) return;
     await mouth.context.resume().catch(() => {});
-    if (!this.#earAsked) { this.#earAsked = true; ear.postMessage({ type: "load", part: "ear" } satisfies ToEar); }
+    if (!this.#earAsked) { this.#earAsked = true; ear.postMessage({ type: "load", part: "ear" } satisfies ToEar); this.#arrived(); }
     await this.#openMic(mouth, ear);
   }
 
@@ -163,6 +168,8 @@ export class Voice {
     this.#mouth?.dispose();
     this.#mouth = undefined;
     this.#earAsked = false;
+    this.#got = {};
+    this.#lost.clear();
     this.#earReady = false;
     this.#micLevel = 0;
     this.#set({ state: "off", mic: false, loading: undefined, note: undefined, citing: [] });
@@ -285,9 +292,16 @@ export class Voice {
     if (this.#asking) this.#asking.quiet = true;
   }
 
+  /** One figure for everything asked for: Q's voice, and its hearing once that is wanted. */
+  #arrived(): void {
+    const asked: VoiceFile["part"][] = this.#earAsked ? ["ear", "voice"] : ["voice"];
+    this.#set({ loading: arriving(this.#got, asked.filter((part) => !this.#lost.has(part))) });
+  }
+
   #heard(message: FromEar): void {
     if (message.type === "progress") {
-      this.#set({ loading: message.got >= message.total ? undefined : { part: message.part, share: message.total ? message.got / message.total : 1 } });
+      this.#got[message.part] = message.got;
+      this.#arrived();
     } else if (message.type === "ear") {
       this.#earReady = true;
       this.#settle();
@@ -300,8 +314,10 @@ export class Voice {
       this.#micLevel = Math.max(message.level, this.#micLevel * 0.85);
     } else if (message.type === "failed") {
       console.warn(`Q's ${message.part === "ear" ? "hearing" : "voice"} did not load:`, message.message);
-      if (message.part === "ear") this.#set({ loading: undefined, note: "Q cannot listen here. Type a question and Q answers aloud.", mic: false });
-      else this.#set({ loading: undefined, note: "Q's voice could not be fetched. Its answers are on the page." });
+      this.#lost.add(message.part);
+      this.#arrived();
+      if (message.part === "ear") this.#set({ note: "Q cannot listen here. Type a question and Q answers aloud.", mic: false });
+      else this.#set({ note: "Q's voice could not be fetched. Its answers are on the page." });
       this.#settle();
     } else if (message.type === "said") {
       this.last = { writeMs: message.ms };

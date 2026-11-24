@@ -38,7 +38,8 @@ export function useVoice(host: PanelHost | null, active = true) {
     if (!at || voice.current) return;
     const since = ended.current;
     setOn(true);
-    setView({ ...OFF, state: "starting" });
+    // Nothing has arrived yet: the button shows that from the press itself.
+    setView({ ...OFF, state: "starting", loading: 0 });
     try {
       const { Voice } = await import("./voice");
       if (ended.current !== since) return;
