@@ -51,7 +51,7 @@ describe("the labels a browser computes are the ones Q's host computes", () => {
 
 describe("Q's kernel runs here as it does on Q's host", () => {
   it("opens only with every example replayed, and is named by its bytes", () => {
-    expect(kernel.vectors).toBe(155);
+    expect(kernel.vectors).toBe(190);
     expect(kernel.label).toBe(holoLabel(HOLO));
     expect(kernel.label).toMatch(/^blake3:[0-9a-f]{64}$/);
   });
