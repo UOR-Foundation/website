@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // Builds the Motion app in motion/ and writes what its holo answers into src/motion/motion.generated.ts.
 // The site draws only what that file holds, so a loader can paint before any holo could load.
 // src/test/motion.test.ts runs the same steps and fails when the file is not what the holo answers.
@@ -76,7 +75,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { ask, vectors } = await openMotion();
   const fresh = await render(ask);
   let current = "";
-  try { current = readFileSync(OUT, "utf8"); } catch { /* not written yet */ }
+  // A Windows checkout may hold the file with CRLF line ends; the answers are the same.
+  try { current = readFileSync(OUT, "utf8").replace(/\r\n/g, "\n"); } catch { /* not written yet */ }
   if (check && current !== fresh) { console.error("src/motion/motion.generated.ts is not what the holo answers. Run: node scripts/sync-motion.mjs"); process.exit(1); }
   if (!check && current !== fresh) writeFileSync(OUT, fresh);
   console.log(`motion: ${built.summary.theoremsVerified} of ${built.summary.theoremsDeclared} theorems proved, ${vectors} vectors replayed, holo ${built.summary.address}; generated file ${current === fresh ? "unchanged" : check ? "stale" : "written"}`);
