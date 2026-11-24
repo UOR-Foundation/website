@@ -1,0 +1,316 @@
+\begin{lexlean}{Motion}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\title{Text application model}
+\begin{semanticmodule}
+definition{name: frames, parameters: [], result: Nat, body: 8}
+definition{name: frameMs, parameters: [], result: Nat, body: 89}
+definition{name: width, parameters: [], result: Nat, body: 13}
+definition{name: delayMs, parameters: [], result: Nat, body: 144}
+definition{name: sweepLeastMs, parameters: [], result: Nat, body: 233}
+definition{name: sweepMostMs, parameters: [], result: Nat, body: 610}
+
+definition{
+  name: phase,
+  parameters: [tick : Nat],
+  result: Nat,
+  body: (prim remainder tick 8 0 : Nat)
+}
+
+definition{
+  name: dotsAt,
+  parameters: [at : Nat],
+  result: Nat,
+  body: (if (at =? 0) then 25 else (if (at =? 1) then 56 else (if (at =? 2) then 176 else (if (at =? 3) then 224 else (if (at =? 4) then 196 else (if (at =? 5) then 70 else (if (at =? 6) then 7 else 11)))))))
+}
+
+definition{
+  name: loaderDots,
+  parameters: [tick : Nat],
+  result: Nat,
+  body: (dotsAt (phase tick))
+}
+
+definition{
+  name: breaksLoaderCell,
+  parameters: [tick : Nat],
+  result: Bool,
+  body: (((loaderDots tick) =? 0) || (not ((loaderDots tick) <=? 255)))
+}
+
+theorem{
+  name: loaderCell,
+  parameters: [tick : Nat],
+  statement: ((breaksLoaderCell tick) = false),
+  proof: linear_arithmetic{definitions: [breaksLoaderCell, dotsAt, loaderDots, phase]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksPhaseBounded,
+  parameters: [tick : Nat],
+  result: Bool,
+  body: (not ((phase tick) <? (frames)))
+}
+
+theorem{
+  name: phaseBounded,
+  parameters: [tick : Nat],
+  statement: ((breaksPhaseBounded tick) = false),
+  proof: linear_arithmetic{definitions: [breaksPhaseBounded, frames, phase]},
+  axioms: [Quot.sound, propext]
+}
+
+theorem{
+  name: loaderRepeats,
+  parameters: [tick : Nat],
+  statement: ((phase (tick + 8)) = (phase tick)),
+  proof: simplify{definitions: [phase]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: coded,
+  parameters: [length : Nat, start : Nat, front : Nat],
+  result: Nat,
+  body: (if (front <=? start) then 0 else (if ((start + length) <=? front) then length else (prim subtract front start : Nat)))
+}
+
+definition{
+  name: shown,
+  parameters: [length : Nat, start : Nat, front : Nat],
+  result: Nat,
+  body: (if (front <=? (start + (width))) then 0 else (if (((start + (width)) + length) <=? front) then length else (prim subtract front (start + (width)) : Nat)))
+}
+
+definition{
+  name: breaksSweepKeepsLength,
+  parameters: [length : Nat, start : Nat, front : Nat],
+  result: Bool,
+  body: (not ((((shown length start front) + (prim subtract (coded length start front) (shown length start front) : Nat)) + (prim subtract length (coded length start front) : Nat)) =? length))
+}
+
+theorem{
+  name: sweepKeepsLength,
+  parameters: [length : Nat, start : Nat, front : Nat],
+  statement: ((breaksSweepKeepsLength length start front) = false),
+  proof: linear_arithmetic{definitions: [breaksSweepKeepsLength, coded, shown, width]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksSweepOrder,
+  parameters: [length : Nat, start : Nat, front : Nat],
+  result: Bool,
+  body: (not ((((shown length start front) <=? (coded length start front)) && ((coded length start front) <=? length)) && ((prim subtract (coded length start front) (shown length start front) : Nat) <=? (width))))
+}
+
+theorem{
+  name: sweepOrder,
+  parameters: [length : Nat, start : Nat, front : Nat],
+  statement: ((breaksSweepOrder length start front) = false),
+  proof: linear_arithmetic{definitions: [breaksSweepOrder, coded, shown, width]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksShownNeverTakenBack,
+  parameters: [length : Nat, start : Nat, front : Nat, later : Nat],
+  result: Bool,
+  body: ((front <=? later) && (not ((shown length start front) <=? (shown length start later))))
+}
+
+theorem{
+  name: shownNeverTakenBack,
+  parameters: [length : Nat, start : Nat, front : Nat, later : Nat],
+  statement: ((breaksShownNeverTakenBack length start front later) = false),
+  proof: linear_arithmetic{definitions: [breaksShownNeverTakenBack, shown, width]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksCodedNeverTakenBack,
+  parameters: [length : Nat, start : Nat, front : Nat, later : Nat],
+  result: Bool,
+  body: ((front <=? later) && (not ((coded length start front) <=? (coded length start later))))
+}
+
+theorem{
+  name: codedNeverTakenBack,
+  parameters: [length : Nat, start : Nat, front : Nat, later : Nat],
+  statement: ((breaksCodedNeverTakenBack length start front later) = false),
+  proof: linear_arithmetic{definitions: [breaksCodedNeverTakenBack, coded]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksSweepStartsHidden,
+  parameters: [length : Nat, start : Nat, front : Nat],
+  result: Bool,
+  body: ((front <=? start) && (not (((coded length start front) =? 0) && ((shown length start front) =? 0))))
+}
+
+theorem{
+  name: sweepStartsHidden,
+  parameters: [length : Nat, start : Nat, front : Nat],
+  statement: ((breaksSweepStartsHidden length start front) = false),
+  proof: linear_arithmetic{definitions: [breaksSweepStartsHidden, coded, shown, width]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksSweepEnds,
+  parameters: [length : Nat, start : Nat, front : Nat],
+  result: Bool,
+  body: ((((start + length) + (width)) <=? front) && (not ((shown length start front) =? length)))
+}
+
+theorem{
+  name: sweepEnds,
+  parameters: [length : Nat, start : Nat, front : Nat],
+  statement: ((breaksSweepEnds length start front) = false),
+  proof: linear_arithmetic{definitions: [breaksSweepEnds, shown, width]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: cellPoint,
+  parameters: [byte : Nat],
+  result: Nat,
+  body: (10240 + byte)
+}
+
+definition{
+  name: breaksCellIsBraille,
+  parameters: [byte : Nat],
+  result: Bool,
+  body: ((byte <=? 255) && (not ((10240 <=? (cellPoint byte)) && ((cellPoint byte) <=? 10495))))
+}
+
+theorem{
+  name: cellIsBraille,
+  parameters: [byte : Nat],
+  statement: ((breaksCellIsBraille byte) = false),
+  proof: linear_arithmetic{definitions: [breaksCellIsBraille, cellPoint]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksCellKeepsByte,
+  parameters: [left : Nat, right : Nat],
+  result: Bool,
+  body: (((cellPoint left) =? (cellPoint right)) && (not (left =? right)))
+}
+
+theorem{
+  name: cellKeepsByte,
+  parameters: [left : Nat, right : Nat],
+  statement: ((breaksCellKeepsByte left right) = false),
+  proof: linear_arithmetic{definitions: [breaksCellKeepsByte, cellPoint]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: utf8Lead,
+  parameters: [point : Nat],
+  result: Nat,
+  body: (224 + (prim quotient point 4096 0 : Nat))
+}
+
+definition{
+  name: utf8Middle,
+  parameters: [point : Nat],
+  result: Nat,
+  body: (128 + (prim remainder (prim quotient point 64 0 : Nat) 64 0 : Nat))
+}
+
+definition{
+  name: utf8Last,
+  parameters: [point : Nat],
+  result: Nat,
+  body: (128 + (prim remainder point 64 0 : Nat))
+}
+
+definition{
+  name: duration,
+  parameters: [length : Nat],
+  result: Nat,
+  body: (if (length <? 377) then ((sweepLeastMs) + length) else (sweepMostMs))
+}
+
+definition{
+  name: breaksDurationBounded,
+  parameters: [length : Nat],
+  result: Bool,
+  body: (not (((sweepLeastMs) <=? (duration length)) && ((duration length) <=? (sweepMostMs))))
+}
+
+theorem{
+  name: durationBounded,
+  parameters: [length : Nat],
+  statement: ((breaksDurationBounded length) = false),
+  proof: linear_arithmetic{definitions: [breaksDurationBounded, duration, sweepLeastMs, sweepMostMs]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksDurationNeverShorter,
+  parameters: [length : Nat, longer : Nat],
+  result: Bool,
+  body: ((length <=? longer) && (not ((duration length) <=? (duration longer))))
+}
+
+theorem{
+  name: durationNeverShorter,
+  parameters: [length : Nat, longer : Nat],
+  statement: ((breaksDurationNeverShorter length longer) = false),
+  proof: linear_arithmetic{definitions: [breaksDurationNeverShorter, duration, sweepLeastMs, sweepMostMs]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: sized,
+  parameters: [kind : Nat],
+  result: Nat,
+  body: (if (kind =? 1) then 2 else (if (kind =? 2) then 2 else (if (kind =? 3) then 7 else (if (kind =? 4) then 3 else (if (kind =? 5) then 1 else 0)))))
+}
+
+definition{
+  name: accepts,
+  parameters: [kind : Nat, length : Nat],
+  result: Bool,
+  body: (((1 <=? kind) && (kind <=? 5)) && (length =? (sized kind)))
+}
+
+definition{
+  name: breaksAcceptsOnlyKnown,
+  parameters: [kind : Nat, length : Nat],
+  result: Bool,
+  body: ((accepts kind length) && ((kind =? 0) || (6 <=? kind)))
+}
+
+theorem{
+  name: acceptsOnlyKnown,
+  parameters: [kind : Nat, length : Nat],
+  statement: ((breaksAcceptsOnlyKnown kind length) = false),
+  proof: linear_arithmetic{definitions: [accepts, breaksAcceptsOnlyKnown, sized]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksAcceptsOnlySized,
+  parameters: [kind : Nat, length : Nat],
+  result: Bool,
+  body: ((accepts kind length) && (not ((((kind =? 1) && (length =? 2)) || ((kind =? 2) && (length =? 2))) || ((((kind =? 3) && (length =? 7)) || ((kind =? 4) && (length =? 3))) || ((kind =? 5) && (length =? 1))))))
+}
+
+theorem{
+  name: acceptsOnlySized,
+  parameters: [kind : Nat, length : Nat],
+  statement: ((breaksAcceptsOnlySized kind length) = false),
+  proof: linear_arithmetic{definitions: [accepts, breaksAcceptsOnlySized, sized]},
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}
