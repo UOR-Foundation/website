@@ -57,6 +57,11 @@ for (const file of pin.files) {
 }
 writeFileSync(join(out, "holospace-host.mjs"), readFileSync(join(root, "holo-host", "host.mjs")));
 
+// The Q corner the host page shows beside the app, built with the site's own Vite settings into dist/holospace-q/.
+execFileSync(process.execPath, [join(root, "node_modules", "vite", "bin", "vite.js"), "build", "--config", "holo-host/q.vite.config.ts", "--outDir", join(out, "holospace-q"), "--logLevel", "warn"], { cwd: root, stdio: "inherit" });
+const siteCss = readdirSync(join(out, "assets")).find((file) => /^index-.*.css$/.test(file));
+if (!siteCss) fail("the built site has no stylesheet");
+
 // 3. The routes the app holds, by the app's own answer.
 const { load } = await import(pathToFileURL(join(tools, "node_modules", "prism-code", "src", "index.mjs")).href).catch(() => import(pathToFileURL(join(tools, "node_modules", "prism-code")).href));
 const app = await load(join(out, "app.holo"));
@@ -75,9 +80,13 @@ const template = readFileSync(join(root, "holo-host", "host.html"), "utf8");
 const twinOf = (path) => [path === "/" ? "/index.md" : `${path.slice(0, -1)}.md`, `${path}index.md`, "/index.md"].find((twin) => existsSync(join(out, twin)));
 const held = [];
 for (const path of candidates) {
-  if (Buffer.byteLength(path) > 64 || (await ask(path)) === "not found") continue;
+  if (Buffer.byteLength(path) > 64) continue;
+  const answer = await ask(path);
+  if (answer === "not found") continue;
   held.push(path);
-  writeFileSync(join(out, path, "index.html"), template.replaceAll("{{APP_LABEL}}", summary.address).replaceAll("{{PATH}}", path).replaceAll("{{TWIN}}", twinOf(path) ?? "/llms.txt"));
+  // The page's title is the one the app gives it, so the tab reads right before the app has started.
+  const title = (/^title=(.*)$/m.exec(answer.split("\n\n")[0])?.[1] ?? "UOR Foundation").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  writeFileSync(join(out, path, "index.html"), template.replaceAll("{{APP_LABEL}}", summary.address).replaceAll("{{PATH}}", path).replaceAll("{{TWIN}}", twinOf(path) ?? "/llms.txt").replaceAll("{{TITLE}}", title).replaceAll("{{SITE_CSS}}", `/assets/${siteCss}`));
 }
 if (!held.includes("/")) fail("the app does not hold the home page");
 console.log(`holospace-site: ${summary.address}, ${summary.theoremsVerified} theorems, ${summary.vectorsTotal} vectors; the app holds ${held.length} of ${candidates.length} routes: ${held.join(" ")}`);

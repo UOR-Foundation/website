@@ -1,33 +1,42 @@
-// The live site's page. It runs nothing of the site itself: it opens the site's Prism app in a holospace.
+// The live site's page for every address the site's Prism app holds. It runs nothing of the site itself: it opens
+// the app in a holospace.
 //
-// The app is one file, /app.holo, named by the BLAKE3 label this page was built with. The bytes are taken only
-// if they are that label, then judged by the holospace kernel (seal, members, provenance, the app's own
-// acceptance vectors) before anything of them runs. A verified app runs as a container in a worker of its own,
-// under the holospace's limits, and its View is mounted in a sandboxed frame with an opaque origin and no
-// network. This page gives the frame one thing more than the holospace shell does: links that leave the site
-// may open in a new tab.
-import { openHolospace, labelOf, viewDocument, viewFiles, serveIntents } from "/holospace/holospace.bundle.mjs";
+// The app is one file, /app.holo, named by the BLAKE3 label this page was built with. The bytes are taken only if
+// they are that label, then judged by the holospace kernel (seal, members, provenance, the app's own acceptance
+// vectors) before anything of them runs. A verified app runs as a container in a worker of its own, under the
+// holospace's limits, and its View is mounted in a sandboxed frame with an opaque origin and no network.
+//
+// This page gives the frame four things more than the holospace shell does, each named where it is given:
+// fonts the View carries (font-src data:), string evaluation ('unsafe-eval', for the digit reader one post
+// embeds), the clipboard, and new tabs for links that leave the site. None admits anything from the network.
+import { openHolospace, labelOf, viewDocument, viewFiles, serveIntents, VIEW_POLICY } from "/holospace/holospace.bundle.mjs";
 
 const LABEL = document.documentElement.dataset.app;
 const HOLO = "/app.holo";
-const PATH = /^\/[a-z0-9/-]*$/;
+// An address of the site, as the View and this page pass it: a path, an optional query and an optional section.
+const ADDRESS = /^(\/[a-z0-9/._-]*)(\?[a-z0-9=&_-]*)?(#[a-z0-9_-]*)?$/i;
 const status = document.getElementById("status");
 const frame = document.getElementById("view");
-const say = (text) => { status.textContent = text; };
 const state = (window.holospace = { ready: false, verdict: null, error: null, app: null });
 
-// The site's address for a page of the app: the path, with its trailing slash.
-const here = () => { const path = location.pathname.endsWith("/") ? location.pathname : `${location.pathname}/`; return path.length <= 64 && PATH.test(path) ? path : "/"; };
+// The site's wait (src/motion): one braille cell turning, unseen for the first 144 ms so a fast start shows nothing.
+const LOADER = "⠙⠸⢰⣠⣄⡆⠇⠋";
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let tick = 0;
+const turning = calm ? 0 : setInterval(() => { tick += 1; status.textContent = LOADER[tick % LOADER.length]; }, 89);
+setTimeout(() => { status.style.visibility = "visible"; }, 144);
+const stopWaiting = () => { clearInterval(turning); status.hidden = true; };
+
+const here = () => { const address = `${location.pathname}${location.search}${location.hash}`; return address.length <= 128 && ADDRESS.test(address) ? address : "/"; };
+const sameSite = (address) => typeof address === "string" && address.length <= 256 && ADDRESS.test(address);
 
 async function begin() {
   if (!/^blake3:[0-9a-f]{64}$/.test(LABEL ?? "")) throw Object.assign(new Error("this page names no app"), { code: "app.address" });
-  say("Opening the holospace…");
   const h = await openHolospace({ base: new URL("/holospace/", location.href) });
 
   // The app's bytes: this browser's copy if it holds one under the label, else the published file, once.
   let bytes = await h.store.getBlob(LABEL).catch(() => null);
   if (bytes === null) {
-    say("Fetching the app…");
     const response = await fetch(HOLO, { cache: "no-cache" });
     if (!response.ok) throw Object.assign(new Error(`${HOLO} answered ${response.status}`), { code: "app.fetch" });
     bytes = new Uint8Array(await response.arrayBuffer());
@@ -35,7 +44,6 @@ async function begin() {
     if (h.store.writable !== false) await h.store.putBlob(bytes).catch(() => {});
   }
 
-  say("Verifying the app…");
   const opened = await h.open(bytes, { prove: false });
   state.verdict = opened.verdict;
   if (opened.verdict !== "verified") throw Object.assign(new Error(`the app was judged ${opened.verdict}${opened.error ? ` (${opened.error})` : ""} and was not run`), { code: "app.blocked" });
@@ -49,28 +57,36 @@ async function begin() {
 
   serveIntents(frame, async (request) => (await runner.step(request)).at(-1) ?? "", { maximum: 4096 });
 
-  // The address bar follows the page the View shows, and Back and Forward lead the View.
+  // What the View says: the page it shows (the address bar follows), that page's title, and a page of the site
+  // the app does not hold (this page goes there, or opens it in a new tab). Each is only an address or a title.
   let shown = here();
+  // The Q corner beside the frame (holo-host/q-corner.tsx) shows itself on the home page only.
+  const page = () => dispatchEvent(new CustomEvent("site:page", { detail: shown.split(/[?#]/)[0] }));
   addEventListener("message", (event) => {
     if (event.source !== frame.contentWindow || typeof event.data !== "object" || event.data === null) return;
-    const path = event.data.sitePath;
-    if (typeof path !== "string" || path.length > 64 || !PATH.test(path) || path === shown) return;
-    shown = path;
-    history.pushState({ path }, "", path);
+    const { sitePath, siteTitle, siteGo, newTab } = event.data;
+    if (sameSite(sitePath) && sitePath !== shown) { shown = sitePath; history.pushState({ address: sitePath }, "", sitePath); page(); }
+    if (typeof siteTitle === "string" && siteTitle.length > 0 && siteTitle.length <= 200) document.title = siteTitle;
+    if (sameSite(siteGo)) { if (newTab === true) window.open(siteGo, "_blank", "noopener"); else location.assign(siteGo); }
   });
-  addEventListener("popstate", () => { shown = here(); frame.contentWindow?.postMessage({ sitePath: shown }, "*"); });
+  addEventListener("popstate", () => { shown = here(); page(); frame.contentWindow?.postMessage({ sitePath: shown }, "*"); });
 
-  // The View's one document, told which page to open first.
-  const first = shown.replace(/[^a-z0-9/-]/g, "");
-  frame.srcdoc = viewDocument(viewFiles(opened.view)).replace(/<html\b/i, `<html data-path="${first}"`);
-  frame.addEventListener("load", () => { frame.hidden = false; status.hidden = true; state.ready = true; }, { once: true });
+  // The View's one document, told which address to open first. Its policy admits the fonts it carries, and nothing more.
+  // Two more words than the holospace shell gives: the fonts the View carries, and string evaluation, which the
+  // LexLean post's digit reader (a page the View carries) runs on. Neither admits anything from the network.
+  const policy = `${VIEW_POLICY.replace("script-src 'unsafe-inline' data:", "script-src 'unsafe-inline' 'unsafe-eval' data:")}; font-src data:`;
+  if (!policy.includes("'unsafe-eval'")) throw Object.assign(new Error("the View policy is not the one this page was written for"), { code: "host.policy" });
+  const document_ = viewDocument(viewFiles(opened.view)).replace(VIEW_POLICY, policy).replace(/<html\b/i, `<html data-path="${shown.replace(/[^a-z0-9/._?=&#-]/gi, "")}"`);
+  frame.srcdoc = document_;
+  frame.addEventListener("load", () => { stopWaiting(); frame.hidden = false; state.ready = true; page(); }, { once: true });
 }
 
 begin().catch((error) => {
   state.error = error?.code ?? "host.failed";
   state.ready = true;
+  stopWaiting();
   frame.hidden = true;
-  status.hidden = false;
-  document.getElementById("refused").hidden = false;
-  say(`Not opened: ${error?.message ?? error}`);
+  const refused = document.getElementById("refused");
+  refused.hidden = false;
+  refused.prepend(`Not opened: ${error?.message ?? error}. `);
 });

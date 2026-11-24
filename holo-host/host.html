@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0a0a0a" />
-    <title>UOR Foundation · Your Verifiable Agentic Foundation</title>
+    <title>{{TITLE}}</title>
     <meta name="description" content="Build, ship and run self-verifying AI applications that just work. From edge to cloud, and beyond." />
     <meta property="og:title" content="UOR Foundation · Your Verifiable Agentic Foundation" />
     <meta property="og:description" content="Build, ship and run self-verifying AI applications that just work. From edge to cloud, and beyond." />
@@ -26,22 +26,30 @@
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="modulepreload" href="/holospace/holospace.bundle.mjs" />
+    <!-- The site's stylesheet, for the Q corner this page shows beside the app (holo-host/q-corner.tsx). -->
+    <link rel="stylesheet" href="{{SITE_CSS}}" />
     <style>
       html, body { height: 100%; margin: 0; background: #0a0a0a; color: #f5f5f5; }
-      body { font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-      #view { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #0a0a0a; }
-      #status, #refused { margin: 0; padding: 0 24px; text-align: center; color: #999; font-size: 14px; }
-      #status { padding-top: 40vh; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-      #refused { padding-top: 16px; }
-      a { color: #f5f5f5; }
+      body { overflow: hidden; }
+      /* In the flow, not fixed: when Q's panel makes room by moving the page's right edge in, the app moves over with it. */
+      #view { display: block; width: 100%; height: 100dvh; border: 0; background: #0a0a0a; }
+      #status { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; visibility: hidden; color: hsl(0 0% 60%); font: 21px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      #status[hidden] { display: none; }
+      #refused { margin: 0; padding: 40vh 24px 0; text-align: center; color: hsl(0 0% 60%); font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      #refused a { color: #f5f5f5; }
     </style>
+    <!-- Google Analytics, as src/analytics.ts loads it on every page of the site. It runs in this page, never in the app's frame. -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-T76JNQ5YB6"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("set","developer_id.dZjgwMW",!0);gtag("js",new Date);gtag("config","G-T76JNQ5YB6");</script>
   </head>
   <body>
     <!-- The site is one Prism app, run in a holospace: see /holospace-host.mjs. The frame has no network and an opaque origin. -->
-    <iframe id="view" hidden sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" title="UOR Foundation" referrerpolicy="no-referrer"></iframe>
-    <p id="status" role="status"></p>
+    <iframe id="view" hidden sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" allow="clipboard-write" title="UOR Foundation" referrerpolicy="no-referrer"></iframe>
+    <p id="status" role="status" aria-label="Loading">⠙</p>
+    <div id="q-corner"></div>
     <p id="refused" hidden>The site is also plain text: <a href="/index.md">home</a>, <a href="/llms.txt">llms.txt</a>, <a href="/docs/">docs</a>.</p>
-    <noscript><h1>UOR Foundation</h1><p>Build, ship and run self-verifying AI applications that just work. This page runs the site as a verified Prism app and needs JavaScript. AI agents: start at <a href="/llms.txt">/llms.txt</a> and <a href="/agents.md">/agents.md</a>. Plain text: <a href="/index.md">home</a>, <a href="/framework.md">framework</a>, <a href="/llms-full.txt">all docs</a>.</p></noscript>
+    <noscript><h1>UOR Foundation</h1><p>Build, ship and run self-verifying AI applications that just work. This page runs the site as a verified Prism app and needs JavaScript. AI agents: start at <a href="/llms.txt">/llms.txt</a> and <a href="/agents.md">/agents.md</a>. Ask Q, the Foundation's agent, a question: <a href="/q.md">/q.md</a>. Plain text: <a href="/index.md">home</a>, <a href="/framework.md">framework</a>, <a href="/llms-full.txt">all docs</a>.</p></noscript>
     <script type="module" src="/holospace-host.mjs"></script>
+    <script type="module" src="/holospace-q/q-corner.js"></script>
   </body>
 </html>

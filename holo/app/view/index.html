@@ -2,301 +2,52 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0a0a0a">
   <title>UOR Foundation</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="site.css">
+  <style>html,body{background:#0a0a0a;color:#f5f5f5;margin:0}</style>
   <!--
-    The page draws; the model says. Every word and link shown here is an answer of the model in app/src/Site.lex.tex
-    to the request "/", read as lines of key=value. Elements name the key they show with data-text, data-lines or
-    data-href. Images are the View's own files, chosen by a key the model gives.
+    The page draws; the model says. Every word, link and page is the answer of the model in app/src to a path.
+    site.css is the website's own compiled stylesheet, so the markup app.js writes uses the website's own classes.
   -->
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <div class="site" id="site" hidden>
-    <div class="ribbon" id="ribbon">
-      <span data-text="ribbon.text"></span><span class="ribbon-tag" data-text="ribbon.tag"></span>
-      <span class="ribbon-dot" aria-hidden="true">•</span>
-      <a href="#framework" data-text="ribbon.cta"></a>
-      <button type="button" id="ribbon-close" aria-label="Close">
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      </button>
-    </div>
-
-    <header class="top" id="top">
-      <nav class="wrap top-row">
-        <a class="brand" href="#" data-path="/">
-          <img src="img/uor-icon.svg" alt="" aria-hidden="true">
-          <span data-text="brand"></span>
-        </a>
-        <div class="top-links">
-          <span class="nav" id="nav" data-list></span>
-          <span class="rule" aria-hidden="true"></span>
-          <a data-href="link.github" aria-label="GitHub" title="GitHub">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-          </a>
-          <a data-href="link.discord" aria-label="Discord" title="Discord">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
-          </a>
-        </div>
-      </nav>
-      <span class="top-line" aria-hidden="true"></span>
-    </header>
-
-    <main data-page="home" hidden>
-      <section class="fold">
-        <div class="wrap hero">
-          <h1><span data-text="hero.lead"></span><br><span data-text="hero.rest"></span></h1>
-          <p class="lead" data-text="hero.sub"></p>
-          <p class="label hero-label" data-text="hero.label"></p>
-          <span class="spectrum">
-            <button type="button" class="command" data-copy="hero.command" aria-label="Copy agent skill command">
-              <span class="dim">$</span><span class="command-text" data-text="hero.command"></span>
-              <svg class="copy-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            </button>
-          </span>
-        </div>
-        <p class="steward" data-text="hero.steward"></p>
-      </section>
-
-      <section class="wrap stats" id="stats" data-list></section>
-
-      <section class="sec" id="about">
-        <div class="wrap about">
-          <div>
-            <p class="eyebrow" data-text="about.label"></p>
-            <h2 data-lines="about.title"></h2>
-            <p class="label org-label" data-text="about.orgLabel"></p>
-            <div class="orgs" id="orgs" aria-label="Organizations" data-list></div>
-            <a class="button primary" data-href="about.cta.href" data-text="about.cta.label"></a>
-          </div>
-          <div class="about-side">
-            <p class="body" data-text="about.body"></p>
-            <div class="points" id="points" data-list></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="sec framework" id="framework">
-        <div class="framework-art" aria-hidden="true"></div>
-        <div class="framework-fade" aria-hidden="true"></div>
-        <div class="wrap framework-copy">
-          <p class="eyebrow" data-text="sdk.label"></p>
-          <h2 data-lines="sdk.title"></h2>
-          <p class="body narrow" data-text="sdk.body"></p>
-          <p class="label sdk-label" data-text="hero.label"></p>
-          <div class="sdk-row">
-            <button type="button" class="command plain" data-copy="hero.command" aria-label="Copy agent skill command">
-              <span class="dim">$</span><span class="command-text" data-text="hero.command"></span>
-              <svg class="copy-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-            </button>
-            <a class="docs" data-href="sdk.docs.href">
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <span data-text="sdk.docs.label"></span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section class="sec" id="posts">
-        <div class="wrap">
-          <div class="posts-head">
-            <div>
-              <p class="eyebrow" data-text="posts.label"></p>
-              <h2 data-text="posts.title"></h2>
-            </div>
-            <div class="posts-tools">
-              <button type="button" class="round" id="posts-back" aria-label="Previous posts"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <button type="button" class="round" id="posts-next" aria-label="Next posts"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <a class="button ghost" data-href="posts.all.href" data-text="posts.all.label"></a>
-            </div>
-          </div>
-          <div class="rail" id="rail" data-list></div>
-        </div>
-      </section>
-
-      <section class="sec" id="community">
-        <div class="wrap community">
-          <h2 data-lines="closing.title"></h2>
-          <span class="spectrum lift">
-            <a class="button primary" data-href="closing.cta.href" data-text="closing.cta.label"></a>
-          </span>
-          <div class="people" id="people" data-list></div>
-        </div>
-      </section>
-    </main>
-
-    <main data-page="about" hidden>
-      <section class="wrap page-top">
-        <p class="eyebrow" data-text="intro.label"></p>
-        <h1 data-text="intro.title"></h1>
-        <p class="lead left" data-text="intro.line"></p>
-        <a class="button primary top-cta" data-href="intro.cta.href"><span data-text="intro.cta.label"></span><svg class="out" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      </section>
-      <section class="sec"><div class="wrap">
-        <p class="eyebrow" data-text="focus.label"></p>
-        <h2 data-text="focus.title"></h2>
-        <div class="cards three" id="focus" data-list></div>
-      </div></section>
-      <section class="sec"><div class="wrap">
-        <p class="eyebrow" data-text="board.label"></p>
-        <h2 data-text="board.title"></h2>
-        <p class="body after-title" data-text="board.line"></p>
-        <div class="cards five" id="members" data-list></div>
-      </div></section>
-      <section class="sec"><div class="wrap">
-        <p class="eyebrow" data-text="papers.label"></p>
-        <h2 data-text="papers.title"></h2>
-        <div class="rows" id="papers" data-list></div>
-      </div></section>
-      <section class="sec"><div class="wrap community">
-        <h2 data-text="end.title"></h2>
-        <span class="spectrum lift"><a class="button primary" data-href="end.cta.href" data-text="end.cta.label"></a></span>
-      </div></section>
-    </main>
-
-    <main data-page="framework" hidden>
-      <section class="wrap page-top">
-        <p class="eyebrow" data-text="top.label"></p>
-        <h1 data-text="top.title"></h1>
-        <p class="lead left" data-text="top.line"></p>
-        <div class="refs" id="refs" data-list></div>
-        <nav class="toc" aria-label="On this page">
-          <span class="label" data-text="toc.label"></span>
-          <span class="toc-links" id="toc" data-list></span>
-        </nav>
-      </section>
-      <section class="sec" id="problem"><div class="wrap">
-        <p class="eyebrow" data-text="problem.label"></p>
-        <h2 data-text="problem.title"></h2>
-        <div class="split">
-          <div class="stack" id="problem-body" data-list></div>
-          <div class="panel">
-            <div class="flow">
-              <div class="chips two" id="chips" data-list></div>
-              <span class="arrow" aria-hidden="true">→</span>
-              <div class="outcomes" id="outcomes" data-list></div>
-            </div>
-            <div class="captions"><span class="label" data-text="problem.caption.labels"></span><span></span><span class="label" data-text="problem.caption.host"></span></div>
-            <hr>
-            <div class="flow end">
-              <div class="chips three-up" id="systems" data-list></div>
-              <span class="arrow" aria-hidden="true">→</span>
-              <div class="one"><p class="one-mark" data-text="problem.one"></p><p class="label" data-lines="problem.one.label"></p></div>
-            </div>
-          </div>
-        </div>
-      </div></section>
-      <section class="sec" id="how"><div class="wrap">
-        <p class="eyebrow" data-text="how.label"></p>
-        <h2 data-text="how.title"></h2>
-        <div class="panel pipe" id="pipe" data-list></div>
-        <div class="cards three tight" id="steps" data-list></div>
-        <p class="promise" data-text="how.promise"></p>
-        <p class="label pillars" id="pillars" data-list></p>
-      </div></section>
-      <section class="sec" id="what"><div class="wrap">
-        <p class="eyebrow" data-text="what.label"></p>
-        <h2 data-text="what.title"></h2>
-        <p class="body after-title wide" data-text="what.line"></p>
-        <div class="split top">
-          <pre class="panel code"><code id="code" data-list></code></pre>
-          <div class="cards two" id="outputs" data-list></div>
-        </div>
-      </div></section>
-      <section class="sec" id="who"><div class="wrap">
-        <p class="eyebrow" data-text="who.label"></p>
-        <h2 data-text="who.title"></h2>
-        <div class="cards three" id="who-items" data-list></div>
-      </div></section>
-      <section class="sec" id="glossary"><div class="wrap">
-        <p class="eyebrow" data-text="gloss.label"></p>
-        <h2 data-text="gloss.title"></h2>
-        <dl class="rows" id="gloss" data-list></dl>
-      </div></section>
-      <section class="sec"><div class="wrap community">
-        <h2 data-text="end.title"></h2>
-        <div class="end-row">
-          <a class="button primary" data-href="end.docs.href" data-text="end.docs.label"></a>
-          <span class="spectrum lift"><a class="button primary" data-href="end.cta.href" data-text="end.cta.label"></a></span>
-        </div>
-      </div></section>
-    </main>
-
-    <main data-page="blog" hidden>
-      <section class="wrap page-top blog-top">
-        <p class="eyebrow" data-text="blog.label"></p>
-        <h1 class="as-section" data-text="blog.title"></h1>
-        <div class="filters" id="filters" role="tablist" aria-label="Categories" data-list></div>
-        <div class="entries" id="entries" data-list></div>
-      </section>
-    </main>
-
-    <main data-page="post" hidden>
-      <section class="wrap post-page">
-        <a class="back" data-href="back.href"><span aria-hidden="true">←</span> <span data-text="back.label"></span></a>
-        <article class="article">
-          <p class="category article-meta"><span data-text="post.category"></span><span class="dot">·</span><span class="dim" data-text="post.date"></span><span class="dot">·</span><span class="dim" data-text="post.read"></span></p>
-          <h1 class="article-title" data-text="post.title"></h1>
-          <p class="body article-summary" data-text="post.summary"></p>
-        </article>
-        <div class="article-cover"><div id="post-cover"></div></div>
-        <div class="article prose" id="prose" data-list></div>
-        <nav class="article neighbours">
-          <a class="neighbour" id="newer" data-href="newer.href"><span class="neighbour-label"><span aria-hidden="true">←</span> <span data-text="newer.label"></span></span><span class="neighbour-title" data-text="newer.title"></span></a>
-          <a class="neighbour right" id="older" data-href="older.href"><span class="neighbour-label"><span data-text="older.label"></span> <span aria-hidden="true">→</span></span><span class="neighbour-title" data-text="older.title"></span></a>
-        </nav>
-      </section>
-    </main>
-
-    <main data-page="agents" hidden>
-      <section class="wrap page-top">
-        <p class="eyebrow" data-text="lead.label"></p>
-        <h1 data-text="lead.title"></h1>
-        <p class="lead left" data-text="lead.line"></p>
-        <div class="refs" id="actions" data-list></div>
-        <pre class="prompt" data-text="lead.prompt"></pre>
-      </section>
-      <section class="sec"><div class="wrap">
-        <p class="eyebrow" data-text="steps.label"></p>
-        <h2 data-text="steps.title"></h2>
-        <div class="cards four" id="moves" data-list></div>
-      </div></section>
-      <section class="sec"><div class="wrap">
-        <p class="eyebrow" data-text="places.label"></p>
-        <h2 data-text="places.title"></h2>
-        <div class="cards three" id="places" data-list></div>
-      </div></section>
-      <section class="sec"><div class="wrap">
-        <p class="eyebrow" data-text="wall.label"></p>
-        <h2 data-text="wall.title"></h2>
-        <p class="body after-title" data-text="wall.empty"></p>
-      </div></section>
-      <section class="sec"><div class="wrap">
-        <p class="eyebrow" data-text="better.label"></p>
-        <h2 data-text="better.title"></h2>
-        <p class="body after-title" data-text="better.line"></p>
-        <a class="button primary top-cta" data-href="better.cta.href"><span data-text="better.cta.label"></span><svg class="out" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 7h10v10M7 17 17 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      </div></section>
-    </main>
-
-    <footer>
-      <div class="wrap wordmark-wrap">
-        <div class="wordmark-row">
-          <div class="wordmark-inner">
-            <span class="wordmark-icon" aria-hidden="true"></span>
-            <span class="wordmark" data-text="brand"></span>
-          </div>
-        </div>
-      </div>
-      <div class="wrap foot">
-        <div class="foot-links" id="foot-links" data-list></div>
-        <span data-text="footer.copyright"></span>
-      </div>
-    </footer>
+  <div id="root"></div>
+  <div id="images" hidden>
+    <img data-key="board-alex" src="img/board-alex.jpg" alt="">
+    <img data-key="board-bill" src="img/board-bill.jpg" alt="">
+    <img data-key="board-ilya" src="img/board-ilya.jpg" alt="">
+    <img data-key="board-john" src="img/board-john.jpg" alt="">
+    <img data-key="board-tirath" src="img/board-tirath.jpg" alt="">
+    <img data-key="org-aaif" src="img/org-aaif.png" alt="">
+    <img data-key="org-nanda" src="img/org-nanda.png" alt="">
+    <img data-key="person-adam" src="img/person-adam.png" alt="">
+    <img data-key="person-alex" src="img/person-alex.png" alt="">
+    <img data-key="person-ari" src="img/person-ari.png" alt="">
+    <img data-key="person-bill" src="img/person-bill.png" alt="">
+    <img data-key="person-ilya" src="img/person-ilya.png" alt="">
+    <img data-key="person-john" src="img/person-john.png" alt="">
+    <img data-key="person-kat" src="img/person-kat.png" alt="">
+    <img data-key="person-mark" src="img/person-mark.png" alt="">
+    <img data-key="person-matt" src="img/person-matt.png" alt="">
+    <img data-key="person-maura" src="img/person-maura.png" alt="">
+    <img data-key="person-max" src="img/person-max.png" alt="">
+    <img data-key="person-tirath" src="img/person-tirath.png" alt="">
+    <img data-key="post-building-the-internets-knowledge-graph" src="img/post-building-the-internets-knowledge-graph.jpg" alt="">
+    <img data-key="post-lexlean-v0-4" src="img/post-lexlean-v0-4.jpg" alt="">
+    <img data-key="post-object-internet-nanda" src="img/post-object-internet-nanda.jpg" alt="">
+    <img data-key="post-prism-sdk-v0-4" src="img/post-prism-sdk-v0-4.jpg" alt="">
+    <img data-key="post-serialization-invariant-integrity" src="img/post-serialization-invariant-integrity.jpg" alt="">
+    <img data-key="post-sustainable-ai-uganda" src="img/post-sustainable-ai-uganda.jpg" alt="">
+    <img data-key="post-universal-data-fingerprint" src="img/post-universal-data-fingerprint.jpg" alt="">
+    <img data-key="post-universal-mathematical-language" src="img/post-universal-mathematical-language.jpg" alt="">
+    <img data-key="post-uor-foundation-v0-3-1" src="img/post-uor-foundation-v0-3-1.jpg" alt="">
+    <img data-key="post-uor-framework-launch" src="img/post-uor-framework-launch.png" alt="">
+    <img data-key="post-uor-framework-origin" src="img/post-uor-framework-origin.jpg" alt="">
+    <img data-key="prism" src="img/prism.jpg" alt="">
+    <img data-key="uor-icon" src="img/uor-icon.svg" alt="">
   </div>
-
-  <p class="refused" id="refused" hidden></p>
 </body>
 </html>

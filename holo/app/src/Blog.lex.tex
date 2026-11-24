@@ -10,6 +10,7 @@ definition{
   parameters: [],
   result: (List String),
   body: (cons "page=blog"
+    (cons "title=Blog | UOR Foundation"
     (cons "blog.label=Blog"
     (cons "blog.title=Writing."
     (cons "blog.all=All"
@@ -28,7 +29,7 @@ definition{
     (cons "entry.3.title=Same Data, Different Bytes: Integrity Checks That Survive Reserialization"
     (cons "entry.3.category=Open Research"
     (cons "entry.3.date=October 21, 2026"
-    (nil String))))))))))))))))))))
+    (nil String)))))))))))))))))))))
 }
 
 definition{
@@ -116,18 +117,47 @@ definition{
   parameters: [],
   result: (List String),
   body: (cons "page=post"
+    (cons "title=Prism SDK v0.4: Describe It Once. Run It Anywhere. | UOR Foundation Blog"
     (cons "post.title=Prism SDK v0.4: Describe It Once. Run It Anywhere."
     (cons "post.category=Engineering"
     (cons "post.date=November 12, 2026"
+    (cons "post.iso=2026-11-12"
     (cons "post.read=6 min read"
     (cons "post.summary=Prism SDK v0.4 is here. Every app is declared in one LexLean spec, formally verified in Lean, and all of its code and screens are generated from it. The same result on any machine, serverless and self verifying."
     (cons "post.image=prism-sdk-v0-4"
+    (cons "post.href=/blog/prism-sdk-v0-4/"
+    (cons "copy.label=Copy page"
+    (cons "markdown.label=Markdown"
+    (cons "markdown.href=/blog/prism-sdk-v0-4.md"
+    (cons "toc.label=On this page"
     (cons "back.label=All posts"
     (cons "back.href=/blog/"
+    (cons "highlights.label=Back to highlights"
+    (cons "highlights.href=/#posts"
     (cons "older.label=Older"
     (cons "older.title=Write It Once. Read It, Prove It, Run It."
     (cons "older.href=/blog/lexlean-v0-4/"
-    (nil String)))))))))))))
+    (cons "figure.projections.html=<figure class=\"bl-fig\"><div class=\"bl-fig-row\"><div class=\"bl-node bl-src\"><b>LexLean spec</b><span>the one source, proved in Lean</span></div><div class=\"bl-arrow\">→</div><div class=\"bl-fig-col\"><div class=\"bl-node \"><b>Code</b><span>Rust crate, Wasm</span></div><div class=\"bl-node \"><b>Interface</b><span>the app's screens</span></div><div class=\"bl-node \"><b>Proof</b><span>checked by Lean</span></div><div class=\"bl-node \"><b>Fingerprint</b><span>identity from content</span></div></div></div><figcaption>One spec. Everything else is a projection of it.</figcaption></figure>"
+    (cons "figure.projections.md.1=```text"
+    (cons "figure.projections.md.2=LexLean spec (proved in Lean)"
+    (cons "figure.projections.md.3=  -> Code (Rust crate, Wasm)"
+    (cons "figure.projections.md.4=  -> Interface (the app's screens)"
+    (cons "figure.projections.md.5=  -> Proof (checked by Lean)"
+    (cons "figure.projections.md.6=  -> Fingerprint (identity from content)"
+    (cons "figure.projections.md.7=```"
+    (cons "figure.editors.html=<figure class=\"bl-fig\"><div class=\"bl-fig-grid3\"><div class=\"bl-node \"><b>AI agent</b><span>writes and edits</span></div><div class=\"bl-arrow bl-ok\">✓ edits</div><div class=\"bl-node bl-src\"><b>Spec</b><span>the only thing anyone changes</span></div><div class=\"bl-node \"><b>AI agent</b></div><div class=\"bl-arrow bl-no\">✕ never</div><div class=\"bl-node bl-off\"><b>Code</b><span>generated, never hand edited</span></div></div><figcaption>The agent works on the spec. Prism regenerates the code.</figcaption></figure>"
+    (cons "figure.editors.md.1=```text"
+    (cons "figure.editors.md.2=AI agent --edits--> Spec"
+    (cons "figure.editors.md.3=AI agent --never--> Code"
+    (cons "figure.editors.md.4=Spec --generates--> Code"
+    (cons "figure.editors.md.5=```"
+    (cons "figure.machines.html=<figure class=\"bl-fig\"><div class=\"bl-fig-grid3\"><div class=\"bl-node \"><b>Phone at the edge</b><span>same spec → same bytes → same fingerprint</span></div><div class=\"bl-node \"><b>Laptop</b><span>same spec → same bytes → same fingerprint</span></div><div class=\"bl-node \"><b>Cloud server</b><span>same spec → same bytes → same fingerprint</span></div></div><figcaption>The result does not depend on where it is built or run.</figcaption></figure>"
+    (cons "figure.machines.md.1=```text"
+    (cons "figure.machines.md.2=Phone at the edge : same spec -> same bytes -> same fingerprint"
+    (cons "figure.machines.md.3=Laptop            : same spec -> same bytes -> same fingerprint"
+    (cons "figure.machines.md.4=Cloud server      : same spec -> same bytes -> same fingerprint"
+    (cons "figure.machines.md.5=```"
+    (nil String))))))))))))))))))))))))))))))))))))))))))
 }
 
 definition{
@@ -177,19 +207,19 @@ definition{
     (cons ""
     (cons "Everything else is a **projection** of the spec, meaning it is generated from it, the way a shadow is cast by an object:"
     (cons ""
-    (cons "```text"
-    (cons "LexLean spec (proved in Lean)"
-    (cons "  -> Code (Rust crate, Wasm)"
-    (cons "  -> Interface (the app's screens)"
-    (cons "  -> Proof (checked by Lean)"
-    (cons "  -> Fingerprint (identity from content)"
-    (cons "```"
+    (cons "<!-- figure:projections -->"
     (cons ""
     (cons "The code is not written by hand. The screens are not written by hand. They are produced from the spec, and they come with evidence that they say the same thing."
     (cons ""
     (cons "## The agent edits the spec, never the code"
     (cons ""
     (cons "This changes what an AI agent actually does. The agent (the language model) only writes and edits the LexLean spec. It never touches the generated code."
+    (cons ""
+    (cons "<!-- figure:editors -->"
+    (cons ""
+    (cons "Here is the shape of it. The spec is the part you and your agent work on:"
+    (cons ""
+    (cons "```text"
     (nil String)))))))))))))))))))))))))))))))))))))))))))))))))
 }
 
@@ -197,17 +227,7 @@ definition{
   name: post01BodyLines2,
   parameters: [],
   result: (List String),
-  body: (cons ""
-    (cons "```text"
-    (cons "AI agent --edits--> Spec"
-    (cons "AI agent --never--> Code"
-    (cons "Spec --generates--> Code"
-    (cons "```"
-    (cons ""
-    (cons "Here is the shape of it. The spec is the part you and your agent work on:"
-    (cons ""
-    (cons "```text"
-    (cons "# You edit this: the spec (Calculator.lex.tex)"
+  body: (cons "# You edit this: the spec (Calculator.lex.tex)"
     (cons "Calculating applies an operation to two numbers."
     (cons "Adding 20 and 22 gives 42."
     (cons "```"
@@ -227,11 +247,7 @@ definition{
     (cons ""
     (cons "Because the code is a pure projection of a proved spec, building it is fully **deterministic**: the same spec always produces exactly the same bytes. Those bytes get a fingerprint computed from their content."
     (cons ""
-    (cons "```text"
-    (cons "Phone at the edge : same spec -> same bytes -> same fingerprint"
-    (cons "Laptop            : same spec -> same bytes -> same fingerprint"
-    (cons "Cloud server      : same spec -> same bytes -> same fingerprint"
-    (cons "```"
+    (cons "<!-- figure:machines -->"
     (cons ""
     (cons "A phone at the edge, a laptop and a cloud server all arrive at the same fingerprint. If even one byte differs, the fingerprint changes completely, so a difference can never hide."
     (cons ""
@@ -245,14 +261,7 @@ definition{
     (cons "| Image | Holo | A sealed app that carries its own evidence |"
     (cons "| Container | Instance | A running copy that checks itself first |"
     (cons "| Registry | Registry | Packages identified by their content |"
-    (nil String)))))))))))))))))))))))))))))))))))))))))))))))))
-}
-
-definition{
-  name: post01BodyLines3,
-  parameters: [],
-  result: (List String),
-  body: (cons "| `docker build` | `prism build` | Builds are reproducible byte for byte |"
+    (cons "| `docker build` | `prism build` | Builds are reproducible byte for byte |"
     (cons "| Trust the publisher | Check the fingerprint | Anyone can verify, anywhere |"
     (cons ""
     (cons "Docker made software portable. Prism makes it portable **and provable**."
@@ -261,11 +270,11 @@ definition{
     (cons ""
     (cons "A Prism app needs no server and no account to prove itself. A **holo**, the packaged app, carries its own fingerprints and evidence. When it loads, it recomputes them and refuses to run if anything changed."
     (cons ""
-    (nil String))))))))))
+    (nil String))))))))))))))))))))))))))))))))))))))))))))
 }
 
 definition{
-  name: post01BodyLine4,
+  name: post01BodyLine3,
   parameters: [],
   result: Bytes,
   body: (prim append (prim utf8_encode "- **100" : Bytes) (prim append 0x25 (prim append (prim utf8_encode " serverless.** Checks run where the app runs: in the browser, on a device, or in the cloud." : Bytes) 0x0a : Bytes) : Bytes) : Bytes),
@@ -273,7 +282,7 @@ definition{
 }
 
 definition{
-  name: post01BodyLines5,
+  name: post01BodyLines4,
   parameters: [],
   result: (List String),
   body: (cons "- **Self verifying.** The app proves its own identity every time it starts."
@@ -298,7 +307,7 @@ definition{
     (cons ""
     (cons "This starts a Prism app from the canonical template and writes the Prism skill into the project, so your coding agent knows the one path. From there, ask your agent to describe an app, and let Prism generate the rest."
     (cons ""
-    (cons "- Read the [docs](https://uor.foundation/docs/)"
+    (cons "- Read the [docs](/docs/)"
     (cons "- Explore [PrismPM on GitHub](https://github.com/UOR-Foundation/PrismPM)"
     (cons "- Join the community on [Discord](https://discord.gg/U7EAUXFTVF)"
     (nil String))))))))))))))))))))))))))
@@ -308,7 +317,7 @@ definition{
   name: post01Body,
   parameters: [],
   result: Bytes,
-  body: (prim append (Lines::joinLines (post01BodyLines1)) (prim append (Lines::joinLines (post01BodyLines2)) (prim append (Lines::joinLines (post01BodyLines3)) (prim append (post01BodyLine4) (Lines::joinLines (post01BodyLines5)) : Bytes) : Bytes) : Bytes) : Bytes),
+  body: (prim append (Lines::joinLines (post01BodyLines1)) (prim append (Lines::joinLines (post01BodyLines2)) (prim append (post01BodyLine3) (Lines::joinLines (post01BodyLines4)) : Bytes) : Bytes) : Bytes),
   axioms: [Quot.sound, propext]
 }
 
@@ -317,21 +326,35 @@ definition{
   parameters: [],
   result: (List String),
   body: (cons "page=post"
+    (cons "title=Write It Once. Read It, Prove It, Run It. | UOR Foundation Blog"
     (cons "post.title=Write It Once. Read It, Prove It, Run It."
     (cons "post.category=Engineering"
     (cons "post.date=October 27, 2026"
+    (cons "post.iso=2026-10-27"
     (cons "post.read=5 min read"
     (cons "post.summary=LexLean v0.4 is here. Write an idea once in plain, precise English and get a readable paper, a machine checked proof and a working program that provably say the same thing."
     (cons "post.image=lexlean-v0-4"
+    (cons "post.href=/blog/lexlean-v0-4/"
+    (cons "copy.label=Copy page"
+    (cons "markdown.label=Markdown"
+    (cons "markdown.href=/blog/lexlean-v0-4.md"
+    (cons "toc.label=On this page"
     (cons "back.label=All posts"
     (cons "back.href=/blog/"
+    (cons "highlights.label=Back to highlights"
+    (cons "highlights.href=/#posts"
     (cons "newer.label=Newer"
     (cons "newer.title=Prism SDK v0.4: Describe It Once. Run It Anywhere."
     (cons "newer.href=/blog/prism-sdk-v0-4/"
     (cons "older.label=Older"
     (cons "older.title=Same Data, Different Bytes: Integrity Checks That Survive Reserialization"
     (cons "older.href=/blog/serialization-invariant-integrity/"
-    (nil String))))))))))))))))
+    (cons "demo.src=/blog/lexlean-v0-4/mnist-demo.html"
+    (cons "demo.caption=Draw a digit from 0 to 9"
+    (cons "demo.open=Open full screen"
+    (cons "demo.title=Certified handwritten digit reader"
+    (cons "demo.markdown=[Try the live digit reader](/blog/lexlean-v0-4/mnist-demo.html)"
+    (nil String))))))))))))))))))))))))))))))
 }
 
 definition{
@@ -404,7 +427,7 @@ definition{
   body: (cons ""
     (cons "The entire model is written in LexLean's controlled language; nothing else implements it. Draw a digit below and it is read live, entirely in your browser."
     (cons ""
-    (cons "[Try the live digit reader](https://uor.foundation/blog/lexlean-v0-4/mnist-demo.html)"
+    (cons "<!-- demo:mnist -->"
     (cons ""
     (cons "Before it runs, the page recomputes the program's fingerprint, a short code that changes completely if even one byte changes. If the fingerprint does not match the certified program, the page refuses to run."
     (cons ""
@@ -472,11 +495,13 @@ definition{
   parameters: [],
   result: (List String),
   body: (cons "page=post"
+    (cons "title=Same Data, Different Bytes: Integrity Checks That Survive Reserialization | UOR Foundation Blog"
     (cons "post.title=Same Data, Different Bytes: Integrity Checks That Survive Reserialization"
     (cons "post.category=Open Research"
     (cons "post.date=October 21, 2026"
+    (cons "post.iso=2026-10-21"
     (cons "post.read=4 min read"
-    (nil String))))))
+    (nil String))))))))
 }
 
 definition{
@@ -492,15 +517,22 @@ definition{
   parameters: [],
   result: (List String),
   body: (cons "post.image=serialization-invariant-integrity"
+    (cons "post.href=/blog/serialization-invariant-integrity/"
+    (cons "copy.label=Copy page"
+    (cons "markdown.label=Markdown"
+    (cons "markdown.href=/blog/serialization-invariant-integrity.md"
+    (cons "toc.label=On this page"
     (cons "back.label=All posts"
     (cons "back.href=/blog/"
+    (cons "highlights.label=Back to highlights"
+    (cons "highlights.href=/#posts"
     (cons "newer.label=Newer"
     (cons "newer.title=Write It Once. Read It, Prove It, Run It."
     (cons "newer.href=/blog/lexlean-v0-4/"
     (cons "older.label=Older"
     (cons "older.title=Agents don't need more pages. They need objects they can trust."
     (cons "older.href=/blog/object-internet-nanda/"
-    (nil String))))))))))
+    (nil String)))))))))))))))))
 }
 
 definition{
@@ -677,21 +709,30 @@ definition{
   parameters: [],
   result: (List String),
   body: (cons "page=post"
+    (cons "title=Agents don't need more pages. They need objects they can trust. | UOR Foundation Blog"
     (cons "post.title=Agents don't need more pages. They need objects they can trust."
     (cons "post.category=Field Notes"
     (cons "post.date=August 10, 2026"
+    (cons "post.iso=2026-08-10"
     (cons "post.read=2 min read"
     (cons "post.summary=Notes from the Project NANDA workshop at Stanford. Today's agentic web is file oriented. Structural addressing gives agents objects they can identify, verify, route, and act on."
     (cons "post.image=object-internet-nanda"
+    (cons "post.href=/blog/object-internet-nanda/"
+    (cons "copy.label=Copy page"
+    (cons "markdown.label=Markdown"
+    (cons "markdown.href=/blog/object-internet-nanda.md"
+    (cons "toc.label=On this page"
     (cons "back.label=All posts"
     (cons "back.href=/blog/"
+    (cons "highlights.label=Back to highlights"
+    (cons "highlights.href=/#posts"
     (cons "newer.label=Newer"
     (cons "newer.title=Same Data, Different Bytes: Integrity Checks That Survive Reserialization"
     (cons "newer.href=/blog/serialization-invariant-integrity/"
     (cons "older.label=Older"
     (cons "older.title=The Path to Sustainable AI: Notes from the Uganda Deep Tech Summit"
     (cons "older.href=/blog/sustainable-ai-uganda/"
-    (nil String))))))))))))))))
+    (nil String)))))))))))))))))))))))))
 }
 
 definition{
@@ -763,21 +804,30 @@ definition{
   parameters: [],
   result: (List String),
   body: (cons "page=post"
+    (cons "title=The Path to Sustainable AI: Notes from the Uganda Deep Tech Summit | UOR Foundation Blog"
     (cons "post.title=The Path to Sustainable AI: Notes from the Uganda Deep Tech Summit"
     (cons "post.category=Field Notes"
     (cons "post.date=May 6, 2026"
+    (cons "post.iso=2026-05-06"
     (cons "post.read=2 min read"
     (cons "post.summary=Alex Flom represented the UOR Foundation in Kampala. The pitch: compute once, lookup forever. AI that runs on devices people already own, with data that stays local."
     (cons "post.image=sustainable-ai-uganda"
+    (cons "post.href=/blog/sustainable-ai-uganda/"
+    (cons "copy.label=Copy page"
+    (cons "markdown.label=Markdown"
+    (cons "markdown.href=/blog/sustainable-ai-uganda.md"
+    (cons "toc.label=On this page"
     (cons "back.label=All posts"
     (cons "back.href=/blog/"
+    (cons "highlights.label=Back to highlights"
+    (cons "highlights.href=/#posts"
     (cons "newer.label=Newer"
     (cons "newer.title=Agents don't need more pages. They need objects they can trust."
     (cons "newer.href=/blog/object-internet-nanda/"
     (cons "older.label=Older"
     (cons "older.title=uor-foundation v0.3.1 is live on crates.io"
     (cons "older.href=/blog/uor-foundation-v0-3-1/"
-    (nil String))))))))))))))))
+    (nil String)))))))))))))))))))))))))
 }
 
 definition{
@@ -846,21 +896,30 @@ definition{
   parameters: [],
   result: (List String),
   body: (cons "page=post"
+    (cons "title=uor-foundation v0.3.1 is live on crates.io | UOR Foundation Blog"
     (cons "post.title=uor-foundation v0.3.1 is live on crates.io"
     (cons "post.category=Engineering"
     (cons "post.date=May 5, 2026"
+    (cons "post.iso=2026-05-05"
     (cons "post.read=3 min read"
     (cons "post.summary=The complete UOR Foundation vocabulary as typed Rust traits. 34 namespaces, 471 classes, 948 properties, plus the uor! macro. One line to install: cargo add uor-foundation."
     (cons "post.image=uor-foundation-v0-3-1"
+    (cons "post.href=/blog/uor-foundation-v0-3-1/"
+    (cons "copy.label=Copy page"
+    (cons "markdown.label=Markdown"
+    (cons "markdown.href=/blog/uor-foundation-v0-3-1.md"
+    (cons "toc.label=On this page"
     (cons "back.label=All posts"
     (cons "back.href=/blog/"
+    (cons "highlights.label=Back to highlights"
+    (cons "highlights.href=/#posts"
     (cons "newer.label=Newer"
     (cons "newer.title=The Path to Sustainable AI: Notes from the Uganda Deep Tech Summit"
     (cons "newer.href=/blog/sustainable-ai-uganda/"
     (cons "older.label=Older"
     (cons "older.title=A Universal Data Fingerprint for Your AI Agent"
     (cons "older.href=/blog/universal-data-fingerprint/"
-    (nil String))))))))))))))))
+    (nil String)))))))))))))))))))))))))
 }
 
 definition{
@@ -1022,21 +1081,30 @@ definition{
   parameters: [],
   result: (List String),
   body: (cons "page=post"
+    (cons "title=A Universal Data Fingerprint for Your AI Agent | UOR Foundation Blog"
     (cons "post.title=A Universal Data Fingerprint for Your AI Agent"
     (cons "post.category=Standards"
     (cons "post.date=April 21, 2026"
+    (cons "post.iso=2026-04-21"
     (cons "post.read=8 min read"
     (cons "post.summary=Two agents, one verifiable identifier. UOR derives a 256 bit fingerprint from canonical structure. same object, same hash, in any language or runtime."
     (cons "post.image=universal-data-fingerprint"
+    (cons "post.href=/blog/universal-data-fingerprint/"
+    (cons "copy.label=Copy page"
+    (cons "markdown.label=Markdown"
+    (cons "markdown.href=/blog/universal-data-fingerprint.md"
+    (cons "toc.label=On this page"
     (cons "back.label=All posts"
     (cons "back.href=/blog/"
+    (cons "highlights.label=Back to highlights"
+    (cons "highlights.href=/#posts"
     (cons "newer.label=Newer"
     (cons "newer.title=uor-foundation v0.3.1 is live on crates.io"
     (cons "newer.href=/blog/uor-foundation-v0-3-1/"
     (cons "older.label=Older"
     (cons "older.title=What If Every Piece of Data Had One Permanent Address?"
     (cons "older.href=/blog/uor-framework-launch/"
-    (nil String))))))))))))))))
+    (nil String)))))))))))))))))))))))))
 }
 
 definition{
@@ -1192,21 +1260,30 @@ definition{
   parameters: [],
   result: (List String),
   body: (cons "page=post"
+    (cons "title=What If Every Piece of Data Had One Permanent Address? | UOR Foundation Blog"
     (cons "post.title=What If Every Piece of Data Had One Permanent Address?"
     (cons "post.category=Open Research"
     (cons "post.date=February 19, 2026"
+    (cons "post.iso=2026-02-19"
     (cons "post.read=3 min read"
     (cons "post.summary=The open specification is live. Browse the full framework, review the architecture, and start building."
     (cons "post.image=uor-framework-launch"
+    (cons "post.href=/blog/uor-framework-launch/"
+    (cons "copy.label=Copy page"
+    (cons "markdown.label=Markdown"
+    (cons "markdown.href=/blog/uor-framework-launch.md"
+    (cons "toc.label=On this page"
     (cons "back.label=All posts"
     (cons "back.href=/blog/"
+    (cons "highlights.label=Back to highlights"
+    (cons "highlights.href=/#posts"
     (cons "newer.label=Newer"
     (cons "newer.title=A Universal Data Fingerprint for Your AI Agent"
     (cons "newer.href=/blog/universal-data-fingerprint/"
     (cons "older.label=Older"
     (cons "older.title=Unveiling a Universal Mathematical Language"
     (cons "older.href=/blog/universal-mathematical-language/"
-    (nil String))))))))))))))))
+    (nil String)))))))))))))))))))))))))
 }
 
 definition{
@@ -1336,21 +1413,30 @@ definition{
   parameters: [],
   result: (List String),
   body: (cons "page=post"
+    (cons "title=Unveiling a Universal Mathematical Language | UOR Foundation Blog"
     (cons "post.title=Unveiling a Universal Mathematical Language"
     (cons "post.category=Open Research"
     (cons "post.date=October 10, 2025"
+    (cons "post.iso=2025-10-10"
     (cons "post.read=2 min read"
     (cons "post.summary=A breakthrough that reveals the hidden order behind nature's most complex systems and could reshape the future of open science, next generation AI, and quantum computing."
     (cons "post.image=universal-mathematical-language"
+    (cons "post.href=/blog/universal-mathematical-language/"
+    (cons "copy.label=Copy page"
+    (cons "markdown.label=Markdown"
+    (cons "markdown.href=/blog/universal-mathematical-language.md"
+    (cons "toc.label=On this page"
     (cons "back.label=All posts"
     (cons "back.href=/blog/"
+    (cons "highlights.label=Back to highlights"
+    (cons "highlights.href=/#posts"
     (cons "newer.label=Newer"
     (cons "newer.title=What If Every Piece of Data Had One Permanent Address?"
     (cons "newer.href=/blog/uor-framework-launch/"
     (cons "older.label=Older"
     (cons "older.title=UOR: Building the Internet's Knowledge Graph"
     (cons "older.href=/blog/building-the-internets-knowledge-graph/"
-    (nil String))))))))))))))))
+    (nil String)))))))))))))))))))))))))
 }
 
 definition{
@@ -1421,21 +1507,30 @@ definition{
   parameters: [],
   result: (List String),
   body: (cons "page=post"
+    (cons "title=UOR: Building the Internet's Knowledge Graph | UOR Foundation Blog"
     (cons "post.title=UOR: Building the Internet's Knowledge Graph"
     (cons "post.category=Vision"
     (cons "post.date=December 21, 2023"
+    (cons "post.iso=2023-12-21"
     (cons "post.read=5 min read"
     (cons "post.summary=How a single addressing system could turn the internet into a structured, navigable knowledge graph."
     (cons "post.image=building-the-internets-knowledge-graph"
+    (cons "post.href=/blog/building-the-internets-knowledge-graph/"
+    (cons "copy.label=Copy page"
+    (cons "markdown.label=Markdown"
+    (cons "markdown.href=/blog/building-the-internets-knowledge-graph.md"
+    (cons "toc.label=On this page"
     (cons "back.label=All posts"
     (cons "back.href=/blog/"
+    (cons "highlights.label=Back to highlights"
+    (cons "highlights.href=/#posts"
     (cons "newer.label=Newer"
     (cons "newer.title=Unveiling a Universal Mathematical Language"
     (cons "newer.href=/blog/universal-mathematical-language/"
     (cons "older.label=Older"
     (cons "older.title=The UOR Framework: Everything Is an Object"
     (cons "older.href=/blog/uor-framework-origin/"
-    (nil String))))))))))))))))
+    (nil String)))))))))))))))))))))))))
 }
 
 definition{
@@ -1553,18 +1648,27 @@ definition{
   parameters: [],
   result: (List String),
   body: (cons "page=post"
+    (cons "title=The UOR Framework: Everything Is an Object | UOR Foundation Blog"
     (cons "post.title=The UOR Framework: Everything Is an Object"
     (cons "post.category=Origin"
     (cons "post.date=July 13, 2022"
+    (cons "post.iso=2022-07-13"
     (cons "post.read=3 min read"
     (cons "post.summary=The original framework introduction. Universal Object Reference reframes information systems around content derived addresses, attribute queries, and embedded runtimes."
     (cons "post.image=uor-framework-origin"
+    (cons "post.href=/blog/uor-framework-origin/"
+    (cons "copy.label=Copy page"
+    (cons "markdown.label=Markdown"
+    (cons "markdown.href=/blog/uor-framework-origin.md"
+    (cons "toc.label=On this page"
     (cons "back.label=All posts"
     (cons "back.href=/blog/"
+    (cons "highlights.label=Back to highlights"
+    (cons "highlights.href=/#posts"
     (cons "newer.label=Newer"
     (cons "newer.title=UOR: Building the Internet's Knowledge Graph"
     (cons "newer.href=/blog/building-the-internets-knowledge-graph/"
-    (nil String)))))))))))))
+    (nil String))))))))))))))))))))))
 }
 
 definition{

@@ -10,7 +10,7 @@ prism-code 0.11.2, 2026-11-24.
 - `prism-code check`: 49 of 49 theorems proved by Lean's kernel, 0 contract violations.
 - `prism-code build`: 35 of 35 acceptance vectors replayed: one per page, byte for byte, and 19 refusals.
 - `prism-code verify`: identities verified, sealed, level P0.
-- Holo address: `blake3:8604e98ab78a3081e0b112b0e439695dff71115c646c87140ec7a598a866472c`, 4.6 MB.
+- Holo address: `blake3:58060d533b39e9ecff383a952bf0e40627d223054a422c7a6ca0e686c48f1b86`, 5.0 MB.
 
 ## What is proved, and what is not
 
@@ -38,8 +38,9 @@ Each page's words are held by one acceptance vector. They are tested, not proved
 | `member.4.role=Treasurer` changed to `Chair` in `aboutPageLines`, vector left as it was | `prism-code build` | `build.vectors`: 1 of 15 acceptance vectors are not what the model's own rules answer | yes, build passes |
 | `isBlog` set at a seven byte request in place of six | `prism-code check` | `contract.theorem-unproved` for SITE-02 and SITE-06; `proof.rejected` for `blog_exactly_path` | yes, 49 of 49 proved |
 | One word of the first post changed in `Blog.lex.tex`, vector left as it was | `prism-code build` | `build.vectors`: 1 of 35 acceptance vectors are not what the model's own rules answer | yes, build passes |
+| The about page's `title=` changed, vector left as it was | `prism-code build` | `build.vectors`: 1 of 35 acceptance vectors are not what the model's own rules answer | yes, build passes |
 
-Rows one and two were run on the one page model, three and four on the three page model, five and six on this one.
+Rows one and two were run on the one page model, three and four on the three page model, five to seven on this one.
 
 ## Holospace
 
@@ -82,3 +83,42 @@ followed a link inside the View, and Back returned to the post. Tested, not prov
 
 The host's frame allows one thing the holospace shell's does not: a link that leaves the site may open a new
 tab. The frame still has an opaque origin and no network.
+
+## Matching the live site
+
+The View draws each page as the website's own components do, so the two match element for element:
+
+- `app/view/site.css` is the website's compiled stylesheet (`dist/assets/index-*.css` of the same build), with its
+  woff2 fonts embedded. The markup in `app/view/app.js` uses the components' own classes, one function per
+  component, named beside it.
+- `app/view/icons.js` is the markup lucide-react renders for each icon the pages use, and the site's brand marks.
+- Posts are rendered by `app/view/marked.js`, marked 18.1.1, the version the site's lockfile names, with the
+  site's renderer (heading ids, the contents list, links). Diagrams are the site's `figures.ts` HTML, held in
+  the model; the digit reader is `app/view/demo.js`, the site's `mnist-demo.html` as a string.
+- Motion is the site's two braille motions (`src/motion`), with the numbers its Motion holo answers.
+- "Copy page" copies Markdown the View writes from the model's answer. For all eleven posts and the framework
+  page it is byte for byte the site's own `.md` file (checked in Node against `dist/`).
+
+Every word, link and title is the model's. `app/src/Blog.lex.tex` was written again from `src/blog/posts.data.ts`
+with each post's Markdown as the site keeps it, and each page's vector was computed from the model's own
+definitions, not from the guest.
+
+Compared side by side with https://uor.foundation in one Chromium based browser, 2026-11-24: the home, about,
+framework, agents and blog pages, two posts, a diagram, the digit reader (it read a drawn 1), the phone menu, the
+blog filter, header links from an inner page (`/#about`), a highlight card (`?from=highlights` and "Back to
+highlights"), "Copy page", and a link to a page the app does not hold (`/share.md`). Tested, not proved.
+
+What the host page (`holo-host/`) adds to the holospace shell's frame, each admitting nothing from the network:
+`font-src data:` for the fonts the View carries, `'unsafe-eval'` because the digit reader evaluates its
+program from a string, `clipboard-write`, and new tabs for links that leave the site. It also carries, outside
+the frame: the site's Q corner on the home page (Q is reached over the network, which the frame has none of),
+the site's analytics, and its braille wait while the app is verified.
+
+Not the same:
+
+- A page appears after the app is fetched and verified, so the wait shows for a moment on every first visit; the
+  live site shows the home page at once. Not measured.
+- In phone emulation the frame shows a scrollbar the top level page does not. Real phones overlay scrollbars in
+  frames too; not checked on a device.
+- The Q orb answers only from https://uor.foundation, so it could not be seen in the local preview; the code is
+  the site's own component, unchanged.
