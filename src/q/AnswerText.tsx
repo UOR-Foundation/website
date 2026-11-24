@@ -27,12 +27,12 @@ export default function AnswerText({ text, sources, front }: { text: string; sou
       return <span key={i}>{run(span.text)}</span>;
     });
   return (
-    <div className="space-y-4 text-base leading-[1.7] text-[hsl(var(--fd-fg)/0.92)]">
+    <div className="space-y-[13px] text-base leading-[1.618] text-[hsl(var(--fd-fg)/0.92)]">
       {blocks(text).map((block, i) =>
         block.kind === "code" ? (
-          <pre key={i} className="overflow-x-auto rounded-2xl bg-[hsl(var(--fd-fg)/0.05)] p-4 font-mono text-sm"><code>{run(block.text)}</code></pre>
+          <pre key={i} className="whitespace-pre-wrap rounded-[13px] bg-[hsl(var(--fd-fg)/0.05)] px-[21px] py-[13px] font-mono text-[13px] leading-[21px] [overflow-wrap:anywhere]"><code>{run(block.text)}</code></pre>
         ) : block.kind === "list" ? (
-          <ul key={i} className="list-disc space-y-1.5 pl-5 marker:text-[hsl(var(--fd-dim))]">{block.items.map((item, j) => <li key={j}>{inline(item)}</li>)}</ul>
+          <ul key={i} className="list-disc space-y-[5px] pl-[21px] marker:text-[hsl(var(--fd-dim))]">{block.items.map((item, j) => <li key={j}>{inline(item)}</li>)}</ul>
         ) : (
           <p key={i} className="whitespace-pre-line">{inline(block.text)}</p>
         ),

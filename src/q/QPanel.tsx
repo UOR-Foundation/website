@@ -58,7 +58,7 @@ function Proved({ source, client, labelOf }: { source: Source; client: QClient; 
 }
 
 /** One exchange: the question as the visitor's, the answer as Q's, and one quiet line that opens into the proof. */
-function Exchange({ turn, client, labelOf, kernel, latest }: { turn: Turn; client: QClient; labelOf: LabelOf; kernel: KernelState; latest: boolean }) {
+function Exchange({ turn, client, labelOf, kernel, latest, compact }: { turn: Turn; client: QClient; labelOf: LabelOf; kernel: KernelState; latest: boolean; compact: boolean }) {
   const [proof, setProof] = useState(false);
   const [copied, setCopied] = useState(false);
   const answer = turn.published?.answer;
@@ -73,17 +73,17 @@ function Exchange({ turn, client, labelOf, kernel, latest }: { turn: Turn; clien
   return (
     <article>
       <div className="flex justify-end">
-        <h2 className="max-w-[85%] rounded-3xl bg-[hsl(var(--fd-fg)/0.07)] px-5 py-2.5 text-base font-normal leading-relaxed tracking-normal">{turn.question}</h2>
+        <h2 className="max-w-[85%] rounded-[21px] bg-[hsl(var(--fd-fg)/0.07)] px-[21px] py-[8px] text-base font-normal leading-[1.618] tracking-normal">{turn.question}</h2>
       </div>
-      <div className="mt-7" aria-live={latest ? "polite" : "off"} aria-busy={turn.phase === "thinking" || turn.phase === "speaking"}>
-        {turn.text ? <AnswerText text={turn.text} sources={turn.sources} front={front} /> : <p className="text-[hsl(var(--fd-dim))]"><Spinner className="mr-3" />{turn.status}</p>}
+      <div className="mt-[21px]" aria-live={latest ? "polite" : "off"} aria-busy={turn.phase === "thinking" || turn.phase === "speaking"}>
+        {turn.text ? <AnswerText text={turn.text} sources={turn.sources} front={front} /> : <p className="leading-[1.618] text-[hsl(var(--fd-dim))]"><Spinner className="mr-[13px]" />{turn.status}</p>}
       </div>
 
       {cited.length > 0 && (
-        <ol className="mt-5 flex flex-wrap gap-2 text-[13px]">
+        <ol className="mt-[21px] flex flex-wrap gap-[8px] text-[13px] leading-[21px]">
           {cited.map((source) => (
             <li key={source.label}>
-              <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-baseline gap-2 rounded-full border border-[hsl(var(--fd-line))] px-3 py-1 text-[hsl(var(--fd-dim))] transition-colors hover:border-[hsl(var(--fd-line-strong))] hover:text-[hsl(var(--fd-fg))]">
+              <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-baseline gap-[8px] rounded-full border border-[hsl(var(--fd-line))] px-[13px] py-[3px] text-[hsl(var(--fd-dim))] transition-colors hover:border-[hsl(var(--fd-line-strong))] hover:text-[hsl(var(--fd-fg))]">
                 <span className="font-mono text-[11px]">{source.n}</span><span className="truncate">{where(source.url)}</span>
               </a>
             </li>
@@ -92,13 +92,13 @@ function Exchange({ turn, client, labelOf, kernel, latest }: { turn: Turn; clien
       )}
 
       {turn.phase === "done" && answer && verdict && (
-        <div className="mt-4 text-[13px] text-[hsl(var(--fd-dim))]">
-          <div className="-ml-2 flex items-center gap-1">
-            <button type="button" onClick={copy} aria-label="Copy the answer" title="Copy" className={`grid h-8 w-8 place-items-center rounded-lg hover:bg-[hsl(var(--fd-fg)/0.06)] ${quiet}`}>{copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}</button>
-            <button type="button" onClick={() => setProof(!proof)} aria-expanded={proof} className={`inline-flex h-8 items-center gap-2 rounded-lg px-2 hover:bg-[hsl(var(--fd-fg)/0.06)] ${quiet}`}>
+        <div className="mt-[13px] text-[13px] leading-[21px] text-[hsl(var(--fd-dim))]">
+          <div className="-ml-[8px] flex items-center">
+            <button type="button" onClick={copy} aria-label="Copy the answer" title="Copy" className={`grid h-[34px] w-[34px] place-items-center rounded-[13px] hover:bg-[hsl(var(--fd-fg)/0.06)] ${quiet}`}>{copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}</button>
+            <button type="button" onClick={() => setProof(!proof)} aria-expanded={proof} title="Checked in your browser by Q's own kernel" className={`inline-flex h-[34px] items-center gap-[8px] whitespace-nowrap rounded-[13px] px-[8px] hover:bg-[hsl(var(--fd-fg)/0.06)] ${quiet}`}>
               {verdict.ok ? <Check className="h-4 w-4" aria-hidden /> : <CircleAlert className="h-4 w-4" aria-hidden />}
               <span>
-                {!verdict.ok ? "A check failed" : verdict.decisions > 0 ? "Verified in your browser" : "Address verified"}
+                {!verdict.ok ? "A check failed" : verdict.decisions > 0 ? (compact ? "Verified" : "Verified in your browser") : "Address verified"}
                 {answer.level && ` · ${LEVEL[answer.level].word}`}
                 {answer.outcome === "answer with notice" && answer.level && " · low confidence"}
                 {turn.ms !== undefined && ` · ${seconds(turn.ms)}`}
@@ -107,7 +107,7 @@ function Exchange({ turn, client, labelOf, kernel, latest }: { turn: Turn; clien
             </button>
           </div>
           {proof && (
-            <div className="mt-3 space-y-4 border-l border-[hsl(var(--fd-line))] pl-4 leading-relaxed">
+            <div className="mt-[13px] space-y-[13px] border-l border-[hsl(var(--fd-line))] pl-[21px]">
               <ul className="space-y-1">
                 {verdict.checks.map((check) => <li key={check.name}>{check.ok ? "✓" : "✕"} {check.name}</li>)}
               </ul>
@@ -196,28 +196,35 @@ export default function QPanel({ compact = false, autoFocus = false }: { compact
   const suggestions = ready.state === "ready" ? ready.session.manifest.suggestions.slice(0, compact ? 3 : 4) : [];
 
   return (
-    <div className={`mx-auto flex w-full max-w-[46rem] flex-1 flex-col ${empty ? "justify-center" : ""}`}>
+    // Proportions follow the golden ratio. Sizes and gaps step through 8, 13, 21, 34, 55, 89 and 233, text
+    // runs at a line height of 1.618, and each division of the space is 1 to 1.618: on the page the block sits
+    // with that much more room below it than above; in the corner panel, itself a golden rectangle, the orb
+    // and its line fill the square and the question box, the starters and the note fill the rest.
+    <div className="mx-auto flex w-full max-w-[754px] flex-1 flex-col">
       {/* What the orb shows, in words, for a reader who cannot see it. */}
       <p role="status" className="sr-only">{ready.state === "loading" ? "Waking Q" : ready.state === "down" ? "Q is not reachable" : busy ? last?.status : "Q is ready"}</p>
 
+      {empty && !compact && <div aria-hidden="true" className="flex-[1]" />}
       {empty ? (
-        <>
-          <QOrb mode={mode} pulse={pulse} className={`mx-auto ${compact ? "w-[104px]" : "w-[min(46vw,220px)]"}`} />
-          <p aria-hidden="true" className={`fd-head text-center font-medium tracking-[-0.02em] text-[hsl(var(--fd-fg))] ${compact ? "mt-6 text-xl" : "mt-9 text-[clamp(22px,2.4vw,30px)]"}`}><Decoded text={Q_GREETING} /></p>
-        </>
+        <div className={`grid place-items-center ${compact ? "flex-1 py-[21px]" : ""}`}>
+          <div>
+            <QOrb mode={mode} pulse={pulse} className="mx-auto w-[min(55vw,233px)]" />
+            <p aria-hidden="true" className={`fd-head mt-[34px] text-center font-medium leading-[1.3] tracking-[-0.02em] text-[hsl(var(--fd-fg))] ${compact ? "text-[21px]" : "text-[26px]"}`}><Decoded text={Q_GREETING} /></p>
+          </div>
+        </div>
       ) : (
-        <div className={`flex-1 space-y-12 ${compact ? "pt-2" : "pt-10"}`}>
-          {labelOf && turns.map((turn, i) => <Exchange key={i} turn={turn} client={client} labelOf={labelOf} kernel={kernel} latest={i === turns.length - 1} />)}
-          <div ref={end} className="h-6 scroll-mb-28" />
+        <div className={`flex-1 space-y-[55px] ${compact ? "pt-[55px]" : "pt-[34px]"}`}>
+          {labelOf && turns.map((turn, i) => <Exchange key={i} turn={turn} client={client} labelOf={labelOf} kernel={kernel} latest={i === turns.length - 1} compact={compact} />)}
+          <div ref={end} className="h-[13px] scroll-mb-[89px]" />
         </div>
       )}
 
-      <div className={empty ? (compact ? "mt-6" : "mt-8") : "sticky bottom-0 bg-gradient-to-t from-[hsl(var(--fd-bg))] from-70% to-transparent pb-5 pt-8"}>
+      <div className={empty ? (compact ? "" : "mt-[34px]") : "sticky bottom-0 bg-gradient-to-t from-[hsl(var(--fd-bg))] from-70% to-transparent pb-[21px] pt-[34px]"}>
         {ready.state === "down" ? (
           <p className="text-center text-[hsl(var(--fd-dim))]">Q is resting. It also answers on <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-[hsl(var(--fd-fg))]">Discord</a>.</p>
         ) : (
-          <form onSubmit={onSubmit} className="flex h-14 items-center gap-3 rounded-full border border-[hsl(var(--fd-line))] bg-[hsl(var(--fd-panel))] pl-3 pr-2 shadow-[0_8px_30px_rgb(0_0_0/0.35)] transition-colors focus-within:border-[hsl(var(--fd-line-strong))]">
-            {empty ? <span className="grid w-5 place-items-center pl-3 text-[hsl(var(--fd-dim))]">{ready.state === "loading" && <Spinner />}</span> : <QOrb mode={mode} pulse={pulse} className="w-8 shrink-0" />}
+          <form onSubmit={onSubmit} className="flex h-[55px] items-center gap-[13px] rounded-full border border-[hsl(var(--fd-line))] bg-[hsl(var(--fd-panel))] pl-[8px] pr-[6.5px] shadow-[0_8px_34px_rgb(0_0_0/0.34)] transition-colors focus-within:border-[hsl(var(--fd-line-strong))]">
+            {empty ? <span className="grid w-[13px] shrink-0 place-items-center pl-[13px] text-[hsl(var(--fd-dim))]">{ready.state === "loading" && <Spinner />}</span> : <QOrb mode={mode} pulse={pulse} className="ml-[2px] w-[34px] shrink-0" />}
             <label htmlFor={compact ? "q-question-corner" : "q-question"} className="sr-only">Your question for Q</label>
             <input
               id={compact ? "q-question-corner" : "q-question"} ref={box} value={input} maxLength={limit} autoComplete="off" enterKeyHint="send"
@@ -225,7 +232,7 @@ export default function QPanel({ compact = false, autoFocus = false }: { compact
               placeholder="Ask Q" disabled={ready.state !== "ready"}
               className="min-w-0 flex-1 bg-transparent text-base text-[hsl(var(--fd-fg))] outline-none placeholder:text-[hsl(var(--fd-dim))]"
             />
-            <button type="submit" disabled={ready.state !== "ready" || busy || !input.trim()} aria-label="Ask" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[hsl(var(--fd-fg))] text-[hsl(var(--fd-bg))] transition-opacity disabled:opacity-20">
+            <button type="submit" disabled={ready.state !== "ready" || busy || !input.trim()} aria-label="Ask" className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-[hsl(var(--fd-fg))] text-[hsl(var(--fd-bg))] transition-opacity disabled:opacity-20">
               <ArrowUp className="h-5 w-5" aria-hidden />
             </button>
           </form>
@@ -233,10 +240,10 @@ export default function QPanel({ compact = false, autoFocus = false }: { compact
       </div>
 
       {empty && suggestions.length > 0 && (
-        <ul className="mt-4 px-2" aria-label="Suggested questions">
+        <ul className="mt-[13px]" aria-label="Suggested questions">
           {suggestions.map(({ question, key }) => (
             <li key={key}>
-              <button type="button" onClick={() => submit(question)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-[15px] hover:bg-[hsl(var(--fd-fg)/0.04)] ${quiet}`}>
+              <button type="button" onClick={() => submit(question)} className={`flex h-[42px] w-full items-center gap-[13px] rounded-[21px] px-[21px] text-left text-base hover:bg-[hsl(var(--fd-fg)/0.04)] ${quiet}`}>
                 <CornerDownRight className="h-4 w-4 shrink-0" aria-hidden />{question}
               </button>
             </li>
@@ -244,7 +251,8 @@ export default function QPanel({ compact = false, autoFocus = false }: { compact
         </ul>
       )}
 
-      {empty && <p className="mt-8 text-center text-xs text-[hsl(var(--fd-dim)/0.7)]">{Q_PRIVACY} <a href={Q_REPOSITORY} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-[hsl(var(--fd-fg))]">How Q works</a></p>}
+      {empty && <p className="mt-[13px] text-center text-[13px] leading-[21px] text-[hsl(var(--fd-dim)/0.7)]">{Q_PRIVACY} <a href={Q_REPOSITORY} target="_blank" rel="noreferrer" className="whitespace-nowrap underline underline-offset-4 hover:text-[hsl(var(--fd-fg))]">How Q works</a></p>}
+      {empty && !compact && <div aria-hidden="true" className="flex-[1.618]" />}
     </div>
   );
 }

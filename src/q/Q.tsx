@@ -12,7 +12,7 @@ export default function Q() {
   return (
     <div className="foundation flex min-h-[100dvh] flex-col bg-[hsl(var(--fd-bg))] text-[hsl(var(--fd-fg))]">
       <SiteHeader />
-      <main className="flex flex-1 flex-col px-5 pb-[max(2vh,0px)]">
+      <main className="flex flex-1 flex-col px-[21px]">
         <h1 className="sr-only">{Q_TITLE}</h1>
         <p className="sr-only">{Q_LEAD}</p>
         <QPanel autoFocus />
