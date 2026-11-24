@@ -6,18 +6,19 @@ import { blocks, spans } from "@/q/text";
 import { events, labeller, normalize, questionKey, QClient, sourceMatches, verify, type LabelOf, type ManifestReply, type Published, type Stage, type WebAnswer } from "@/q/client";
 import { fetchKernel, holoLabel, openKernel, type OpenKernel } from "@/q/kernel";
 import { ask, start, type Session, type Turn } from "@/q/session";
+import { FRONT, SPINNER, sweep, sweepMs } from "@/q/sweep";
 import { ORB_LABEL, qMarkdown } from "@/q/site";
 
 const file = (path: string) => new Uint8Array(readFileSync(fileURLToPath(new URL(`../q/${path}`, import.meta.url))));
 // Fixed inputs and the labels Q's host computes for them: host/test/fixtures/web-vectors.json in
-// UOR-Foundation/uor-discord-agent, copied byte for byte. A test there holds the file to the host's code.
+// UOR-Foundation/q, copied byte for byte. A test there holds the file to the host's code.
 const vectors = JSON.parse(new TextDecoder().decode(file("fixtures/web-vectors.json"))) as {
   manifest: { record: ManifestReply["manifest"]; label: string };
   questions: { question: string; normalized: string; key: string }[];
   answer: { record: WebAnswer; label: string };
 };
 // Q's kernel as built from the same commit as the vectors.
-const HOLO = file("fixtures/uor-discord-agent.holo");
+const HOLO = file("fixtures/q.holo");
 
 let labelOf: LabelOf;
 let kernel: OpenKernel;
@@ -50,7 +51,7 @@ describe("the labels a browser computes are the ones Q's host computes", () => {
 
 describe("Q's kernel runs here as it does on Q's host", () => {
   it("opens only with every example replayed, and is named by its bytes", () => {
-    expect(kernel.vectors).toBe(130);
+    expect(kernel.vectors).toBe(155);
     expect(kernel.label).toBe(holoLabel(HOLO));
     expect(kernel.label).toMatch(/^blake3:[0-9a-f]{64}$/);
   });
@@ -250,8 +251,37 @@ describe("an answer is drawn as text, never as markup", () => {
       { kind: "text", text: " " }, { kind: "cite", n: 1 }, { kind: "cite", n: 2 }, { kind: "text", text: ", see " },
       { kind: "link", text: "https://uor.foundation/docs/", href: "https://uor.foundation/docs/" }, { kind: "text", text: "." },
     ]);
+    // The Foundation's pages link to each other by path: that is a page of this site, and nothing else is a link.
+    expect(spans("Read [About](/about.md).")).toEqual([{ kind: "text", text: "Read " }, { kind: "link", text: "About", href: "https://uor.foundation/about.md" }, { kind: "text", text: "." }]);
     const hostile = '<img src=x onerror=alert(1)> [click](javascript:alert(1)) <script>alert(1)</script>';
     expect(spans(hostile)).toEqual([{ kind: "text", text: hostile }]);
+  });
+});
+
+describe("braille is how Q moves", () => {
+  const cell = () => "#";
+  it("a sweep shows what it has passed, codes what is under it, and holds the rest in place", () => {
+    const text = "A holo is a packaged app.";
+    expect(sweep(text, 0, 0, cell)).toEqual({ shown: "", coded: "", hidden: text });
+    expect(sweep(text, 0, 6, cell)).toEqual({ shown: "", coded: "# ####", hidden: " is a packaged app." });
+    expect(sweep(text, 0, 20, cell)).toEqual({ shown: "A holo", coded: " ## # ########", hidden: " app." });
+    expect(sweep(text, 0, text.length + FRONT, cell)).toEqual({ shown: text, coded: "", hidden: "" });
+    // Whatever the front, the three parts are the text's length: nothing on the page moves.
+    for (let front = 0; front <= text.length + FRONT; front++) {
+      const { shown, coded, hidden } = sweep(text, 0, front, cell);
+      expect(shown.length + coded.length + hidden.length).toBe(text.length);
+    }
+  });
+  it("one sweep crosses every run of an answer in order", () => {
+    // The second run starts where the first ended: the front reaches it only after passing the first.
+    expect(sweep("second", 10, 8, cell)).toEqual({ shown: "", coded: "", hidden: "second" });
+    expect(sweep("second", 10, 13, cell)).toEqual({ shown: "", coded: "###", hidden: "ond" });
+  });
+  it("the loader is ten braille cells, and a sweep is never slow", () => {
+    expect([...SPINNER]).toHaveLength(10);
+    expect([...SPINNER].every((c) => c >= "⠀" && c <= "⣿")).toBe(true);
+    expect(sweepMs(40)).toBeLessThan(sweepMs(1200));
+    expect(sweepMs(100000)).toBe(650);
   });
 });
 

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { Maximize2, X } from "lucide-react";
 import still from "@/assets/q/q-orb-192.webp";
+import { Spinner } from "./Braille";
 import { Q_API, Q_TITLE } from "./site";
 
 // The panel, the orb's renderer, the kernel runtime and the labeller are one lazy chunk: the page that
@@ -42,12 +43,12 @@ export default function QCorner() {
   return (
     <>
       {open && (
-        <section role="dialog" aria-label={Q_TITLE} className="foundation fixed inset-0 z-40 flex flex-col overflow-y-auto bg-[hsl(var(--fd-bg))] p-5 text-[hsl(var(--fd-fg))] sm:inset-auto sm:bottom-24 sm:right-5 sm:max-h-[min(78vh,760px)] sm:w-[440px] sm:rounded-3xl sm:border sm:border-[hsl(var(--fd-line))] sm:shadow-2xl">
-          <div className="mb-2 flex items-center justify-between">
-            <a href="/q/" className="fd-mono text-sm uppercase tracking-[0.2em] text-[hsl(var(--fd-dim))] hover:text-[hsl(var(--fd-fg))]">Open as a page</a>
-            <button type="button" onClick={() => { setOpen(false); button.current?.focus(); }} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-full text-[hsl(var(--fd-dim))] hover:text-[hsl(var(--fd-fg))]"><X className="h-5 w-5" aria-hidden /></button>
+        <section role="dialog" aria-label={Q_TITLE} className="foundation fixed inset-0 z-40 flex flex-col overflow-y-auto bg-[hsl(var(--fd-bg))] px-5 pt-5 text-[hsl(var(--fd-fg))] sm:inset-auto sm:bottom-24 sm:right-5 sm:h-[min(80vh,720px)] sm:w-[440px] sm:rounded-3xl sm:border sm:border-[hsl(var(--fd-line))] sm:shadow-2xl">
+          <div className="-mr-2 -mt-2 mb-1 flex items-center justify-end text-[hsl(var(--fd-dim))]">
+            <a href="/q/" aria-label="Open Q as a page" title="Open as a page" className="grid h-9 w-9 place-items-center rounded-full transition-colors hover:text-[hsl(var(--fd-fg))]"><Maximize2 className="h-4 w-4" aria-hidden /></a>
+            <button type="button" onClick={() => { setOpen(false); button.current?.focus(); }} aria-label="Close" className="grid h-9 w-9 place-items-center rounded-full transition-colors hover:text-[hsl(var(--fd-fg))]"><X className="h-5 w-5" aria-hidden /></button>
           </div>
-          <Suspense fallback={<p className="py-10 text-center text-[hsl(var(--fd-dim))]">Waking Q…</p>}>
+          <Suspense fallback={<p className="grid flex-1 place-items-center text-2xl text-[hsl(var(--fd-dim))]"><Spinner /></p>}>
             <QPanel compact autoFocus />
           </Suspense>
         </section>

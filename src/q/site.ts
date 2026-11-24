@@ -1,19 +1,21 @@
 // Q on the website: where Q is reached, and the words the page and its Markdown twin share.
 import { DISCORD_URL } from "../site/links";
 
-/** Q's host, the web adapter of UOR-Foundation/uor-discord-agent. Empty means Q is not offered. */
+/** Q's host, the web adapter of UOR-Foundation/q. Empty means Q is not offered. */
 export const Q_API: string = (import.meta.env?.VITE_Q_API as string | undefined) ?? "https://q.uor.foundation";
 
 /** Where Q's repository publishes its kernel, built and signed by its holo workflow. */
-export const Q_HOLO_URL: string = (import.meta.env?.VITE_Q_HOLO_URL as string | undefined) ?? "https://uor-foundation.github.io/uor-discord-agent/app.holo";
+export const Q_HOLO_URL: string = (import.meta.env?.VITE_Q_HOLO_URL as string | undefined) ?? "https://uor-foundation.github.io/q/app.holo";
 
-export const Q_REPOSITORY = "https://github.com/UOR-Foundation/uor-discord-agent";
+export const Q_REPOSITORY = "https://github.com/UOR-Foundation/q";
 
 /** The orb is Hologram OS's, copied byte for byte from apps/q/core/holo-orb.js (MIT). A test holds the copy to this label. */
 export const ORB_SOURCE = "https://github.com/Hologram-Technologies/hologram-os/blob/main/apps/q/core/holo-orb.js";
 export const ORB_LABEL = "blake3:a96d0a013d32eaf61a5c3165995312bd948d85639519452446087be2c73cea3c";
 
 export const Q_TITLE = "Ask Q";
+/** The one line a visitor reads before asking. */
+export const Q_GREETING = "What do you want to know?";
 export const Q_LEAD = "Q is the UOR Foundation's agent. It answers from the Foundation's public sources, cites each one, and says how sure it is.";
 
 export const Q_PARAGRAPHS = [
@@ -22,12 +24,13 @@ export const Q_PARAGRAPHS = [
   `What: ask at /q/. Q also answers on Discord: ${DISCORD_URL}. Source, proofs and protocol: ${Q_REPOSITORY}`,
 ] as const;
 
-/** What the page tells a visitor about their question, in full. */
-export const Q_PRIVACY = "Only public sources are used: nothing from Discord is ever shown here, a rule proved in Q's kernel. A new question is kept by Q's host to reuse its answer, without your name or address.";
+/** What the page tells a visitor about their question: one line there, in full in the Markdown twin. */
+export const Q_PRIVACY = "Public sources only. A new question is stored without your name.";
+export const Q_PRIVACY_FULL = "Only public sources are used: nothing from Discord is ever shown here, a rule proved in Q's kernel. A new question is kept by Q's host to reuse its answer, without your name or address.";
 
 /** What the browser's check does and does not establish. */
 export const Q_CHECK_LIMIT = "This checks the answer against Q's kernel and its sources' addresses. It cannot check that the model's sentences follow from the sources.";
 
 export function qMarkdown() {
-  return [`# ${Q_TITLE}`, Q_LEAD, ...Q_PARAGRAPHS, Q_PRIVACY].join("\n\n") + "\n";
+  return [`# ${Q_TITLE}`, Q_LEAD, ...Q_PARAGRAPHS, Q_PRIVACY_FULL].join("\n\n") + "\n";
 }

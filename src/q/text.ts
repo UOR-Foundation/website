@@ -11,7 +11,8 @@ export function blocks(text: string): Block[] {
   let paragraph: string[] = [];
   let list: string[] = [];
   const flush = () => {
-    if (paragraph.length) out.push({ kind: "paragraph", text: paragraph.join("\n") });
+    // A paragraph of nothing but citation numbers repeats what the sentences above already cite.
+    if (paragraph.length && !/^(\s*\[\d+\])+\s*$/.test(paragraph.join(" "))) out.push({ kind: "paragraph", text: paragraph.join("\n") });
     if (list.length) out.push({ kind: "list", items: list });
     paragraph = [];
     list = [];
@@ -32,9 +33,12 @@ export function blocks(text: string): Block[] {
 
 export type Span = { kind: "text" | "code" | "bold"; text: string } | { kind: "cite"; n: number } | { kind: "link"; text: string; href: string };
 
-const INLINE = /`([^`]+)`|\*\*([^*]+)\*\*|\[(\d+)\]|\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|<?(https?:\/\/[^\s<>)\]]*[^\s<>)\].,;:!?])>?/g;
+const INLINE = /`([^`]+)`|\*\*([^*]+)\*\*|\[(\d+)\]|\[([^\]]+)\]\((https?:\/\/[^\s)]+|\/[^\s)]*)\)|<?(https?:\/\/[^\s<>)\]]*[^\s<>)\].,;:!?])>?/g;
 
-/** A line as its spans. A link is one only when it is http or https. */
+/** Q's sources are the Foundation's own pages, which link to each other by path: a path is a page of this site. */
+const SITE = "https://uor.foundation";
+
+/** A line as its spans. A link is one only when it is http or https, or a path on the Foundation's site. */
 export function spans(text: string): Span[] {
   const out: Span[] = [];
   let at = 0;
@@ -43,7 +47,7 @@ export function spans(text: string): Span[] {
     if (match[1] !== undefined) out.push({ kind: "code", text: match[1] });
     else if (match[2] !== undefined) out.push({ kind: "bold", text: match[2] });
     else if (match[3] !== undefined) out.push({ kind: "cite", n: Number(match[3]) });
-    else if (match[4] !== undefined) out.push({ kind: "link", text: match[4], href: match[5] });
+    else if (match[4] !== undefined) out.push({ kind: "link", text: match[4], href: match[5].startsWith("/") ? SITE + match[5] : match[5] });
     else out.push({ kind: "link", text: match[6], href: match[6] });
     at = match.index! + match[0].length;
   }

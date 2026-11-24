@@ -1,4 +1,4 @@
-// Q's web protocol as a browser speaks it (docs/web.md in UOR-Foundation/uor-discord-agent).
+// Q's web protocol as a browser speaks it (docs/web.md in UOR-Foundation/q).
 // No DOM and no React here: this file is the protocol, tested against the labels Q's host computes.
 
 export type Level = "build" | "some-true" | "open";
