@@ -6,6 +6,7 @@ import { HINT_TERMS, MILESTONES, TERMS, VERBS, dockerGloss, findMilestone, siteT
 import { ALL_PAGES, CHANGELOG, DOCS_ASK, GOLDEN_PATH, navLabel, RELEASE_STATUS, TABS, UPSTREAM_CHANGELOG, pageMarkdown, type DocPage } from "./content";
 import { SDK_FEATURES } from "@/agent/site";
 import askPrismIcon from "@/assets/uor-icon.svg";
+import { Decoded, Wait } from "@/motion/Braille";
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/ /g, "-");
 const current = () => window.location.pathname.replace(/^\/docs\/?/, "").replace(/\/$/, "");
@@ -177,7 +178,7 @@ function AskBox({ onAsk }: { onAsk: (q: string) => void }) {
   const [q, setQ] = useState("");
   return (
     <section className="dc-ask" aria-labelledby="dc-ask-title">
-      <h1 id="dc-ask-title">{DOCS_ASK.title}</h1>
+      <h1 id="dc-ask-title"><Decoded text={DOCS_ASK.title} /></h1>
       <form className="dc-ask-box" onSubmit={(e) => { e.preventDefault(); if (q.trim()) onAsk(q.trim()); }}>
         <Sparkles size={18} aria-hidden />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={DOCS_ASK.placeholder} aria-label="Ask about Prism" />
@@ -196,7 +197,7 @@ const PF_URL = "/pagefind/pagefind.js";
 const loadPagefind = () => (pfModule ??= import(/* @vite-ignore */ PF_URL).catch(() => null));
 
 function SearchPalette({ open, onClose, initial = "" }: { open: boolean; onClose: () => void; initial?: string }) {
-  const [q, setQ] = useState(""); const [sel, setSel] = useState(0); const [full, setFull] = useState<Hit[]>([]);
+  const [q, setQ] = useState(""); const [sel, setSel] = useState(0); const [full, setFull] = useState<Hit[]>([]); const [busy, setBusy] = useState(false);
   const items = useMemo<Hit[]>(() => {
     const all = ALL_PAGES.flatMap((p) => [
       { label: p.title, hint: p.group, to: `/docs/${p.slug}` },
@@ -216,6 +217,8 @@ function SearchPalette({ open, onClose, initial = "" }: { open: boolean; onClose
   // Full text hits from the Pagefind index, merged under the instant title and heading matches.
   useEffect(() => {
     let alive = true;
+    // The full text index loads on the first search; the wait shows until its hits are in.
+    setBusy(q.trim() !== "");
     const t = setTimeout(async () => {
       try {
         const pf: any = await loadPagefind();
@@ -224,7 +227,7 @@ function SearchPalette({ open, onClose, initial = "" }: { open: boolean; onClose
         if (!alive) return;
         const data = res ? await Promise.all(res.results.slice(0, 6).map((r: any) => r.data())) : [];
         setFull(data.map((d: any) => ({ label: d.meta?.title || d.url, hint: "", to: d.url, excerpt: d.excerpt || "" })));
-      } catch { if (alive) setFull([]); }
+      } catch { if (alive) setFull([]); } finally { if (alive) setBusy(false); }
     }, 120);
     return () => { alive = false; clearTimeout(t); };
   }, [q]);
@@ -246,13 +249,14 @@ function SearchPalette({ open, onClose, initial = "" }: { open: boolean; onClose
               if (e.key === "Enter" && merged[sel]) { onClose(); go(merged[sel].to); }
               if (e.key === "Escape") onClose();
             }} />
+          <span className="inline-block w-[1ch] shrink-0 text-[hsl(var(--fd-dim))]">{busy && <Wait />}</span>
           <kbd>Esc</kbd>
         </div>
         <ul className="dc-palette-list">
           {merged.map((it, i) => (
             <li key={it.to + it.label}><Link to={it.to} onClick={onClose} className={i === sel ? "dc-active" : ""}><FileText size={15} /><span>{it.label}</span>{it.excerpt ? <span className="dc-excerpt" dangerouslySetInnerHTML={{ __html: it.excerpt }} /> : <em>{it.hint}</em>}</Link></li>
           ))}
-          {!merged.length && <li className="dc-empty">No results</li>}
+          {!merged.length && !busy && <li className="dc-empty">No results</li>}
         </ul>
       </div>
     </div>
@@ -276,7 +280,7 @@ function PageView({ p, tab }: { p: DocPage & { group: string }; tab: (typeof TAB
     <>
       <article className="dc-article">
         <nav aria-label="Breadcrumb" className="dc-crumbs"><span>{tab.label}</span>{p.group !== tab.label && p.group !== p.title && <><ChevronRight size={13} /><span>{p.group}</span></>}<ChevronRight size={13} /><span className="text-[hsl(var(--fd-fg))]">{p.title}</span></nav>
-        <h1>{p.title}</h1>
+        <h1><Decoded key={p.title} text={p.title} /></h1>
         <p className="dc-summary">{p.summary}</p>
         <div className="dc-meta">
           <span>{Math.max(1, Math.round(words / 200))} min read</span><span>Updated {p.updated}</span>
@@ -359,7 +363,7 @@ export default function Docs() {
       {tabId === "changelog" && !UPSTREAM_CHANGELOG && (
         <main className="dc-home">
           <p className="pg-eyebrow !mb-6">// Changelog</p>
-          <h1>What's new<span className="text-[hsl(var(--fd-dim))]">.</span></h1>
+          <h1><Decoded text="What's new" /><span className="text-[hsl(var(--fd-dim))]">.</span></h1>
           <p className="dc-summary">New features, fixes and SDK updates, shipped continuously.</p>
           <div className="mt-10 max-w-2xl"><ReleaseStatus /></div>
           <ol className="dc-timeline">

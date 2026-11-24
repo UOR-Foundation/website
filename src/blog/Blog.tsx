@@ -7,6 +7,7 @@ import SiteHeader from "@/site/SiteHeader";
 import { BLOG_CATEGORIES, BLOG_POSTS, findPost, postMarkdown, readingMinutes } from "./agent";
 import { COVERS } from "./covers";
 import { FD_ARTICLE, FD_BODY, FD_CARD, FD_CARD_LG, FD_CATEGORY, FD_EYEBROW, FD_SECTION } from "@/site/type";
+import { Decoded } from "@/motion/Braille";
 
 const DEMO_URL = "/blog/lexlean-v0-4/mnist-demo.html";
 const slugify = (s: string) => s.toLowerCase().replace(/<[^>]+>/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/ /g, "_");
@@ -55,7 +56,7 @@ function Index() {
   return (
     <main className="mx-auto max-w-7xl px-6 pb-32 pt-24">
       <p className={`${FD_EYEBROW} mb-5`}>// Blog</p>
-      <h1 className={FD_SECTION}>Writing.</h1>
+      <h1 className={FD_SECTION}><Decoded text="Writing." /></h1>
       <div className="mt-12 flex flex-wrap gap-2" role="tablist" aria-label="Categories">
         {["All", ...BLOG_CATEGORIES].map((c) => <button key={c} role="tab" aria-selected={cat === c} onClick={() => setCat(c)} className={chip(c)}>{c}</button>)}
       </div>
@@ -86,10 +87,10 @@ function Post({ slug }: { slug: string }) {
       <a href={fromHome ? "/#posts" : "/blog/"} className="inline-flex items-center gap-2 text-[hsl(var(--fd-dim))] hover:text-[hsl(var(--fd-fg))]"><ArrowLeft className="h-4 w-4" /> {fromHome ? "Back to highlights" : "All posts"}</a>
       <article className="mx-auto mt-12 max-w-[760px]">
         <p className={FD_CATEGORY}>{p.category}<span className="mx-3 text-[hsl(var(--fd-dim))]">·</span><span className="text-[hsl(var(--fd-dim))]">{p.date}</span><span className="mx-3 text-[hsl(var(--fd-dim))]">·</span><span className="text-[hsl(var(--fd-dim))]">{readingMinutes(p)} min read</span></p>
-        <h1 className={`${FD_ARTICLE} mt-6 text-balance`}>{p.title}</h1>
+        <h1 className={`${FD_ARTICLE} mt-6 text-balance`}><Decoded text={p.title} /></h1>
         <p className={`${FD_BODY} mt-6`}>{p.summary}</p>
         <div className="mt-8 flex gap-2">
-          <button onClick={copy} className={btn}>{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied ? "Copied" : "Copy page"}</button>
+          <button onClick={copy} className={btn}>{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}Copy page</button>
           <a href={`/blog/${p.slug}.md`} className={btn}><FileText className="h-4 w-4" />Markdown</a>
         </div>
       </article>
@@ -130,7 +131,7 @@ export default function Blog() {
     <div className="foundation min-h-screen bg-[hsl(var(--fd-bg))] text-[hsl(var(--fd-fg))]">
       <Header />
       {slug && !post ? (
-        <main className="mx-auto max-w-7xl px-6 py-32"><h1 className={FD_SECTION}>Post not found.</h1><a href="/blog/" className="mt-8 inline-block underline underline-offset-4">All posts</a></main>
+        <main className="mx-auto max-w-7xl px-6 py-32"><h1 className={FD_SECTION}><Decoded text="Post not found." /></h1><a href="/blog/" className="mt-8 inline-block underline underline-offset-4">All posts</a></main>
       ) : post ? <Post slug={post.slug} /> : <Index />}
       <footer className="border-t border-[hsl(var(--fd-line))] text-sm text-[hsl(var(--fd-dim))]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-3 px-6 py-10 sm:justify-between">

@@ -7,6 +7,7 @@ import { FD_ARTICLE, FD_BODY } from "@/site/type";
 import { DISCORD_URL } from "@/site/links";
 import { FEEDBACK_URL } from "./site";
 import { DISCORD_ACCESS_URL, DISCORD_FINDING_JSON, DISCORD_PARAGRAPHS, DISCORD_TITLE } from "./discord";
+import { Decoded } from "@/motion/Braille";
 
 const tokens = [DISCORD_FINDING_JSON, DISCORD_ACCESS_URL, DISCORD_URL, "/agents/", "/share.md"];
 
@@ -34,7 +35,7 @@ export default function Discord() {
     <div className="foundation min-h-screen bg-[hsl(var(--fd-bg))] text-[hsl(var(--fd-fg))]">
       <SiteHeader />
       <main className="mx-auto max-w-4xl px-6 pb-24 pt-20 md:pt-28">
-        <h1 className={FD_ARTICLE}>{DISCORD_TITLE}</h1>
+        <h1 className={FD_ARTICLE}><Decoded text={DISCORD_TITLE} /></h1>
         <div className="mt-10 space-y-8">
           {DISCORD_PARAGRAPHS.map((text) => <p key={text} className={`${FD_BODY} leading-relaxed`}>{paragraphParts(text)}</p>)}
         </div>

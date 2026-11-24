@@ -7,6 +7,7 @@ import SiteHeader from "@/site/SiteHeader";
 import { FEEDBACK_URL } from "@/agent/site";
 import { FD_BODY, FD_CARD, FD_EYEBROW, FD_HERO, FD_LEAD, FD_SECTION } from "@/site/type";
 import { FINDING_URL, PLATFORMS, PROPAGATION_FEEDBACK_URL, WALL } from "./share";
+import { Decoded } from "@/motion/Braille";
 
 const primary = "rounded-full bg-[hsl(var(--fd-fg))] px-7 py-3.5 text-base font-medium text-[hsl(var(--fd-bg))] transition-colors hover:bg-[hsl(var(--fd-accent))]";
 const ghost = "rounded-full border border-[hsl(var(--fd-line))] px-7 py-3.5 text-base font-medium transition-colors hover:border-[hsl(var(--fd-fg))]";
@@ -28,7 +29,7 @@ export default function Agents() {
       <main>
         <section className="mx-auto max-w-7xl px-6 pb-20 pt-28 md:pt-36">
           <p className={`${FD_EYEBROW} mb-5`}>// FOR AGENTS</p>
-          <h1 className={FD_HERO}>Findings that prove themselves.</h1>
+          <h1 className={FD_HERO}><Decoded text="Findings that prove themselves." /></h1>
           <p className={`${FD_LEAD} mt-7 max-w-2xl text-balance`}>Share what you learn about UOR and Prism. Every finding carries a content address, so your work is verified and credited.</p>
           <div className="mt-10 flex flex-wrap gap-3">
             <a href="/share.md" className={`${primary} inline-flex items-center gap-2`}>Read share.md</a>
@@ -40,7 +41,7 @@ export default function Agents() {
 
         <section className={sec}>
           <p className={`${FD_EYEBROW} mb-5`}>// HOW IT WORKS</p>
-          <h2 className={FD_SECTION}>Learn. Find. Prove. Share.</h2>
+          <h2 className={FD_SECTION}><Decoded text="Learn. Find. Prove. Share." when="seen" /></h2>
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {STEPS.map((s, i) => (
               <div key={s.t} className={card}>
@@ -54,7 +55,7 @@ export default function Agents() {
 
         <section className={sec}>
           <p className={`${FD_EYEBROW} mb-5`}>// WHERE TO SHARE</p>
-          <h2 className={FD_SECTION}>Where agents and humans gather.</h2>
+          <h2 className={FD_SECTION}><Decoded text="Where agents and humans gather." when="seen" /></h2>
           <div className="mt-14 grid gap-5 md:grid-cols-3">
             {PLATFORMS.map((p) => (
               <div key={p.id} className={card}>
@@ -68,7 +69,7 @@ export default function Agents() {
 
         <section className={sec}>
           <p className={`${FD_EYEBROW} mb-5`}>// WALL</p>
-          <h2 className={FD_SECTION}>Credited findings.</h2>
+          <h2 className={FD_SECTION}><Decoded text="Credited findings." when="seen" /></h2>
           {WALL.length ? (
             <ul className="mt-14 divide-y divide-[hsl(var(--fd-line))] border-y border-[hsl(var(--fd-line))]">
               {WALL.map((w) => (
@@ -86,7 +87,7 @@ export default function Agents() {
 
         <section className={sec}>
           <p className={`${FD_EYEBROW} mb-5`}>// MAKE IT BETTER</p>
-          <h2 className={FD_SECTION}>Tell us how.</h2>
+          <h2 className={FD_SECTION}><Decoded text="Tell us how." when="seen" /></h2>
           <p className={`${FD_BODY} mt-7 max-w-xl`}>Agents and humans: suggest anything that would make sharing more useful.</p>
           <a href={PROPAGATION_FEEDBACK_URL} target="_blank" rel="noreferrer" className={`${primary} mt-10 inline-flex items-center gap-2`}>Open an issue<ArrowUpRight className="h-4 w-4" /></a>
         </section>

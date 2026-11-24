@@ -27,6 +27,7 @@ import { DiscordMark, GithubMark } from "./BrandIcons";
 import MobileMenu from "./MobileMenu";
 import BrailleWord from "./BrailleWord";
 import QCorner from "@/q/QCorner";
+import { Decoded } from "@/motion/Braille";
 
 const NAV = [
   { label: "UOR Framework", target: "about" },
@@ -73,12 +74,6 @@ export default function FoundationHome() {
     return () => clearTimeout(t);
   }, []);
 
-  useEffect(() => {
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("fd-in")), { threshold: 0.12 });
-    document.querySelectorAll(".fd-reveal").forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-
   const h2Main = `${FD_SECTION} text-balance`;
   const primary = "rounded-full bg-[hsl(var(--fd-fg))] px-7 py-3.5 text-base font-medium text-[hsl(var(--fd-bg))] transition-colors hover:bg-[hsl(var(--fd-accent))]";
   const ghost = "rounded-full border border-[hsl(var(--fd-line))] px-7 py-3.5 text-base font-medium transition-colors hover:border-[hsl(var(--fd-fg))]";
@@ -120,9 +115,7 @@ export default function FoundationHome() {
       <main>
         <div className="fd-fold" style={{ ["--fd-ribbon-h" as string]: ribbon ? "40px" : "0px" }}>
         <section className="fd-fold-hero"><div className="mx-auto max-w-6xl px-6 text-center">
-          <h1 className={`${FD_HERO} mx-auto`}>
-            {HERO.lead}<br />{HERO.rest}
-          </h1>
+          <h1 className={`${FD_HERO} mx-auto whitespace-pre-line`}><Decoded text={`${HERO.lead}\n${HERO.rest}`} /></h1>
           <p className={`${FD_LEAD} fd-fold-lead mx-auto mt-[clamp(18px,3.5vh,32px)] max-w-2xl text-balance`}>
             {HERO.sub.split(/(self-verifying|From edge to cloud,)/).map((part, i) =>
               part === "self-verifying" || part === "From edge to cloud," ? (
@@ -161,12 +154,12 @@ export default function FoundationHome() {
           </div>
         </section>
 
-        <section id="about" className="fd-reveal fd-sec scroll-mt-16">
+        <section id="about" className="fd-sec scroll-mt-16">
           <div className="mx-auto max-w-7xl px-6 py-20 md:py-32">
             <div className="grid gap-12 lg:grid-cols-[1.06fr_1fr] lg:gap-16">
               <div>
                 <Label>{ABOUT.label}</Label>
-                <h2 className={`${h2Main} whitespace-pre-line`}>{ABOUT.title}</h2>
+                <h2 className={`${h2Main} whitespace-pre-line`}><Decoded text={ABOUT.title} when="seen" /></h2>
                 <p className={`${FD_LABEL} mt-14 mb-6`}>{ABOUT.orgLabel}</p>
                 <div aria-label="Organizations" className="grid max-w-md grid-cols-2 items-center gap-x-10 gap-y-8">
                   {ORGANIZATIONS.map((organization) => (
@@ -199,13 +192,13 @@ export default function FoundationHome() {
           </div>
         </section>
 
-        <section id="framework" className="fd-reveal fd-sec relative scroll-mt-16 overflow-hidden">
+        <section id="framework" className="fd-sec relative scroll-mt-16 overflow-hidden">
           <img src={prismCard} alt="" aria-hidden width={1920} height={1072} loading="lazy" className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[70%_center] opacity-50 md:object-right md:opacity-100 lg:left-auto lg:right-[max(1.5rem,calc((100vw_-_80rem)/2))] lg:w-[min(84%,1400px)] lg:[mask-image:linear-gradient(to_right,black_calc(100%_-_160px),transparent)]" />
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,hsl(var(--fd-bg))_30%,hsl(var(--fd-bg)/0.45)_55%,transparent_78%)]" />
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,hsl(var(--fd-bg))_0%,transparent_18%,transparent_82%,hsl(var(--fd-bg))_100%)]" />
           <div className="relative mx-auto max-w-7xl px-6 py-24 md:py-40">
             <Label>{FRAMEWORK.label}</Label>
-            <h2 className={`${h2Main} whitespace-pre-line`}>{FRAMEWORK.title}</h2>
+            <h2 className={`${h2Main} whitespace-pre-line`}><Decoded text={FRAMEWORK.title} when="seen" /></h2>
             <p className={`${FD_BODY} mt-7 max-w-md`}>An open SDK to build, ship and run self-verifying AI applications. From edge to cloud.</p>
             <div className="mt-10 flex w-full flex-col sm:w-fit">
               <p className={`${FD_LABEL} mb-4 text-center sm:text-left`}>{HERO.agentSkill.label}</p>
@@ -228,9 +221,9 @@ export default function FoundationHome() {
         </section>
 
 
-        <section id="posts" className="fd-reveal fd-sec scroll-mt-16"><div className="mx-auto max-w-7xl px-6 py-20 md:py-32">
+        <section id="posts" className="fd-sec scroll-mt-16"><div className="mx-auto max-w-7xl px-6 py-20 md:py-32">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <div><Label>{POSTS.label}</Label><h2 className={h2Main}>{POSTS.title}</h2></div>
+            <div><Label>{POSTS.label}</Label><h2 className={h2Main}><Decoded text={POSTS.title} when="seen" /></h2></div>
             <div className="flex shrink-0 items-center gap-3">
               <button type="button" aria-label="Previous posts" onClick={() => slide(-1)} className="grid h-12 w-12 place-items-center rounded-full border border-[hsl(var(--fd-line))] text-[hsl(var(--fd-fg))] transition-colors hover:border-[hsl(var(--fd-accent)/0.6)]"><ChevronLeft className="h-5 w-5" /></button>
               <button type="button" aria-label="Next posts" onClick={() => slide(1)} className="grid h-12 w-12 place-items-center rounded-full border border-[hsl(var(--fd-line))] text-[hsl(var(--fd-fg))] transition-colors hover:border-[hsl(var(--fd-accent)/0.6)]"><ChevronRight className="h-5 w-5" /></button>
@@ -256,9 +249,9 @@ export default function FoundationHome() {
           </div>
         </div></section>
 
-        <section id="community" className="fd-reveal fd-sec scroll-mt-16">
+        <section id="community" className="fd-sec scroll-mt-16">
           <div className="mx-auto max-w-7xl px-6 py-20 md:py-32 text-center">
-            <h2 className={`${h2Main} mx-auto max-w-4xl`}>{CLOSING.title1}<br />{CLOSING.title2}</h2>
+            <h2 className={`${h2Main} mx-auto max-w-4xl whitespace-pre-line`}><Decoded text={`${CLOSING.title1}\n${CLOSING.title2}`} when="seen" /></h2>
             <span className="fd-spectrum fd-spectrum-lift mt-10">
               <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={`${primary} relative z-10`}>{CLOSING.cta}</a>
             </span>

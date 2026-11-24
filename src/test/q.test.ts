@@ -264,7 +264,7 @@ describe("braille is how Q moves", () => {
     const text = "A holo is a packaged app.";
     expect(sweep(text, 0, 0, cell)).toEqual({ shown: "", coded: "", hidden: text });
     expect(sweep(text, 0, 6, cell)).toEqual({ shown: "", coded: "# ####", hidden: " is a packaged app." });
-    expect(sweep(text, 0, 20, cell)).toEqual({ shown: "A holo", coded: " ## # ########", hidden: " app." });
+    expect(sweep(text, 0, 20, cell)).toEqual({ shown: "A holo ", coded: "## # ########", hidden: " app." });
     expect(sweep(text, 0, text.length + FRONT, cell)).toEqual({ shown: text, coded: "", hidden: "" });
     // Whatever the front, the three parts are the text's length: nothing on the page moves.
     for (let front = 0; front <= text.length + FRONT; front++) {
@@ -277,11 +277,11 @@ describe("braille is how Q moves", () => {
     expect(sweep("second", 10, 8, cell)).toEqual({ shown: "", coded: "", hidden: "second" });
     expect(sweep("second", 10, 13, cell)).toEqual({ shown: "", coded: "###", hidden: "ond" });
   });
-  it("the loader is ten braille cells, and a sweep is never slow", () => {
-    expect([...SPINNER]).toHaveLength(10);
+  it("the loader is eight braille cells, and a sweep is never slow", () => {
+    expect([...SPINNER]).toHaveLength(8);
     expect([...SPINNER].every((c) => c >= "⠀" && c <= "⣿")).toBe(true);
     expect(sweepMs(40)).toBeLessThan(sweepMs(1200));
-    expect(sweepMs(100000)).toBe(650);
+    expect(sweepMs(100000)).toBe(610);
   });
 });
 

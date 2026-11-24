@@ -14,6 +14,7 @@ import { DISCORD_URL } from "@/site/links";
 import SiteHeader from "@/site/SiteHeader";
 import { FD_BODY, FD_CARD, FD_CATEGORY, FD_COLUMN, FD_EYEBROW, FD_HERO, FD_LEAD, FD_SECTION } from "@/site/type";
 import { BOARD, CLOSE, DOCS, FOCUS, INTRO } from "./content";
+import { Decoded } from "@/motion/Braille";
 
 const PHOTOS: Record<string, string> = { bill: bill.url, alex: alex.url, tirath: tirath.url, ilya: ilya.url, john: john.url };
 const primary = "rounded-full bg-[hsl(var(--fd-fg))] px-7 py-3.5 text-base font-medium text-[hsl(var(--fd-bg))] transition-colors hover:bg-[hsl(var(--fd-accent))]";
@@ -33,14 +34,14 @@ export default function About() {
       <main>
         <section className="mx-auto max-w-7xl px-6 pb-24 pt-28 md:pt-36">
           <Label>{INTRO.label}</Label>
-          <h1 className={FD_HERO}>{INTRO.title}</h1>
+          <h1 className={FD_HERO}><Decoded text={INTRO.title} /></h1>
           <p className={`${FD_LEAD} mt-7 max-w-2xl text-balance`}>{INTRO.line}</p>
           <a href={INTRO.cta.href} target="_blank" rel="noreferrer" className={`${primary} mt-10 inline-flex items-center gap-2`}>{INTRO.cta.label}<ArrowUpRight className="h-4 w-4" /></a>
         </section>
 
         <section className={sec}>
           <Label>{FOCUS.label}</Label>
-          <h2 className={FD_SECTION}>{FOCUS.title}</h2>
+          <h2 className={FD_SECTION}><Decoded text={FOCUS.title} when="seen" /></h2>
           <div className="mt-14 grid gap-5 md:grid-cols-3">
             {FOCUS.items.map((f, i) => (
               <div key={f.t} className="rounded-2xl border border-[hsl(var(--fd-line))] bg-[hsl(var(--fd-panel))] p-8">
@@ -54,7 +55,7 @@ export default function About() {
 
         <section className={sec}>
           <Label>{BOARD.label}</Label>
-          <h2 className={FD_SECTION}>{BOARD.title}</h2>
+          <h2 className={FD_SECTION}><Decoded text={BOARD.title} when="seen" /></h2>
           <p className={`${FD_BODY} mt-7 max-w-xl`}>{BOARD.line}</p>
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
             {BOARD.members.map((m) => (
@@ -71,7 +72,7 @@ export default function About() {
 
         <section className={sec}>
           <Label>{DOCS.label}</Label>
-          <h2 className={FD_SECTION}>{DOCS.title}</h2>
+          <h2 className={FD_SECTION}><Decoded text={DOCS.title} when="seen" /></h2>
           <div className="mt-14 border-t border-[hsl(var(--fd-line))]">
             {DOCS.items.map((d) => (
               <a key={d.t} href={d.href} target="_blank" rel="noreferrer" className="group flex items-center justify-between border-b border-[hsl(var(--fd-line))] py-6 transition-colors hover:text-[hsl(var(--fd-accent))]">
@@ -83,7 +84,7 @@ export default function About() {
         </section>
 
         <section className={`${sec} text-center`}>
-          <h2 className={FD_SECTION}>{CLOSE.title}</h2>
+          <h2 className={FD_SECTION}><Decoded text={CLOSE.title} when="seen" /></h2>
           <span className="fd-spectrum fd-spectrum-lift mt-10">
             <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={`${primary} relative z-10`}>{CLOSE.cta}</a>
           </span>
