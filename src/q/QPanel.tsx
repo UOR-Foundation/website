@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ArrowUp, Check, ChevronDown, CircleAlert, Copy, CornerDownRight } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, CircleAlert, Copy } from "lucide-react";
 import { DISCORD_URL } from "@/site/links";
 import AnswerText from "./AnswerText";
 import { Decoded, Spinner } from "./Braille";
@@ -195,14 +195,13 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
   const limit = ready.state === "ready" ? ready.session.manifest.limits.question : 1000;
   const suggestions = ready.state === "ready" ? ready.session.manifest.suggestions.slice(0, compact ? 3 : 4) : [];
 
-  // A few questions to start from: under the question box on the page, above it in the side panel.
+  // A few questions to start from, on the same centre line as the orb, its greeting and the note: one axis
+  // for everything, so nothing has an edge of its own to line up.
   const starters = (place: string) => empty && suggestions.length > 0 && (
     <ul className={place} aria-label="Suggested questions">
       {suggestions.map(({ question, key }) => (
-        <li key={key}>
-          <button type="button" onClick={() => submit(question)} className={`flex min-h-[42px] w-full items-center gap-[13px] rounded-[21px] px-[21px] py-[8px] text-left text-base leading-[1.3] hover:bg-[hsl(var(--fd-fg)/0.04)] ${quiet}`}>
-            <CornerDownRight className="h-4 w-4 shrink-0" aria-hidden />{question}
-          </button>
+        <li key={key} className="flex justify-center">
+          <button type="button" onClick={() => submit(question)} className={`min-h-[42px] text-balance rounded-full px-[21px] text-center text-base leading-[1.3] hover:bg-[hsl(var(--fd-fg)/0.05)] ${quiet}`}>{question}</button>
         </li>
       ))}
     </ul>
@@ -212,20 +211,23 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
     // Proportions follow the golden ratio. Sizes and gaps step through 8, 13, 21, 34, 55, 89 and 233, text
     // runs at a line height of 1.618, and each division of the space is 1 to 1.618. On the page the block sits
     // with that much more room below it than above. In the side panel the question box is held at the bottom
-    // from the start, as it is in a conversation, and the orb sits in the open space above it at the same division.
+    // from the start, as it is in a conversation; the orb, its greeting and the starters are one group in the
+    // open space above it, again with 1.618 times as much room below the group as above.
     <div className="mx-auto flex w-full max-w-[754px] flex-1 flex-col">
       {/* What the orb shows, in words, for a reader who cannot see it. */}
       <p role="status" className="sr-only">{ready.state === "loading" ? "Waking Q" : ready.state === "down" ? "Q is not reachable" : busy ? last?.status : "Q is ready"}</p>
 
       {empty && !compact && <div aria-hidden="true" className="flex-[1]" />}
       {empty ? (
-        <div className={compact ? "flex min-h-0 flex-1 flex-col pt-[55px]" : ""}>
-          {compact && <div aria-hidden="true" className="flex-[1]" />}
+        <div className={compact ? "flex flex-1 flex-col pt-[55px]" : ""}>
+          {compact && <div aria-hidden="true" className="min-h-[13px] flex-[1]" />}
           <div>
-            <QOrb mode={mode} pulse={pulse} paused={!active} className={`mx-auto ${compact ? "w-[61.8%] max-w-[233px]" : "w-[min(55vw,233px)]"}`} />
-            <p aria-hidden="true" className={`fd-head text-center font-medium leading-[1.3] tracking-[-0.02em] text-[hsl(var(--fd-fg))] ${compact ? "mt-[21px] text-[21px]" : "mt-[34px] text-[26px]"}`}><Decoded text={Q_GREETING} /></p>
+            {/* The orb is the wider part of the column at the golden section, and never taller than a quarter of a short window. */}
+            <QOrb mode={mode} pulse={pulse} paused={!active} className={`mx-auto ${compact ? "w-[61.8%] max-w-[min(233px,26vh)]" : "w-[min(55vw,233px)]"}`} />
+            <p aria-hidden="true" className={`fd-head mt-[34px] text-center font-medium leading-[1.3] tracking-[-0.02em] text-[hsl(var(--fd-fg))] ${compact ? "text-[21px]" : "text-[26px]"}`}><Decoded text={Q_GREETING} /></p>
+            {compact && starters("mt-[21px]")}
           </div>
-          {compact && <div aria-hidden="true" className="flex-[1.618]" />}
+          {compact && <div aria-hidden="true" className="min-h-[21px] flex-[1.618]" />}
         </div>
       ) : (
         <div className={`flex-1 space-y-[55px] ${compact ? "pt-[55px]" : "pt-[34px]"}`}>
@@ -234,13 +236,13 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
         </div>
       )}
 
-      <div className={empty ? (compact ? "pb-[13px]" : "mt-[34px]") : "sticky bottom-0 bg-gradient-to-t from-[hsl(var(--fd-bg))] from-70% to-transparent pb-[21px] pt-[34px]"}>
-        {compact && starters("mb-[13px]")}
+      <div className={empty ? (compact ? "pb-[21px]" : "mt-[34px]") : "sticky bottom-0 bg-gradient-to-t from-[hsl(var(--fd-bg))] from-70% to-transparent pb-[21px] pt-[34px]"}>
         {ready.state === "down" ? (
           <p className="text-center text-[hsl(var(--fd-dim))]">Q is resting. It also answers on <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-[hsl(var(--fd-fg))]">Discord</a>.</p>
         ) : (
-          <form onSubmit={onSubmit} className="flex h-[55px] items-center gap-[13px] rounded-full border border-[hsl(var(--fd-line))] bg-[hsl(var(--fd-panel))] pl-[8px] pr-[6.5px] shadow-[0_8px_34px_rgb(0_0_0/0.34)] transition-colors focus-within:border-[hsl(var(--fd-line-strong))]">
-            {empty ? <span className="grid w-[13px] shrink-0 place-items-center pl-[13px] text-[hsl(var(--fd-dim))]">{ready.state === "loading" && <Spinner />}</span> : <QOrb mode={mode} pulse={pulse} paused={!active} className="ml-[2px] w-[34px] shrink-0" />}
+          // The box is 55 tall. What sits at its ends is centred in its round caps: the 34 orb 10.5 in, the 42 button 6.5 in. Words start 21 in.
+          <form onSubmit={onSubmit} className={`flex h-[55px] items-center gap-[13px] rounded-full border border-[hsl(var(--fd-line))] bg-[hsl(var(--fd-panel))] pr-[6.5px] shadow-[0_8px_34px_rgb(0_0_0/0.34)] transition-colors focus-within:border-[hsl(var(--fd-line-strong))] ${empty ? "pl-[21px]" : "pl-[10.5px]"}`}>
+            {empty ? ready.state === "loading" && <Spinner className="shrink-0 text-[hsl(var(--fd-dim))]" /> : <QOrb mode={mode} pulse={pulse} paused={!active} className="w-[34px] shrink-0" />}
             <label htmlFor={compact ? "q-question-corner" : "q-question"} className="sr-only">Your question for Q</label>
             <input
               id={compact ? "q-question-corner" : "q-question"} ref={box} value={input} maxLength={limit} autoComplete="off" enterKeyHint="send"
