@@ -275,7 +275,7 @@ const refused = (message) => {
 };
 
 /** Ask the model for the page at a path and draw it. The model's refusal is shown as it is given. */
-async function open(path, section) {
+async function open(path, section, told = true) {
   let answer;
   try { answer = await invoke(path); } catch (error) { refused(error.message); return; }
   if (answer === REFUSAL) { refused(`The model holds no page at ${path}.`); return; }
@@ -284,6 +284,22 @@ async function open(path, section) {
   at('site').hidden = false;
   if (section) at(section)?.scrollIntoView();
   else window.scrollTo(0, 0);
+  if (told) tell(path);
+}
+
+// A page that hosts this View may keep its own address in step with the page shown: the View says which path it
+// opened, and opens the path the host names. Both are only a path; a host that says nothing changes nothing.
+const PATH = /^\/[a-z0-9/-]*$/;
+const hosted = window.parent !== window;
+function tell(path) {
+  if (hosted) window.parent.postMessage({ sitePath: path }, '*');
+}
+if (hosted) {
+  window.addEventListener('message', (event) => {
+    if (event.source !== window.parent || typeof event.data !== 'object' || event.data === null) return;
+    const path = event.data.sitePath;
+    if (typeof path === 'string' && path.length <= 64 && PATH.test(path)) open(path, null, false);
+  });
 }
 
 function behave() {
@@ -337,4 +353,6 @@ function behave() {
 }
 
 behave();
-await open(HOME);
+// The host may name the first page with data-path on the document; without one it is the home page.
+const first = document.documentElement.dataset.path ?? '';
+await open(first.length <= 64 && PATH.test(first) ? first : HOME, null, false);

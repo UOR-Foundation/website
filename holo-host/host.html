@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-app="{{APP_LABEL}}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>UOR Foundation · Your Verifiable Agentic Foundation</title>
+    <meta name="description" content="Build, ship and run self-verifying AI applications that just work. From edge to cloud, and beyond." />
+    <meta property="og:title" content="UOR Foundation · Your Verifiable Agentic Foundation" />
+    <meta property="og:description" content="Build, ship and run self-verifying AI applications that just work. From edge to cloud, and beyond." />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href="https://uor.foundation{{PATH}}" />
+    <meta property="og:url" content="https://uor.foundation{{PATH}}" />
+    <meta property="og:site_name" content="UOR Foundation" />
+    <meta property="og:image" content="https://uor.foundation/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The UOR Foundation logo with a spectrum line" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="UOR Foundation · Your Verifiable Agentic Foundation" />
+    <meta name="twitter:description" content="Build, ship and run self-verifying AI applications that just work. From edge to cloud, and beyond." />
+    <meta name="twitter:image" content="https://uor.foundation/og-image.png" />
+    <link rel="alternate" type="text/markdown" href="{{TWIN}}" title="Plain text version" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Agent entry point (llms.txt)" />
+    <link rel="help" href="/agents.md" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="modulepreload" href="/holospace/holospace.bundle.mjs" />
+    <style>
+      html, body { height: 100%; margin: 0; background: #0a0a0a; color: #f5f5f5; }
+      body { font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      #view { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #0a0a0a; }
+      #status, #refused { margin: 0; padding: 0 24px; text-align: center; color: #999; font-size: 14px; }
+      #status { padding-top: 40vh; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      #refused { padding-top: 16px; }
+      a { color: #f5f5f5; }
+    </style>
+  </head>
+  <body>
+    <!-- The site is one Prism app, run in a holospace: see /holospace-host.mjs. The frame has no network and an opaque origin. -->
+    <iframe id="view" hidden sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" title="UOR Foundation" referrerpolicy="no-referrer"></iframe>
+    <p id="status" role="status"></p>
+    <p id="refused" hidden>The site is also plain text: <a href="/index.md">home</a>, <a href="/llms.txt">llms.txt</a>, <a href="/docs/">docs</a>.</p>
+    <noscript><h1>UOR Foundation</h1><p>Build, ship and run self-verifying AI applications that just work. This page runs the site as a verified Prism app and needs JavaScript. AI agents: start at <a href="/llms.txt">/llms.txt</a> and <a href="/agents.md">/agents.md</a>. Plain text: <a href="/index.md">home</a>, <a href="/framework.md">framework</a>, <a href="/llms-full.txt">all docs</a>.</p></noscript>
+    <script type="module" src="/holospace-host.mjs"></script>
+  </body>
+</html>

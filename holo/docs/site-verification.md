@@ -10,7 +10,7 @@ prism-code 0.11.2, 2026-11-24.
 - `prism-code check`: 49 of 49 theorems proved by Lean's kernel, 0 contract violations.
 - `prism-code build`: 35 of 35 acceptance vectors replayed: one per page, byte for byte, and 19 refusals.
 - `prism-code verify`: identities verified, sealed, level P0.
-- Holo address: `blake3:bbe576c96ee030f6a1c83ad9573b4e7a9c30497ee1618eb428bde50063ad54ff`, 4.6 MB.
+- Holo address: `blake3:8604e98ab78a3081e0b112b0e439695dff71115c646c87140ec7a598a866472c`, 4.6 MB.
 
 ## What is proved, and what is not
 
@@ -68,3 +68,17 @@ Their words were moved once from the website's `src/blog/posts.data.ts`, `src/bl
 - The post page has no "Copy page" or "Markdown" control and no side list of headings.
 - Not in the app: `/docs/`, `/playground/`, `/agents/discord`, and the plain text files for agents
   (`llms.txt`, the `.md` twins, the RSS feed). Their links lead to the live site.
+
+## The live site's host page
+
+`holo-host/` and `scripts/holospace-site.mjs`, in the website repository, serve the pages this app holds as the
+app itself: the page fetches `/app.holo`, takes it only if it is the label the page was built with, has the
+holospace kernel judge it, runs it as a container, and mounts its View in a sandboxed frame. Which routes the
+app holds is asked of the app at build time; a route it refuses keeps the page the site already had.
+
+Previewed locally from the built site (`vite preview`), 2026-11-24, one Chromium based browser: judged
+verified, 35 of 35 examples, run as a container; a post opened directly by its address; the address bar
+followed a link inside the View, and Back returned to the post. Tested, not proved.
+
+The host's frame allows one thing the holospace shell's does not: a link that leaves the site may open a new
+tab. The frame still has an opaque origin and no network.
