@@ -28,6 +28,8 @@ export default function QCorner() {
   // The panel's contents are loaded when it is first opened, and kept from then on.
   const [opened, setOpened] = useState(false);
   const [alive, setAlive] = useState(false);
+  // The orb is offered only once Q's host has answered: a visitor is never shown a way in to nothing.
+  const [reachable, setReachable] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
 
   // Once the page is idle the still becomes the living orb, and the connection to Q is opened ahead of the first question.
@@ -42,6 +44,7 @@ export default function QCorner() {
       link.href = Q_API;
       link.crossOrigin = "anonymous";
       document.head.appendChild(link);
+      fetch(`${Q_API}/healthz`).then((response) => { if (response.ok) setReachable(true); }).catch(() => {});
     });
     return () => cancel(id as number);
   }, []);
@@ -69,7 +72,7 @@ export default function QCorner() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, hide]);
 
-  if (!Q_API) return null;
+  if (!Q_API || !reachable) return null;
   return (
     <>
       <aside
