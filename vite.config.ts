@@ -163,4 +163,10 @@ export default defineConfig(({ mode }) => ({
   server: { host: "::", port: 8080, hmr: { overlay: false } },
   plugins: [localAssetPointers(), prismCodeForBrowsers(), react(), agentDocs(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
+  // Q's voice runs in module workers that load their own parts as they need them. Phonon finds its
+  // worker and its WebAssembly beside its own module, so the dev server serves it as it is published.
+  // The recognizer's library is first imported by a worker, long after the page; naming it here has
+  // the dev server prepare it at start, not reload the page the first time voice is used.
+  worker: { format: "es" },
+  optimizeDeps: { exclude: ["phonon-tts"], include: ["@huggingface/transformers"] },
 }));

@@ -9,7 +9,7 @@ export type { OrbMode };
  * density. A still of the same orb is there from the first paint and stays wherever the browser
  * cannot draw the live one. Decorative: what Q is doing is always also said in words nearby.
  */
-export default function QOrb({ mode, pulse, paused = false, className = "" }: { mode: OrbMode; /** Counts up with each piece of the answer, so the orb moves as Q speaks. */ pulse?: number; /** True while the orb cannot be seen: it stops drawing and keeps its last frame. */ paused?: boolean; className?: string }) {
+export default function QOrb({ mode, pulse, level: heard, paused = false, className = "" }: { mode: OrbMode; /** Counts up with each piece of the answer, so the orb moves as Q speaks. */ pulse?: number; /** In a spoken conversation: how loud the voice that has the floor is right now, 0 to 1. The orb then follows the real sound. */ level?: () => number; /** True while the orb cannot be seen: it stops drawing and keeps its last frame. */ paused?: boolean; className?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const handle = useRef<OrbHandle | null>(null);
   const level = useRef(0);
@@ -38,13 +38,17 @@ export default function QOrb({ mode, pulse, paused = false, className = "" }: { 
   useEffect(() => {
     const orb = handle.current;
     if (!orb?.signal) return;
+    if (heard && (mode === "listening" || mode === "speaking")) {
+      const follow = window.setInterval(() => orb.signal?.({ mode, level: heard() }), 40);
+      return () => window.clearInterval(follow);
+    }
     if (mode !== "speaking") return orb.signal({ mode });
     const beat = window.setInterval(() => {
       level.current *= 0.82;
       orb.signal?.({ mode, level: 0.15 + 0.75 * level.current });
     }, 40);
     return () => window.clearInterval(beat);
-  }, [mode]);
+  }, [mode, heard]);
 
   return (
     <div aria-hidden="true" className={`relative aspect-square select-none ${className}`}>

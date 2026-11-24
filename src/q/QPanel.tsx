@@ -9,6 +9,8 @@ import { loadAddressing } from "./addr";
 import { labeller, QClient, sourceMatches, type LabelOf, type Level, type Source } from "./client";
 import { fetchKernel, type FetchedKernel } from "./kernel";
 import { ask, start, type Path, type Session, type Turn } from "./session";
+import { VoiceButton, VoiceLine } from "./voice/QVoice";
+import { useVoice } from "./voice/useVoice";
 import { Q_API, Q_CHECK_LIMIT, Q_GREETING, Q_HOLO_URL, Q_PRIVACY, Q_REPOSITORY } from "./site";
 
 /** A claim level in one word, and in full where the detail is shown. */
@@ -58,7 +60,7 @@ function Proved({ source, client, labelOf }: { source: Source; client: QClient; 
 }
 
 /** One exchange: the question as the visitor's, the answer as Q's, and one quiet line that opens into the proof. */
-function Exchange({ turn, client, labelOf, kernel, latest, compact }: { turn: Turn; client: QClient; labelOf: LabelOf; kernel: KernelState; latest: boolean; compact: boolean }) {
+function Exchange({ turn, client, labelOf, kernel, latest, compact, citing = [] }: { turn: Turn; client: QClient; labelOf: LabelOf; kernel: KernelState; latest: boolean; compact: boolean; /** The sources the sentence Q is saying aloud cites. */ citing?: number[] }) {
   const [proof, setProof] = useState(false);
   const [copied, setCopied] = useState(false);
   const answer = turn.published?.answer;
@@ -83,7 +85,7 @@ function Exchange({ turn, client, labelOf, kernel, latest, compact }: { turn: Tu
         <ol className="mt-[21px] flex flex-wrap gap-[8px] text-[13px] leading-[21px]">
           {cited.map((source) => (
             <li key={source.label}>
-              <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-baseline gap-[8px] rounded-full border border-[hsl(var(--fd-line))] px-[13px] py-[3px] text-[hsl(var(--fd-dim))] transition-colors hover:border-[hsl(var(--fd-line-strong))] hover:text-[hsl(var(--fd-fg))]">
+              <a href={source.url} target="_blank" rel="noreferrer" className={`inline-flex max-w-full items-baseline gap-[8px] rounded-full border px-[13px] py-[3px] transition-colors hover:border-[hsl(var(--fd-line-strong))] hover:text-[hsl(var(--fd-fg))] ${citing.includes(source.n) ? "border-[hsl(var(--fd-line-strong))] text-[hsl(var(--fd-fg))]" : "border-[hsl(var(--fd-line))] text-[hsl(var(--fd-dim))]"}`}>
                 <span className="font-mono text-[11px]">{source.n}</span><span className="truncate">{where(source.url)}</span>
               </a>
             </li>
@@ -171,16 +173,28 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
 
   useEffect(() => { if (autoFocus && active) box.current?.focus({ preventScroll: true }); }, [autoFocus, active]);
 
+  // A turn the voice begins is added here like a typed one, and changed as its answer takes shape.
+  const begin = (question: string) => {
+    let index = -1;
+    setTurns((all) => { index = all.length; return [...all, start(question)]; });
+    return (patch: Partial<Turn>) => setTurns((all) => all.map((turn, i) => (i === index ? { ...turn, ...patch } : turn)));
+  };
+  const voice = useVoice(ready.state === "ready" ? { client, labelOf: ready.session.labelOf, kernel: ready.session.kernel, begin } : null);
+
   const last = turns[turns.length - 1];
   const busy = last?.phase === "thinking" || last?.phase === "speaking";
-  const mode: OrbMode = last?.phase === "thinking" ? "thinking" : last?.phase === "speaking" ? "speaking" : typing && input.trim() ? "listening" : "idle";
+  // In a spoken conversation the orb follows who has the floor, and how loud they are.
+  const mode: OrbMode = voice.on ? voice.orb : last?.phase === "thinking" ? "thinking" : last?.phase === "speaking" ? "speaking" : typing && input.trim() ? "listening" : "idle";
   const empty = turns.length === 0;
 
   // The newest words stay in view as they arrive.
   useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [turns]);
 
   const submit = (question: string) => {
-    if (ready.state !== "ready" || busy || !question.trim()) return;
+    if (ready.state !== "ready" || !question.trim()) return;
+    // While voice is on, a typed question joins the spoken conversation and is answered aloud.
+    if (voice.on) { setInput(""); return voice.ask(question.trim()); }
+    if (busy) return;
     const index = turns.length;
     setTurns((all) => [...all, start(question.trim())]);
     setInput("");
@@ -221,7 +235,7 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
     // greeting sit in the open space over them, again with 1.618 times as much room below as above.
     <div className="mx-auto flex w-full max-w-[754px] flex-1 flex-col">
       {/* What the orb shows, in words, for a reader who cannot see it. */}
-      <p role="status" className="sr-only">{ready.state === "loading" ? "Waking Q" : ready.state === "down" ? "Q is not reachable" : busy ? last?.status : "Q is ready"}</p>
+      <p role="status" className="sr-only">{ready.state === "loading" ? "Waking Q" : ready.state === "down" ? "Q is not reachable" : voice.on ? voice.status : busy ? last?.status : "Q is ready"}</p>
 
       {empty && !compact && <div aria-hidden="true" className="flex-[1]" />}
       {empty ? (
@@ -229,14 +243,14 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
           {compact && <div aria-hidden="true" className="min-h-[13px] flex-[1]" />}
           <div>
             {/* The orb is the wider part of the column at the golden section, and never taller than a quarter of a short window. */}
-            <QOrb mode={mode} pulse={pulse} paused={!active} className={`mx-auto ${compact ? "w-[61.8%] max-w-[min(233px,26vh)]" : "w-[min(55vw,233px)]"}`} />
+            <QOrb mode={mode} pulse={pulse} level={voice.on ? voice.level : undefined} paused={!active} className={`mx-auto ${compact ? "w-[61.8%] max-w-[min(233px,26vh)]" : "w-[min(55vw,233px)]"}`} />
             <p aria-hidden="true" className={`fd-head mt-[34px] text-center font-medium leading-[1.3] tracking-[-0.02em] text-[hsl(var(--fd-fg))] ${compact ? "text-[21px]" : "text-[26px]"}`}><Decoded text={Q_GREETING} /></p>
           </div>
           {compact && <div aria-hidden="true" className="min-h-[21px] flex-[1.618]" />}
         </div>
       ) : (
         <div className={`flex-1 space-y-[55px] ${compact ? "pt-[55px]" : "pt-[34px]"}`}>
-          {labelOf && turns.map((turn, i) => <Exchange key={i} turn={turn} client={client} labelOf={labelOf} kernel={kernel} latest={i === turns.length - 1} compact={compact} />)}
+          {labelOf && turns.map((turn, i) => <Exchange key={i} turn={turn} client={client} labelOf={labelOf} kernel={kernel} latest={i === turns.length - 1} compact={compact} citing={i === turns.length - 1 ? voice.view.citing : undefined} />)}
           <div ref={end} className="h-[13px] scroll-mb-[89px]" />
         </div>
       )}
@@ -248,7 +262,7 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
         ) : (
           // The box is 55 tall. What sits at its ends is centred in its round caps: the 34 orb 10.5 in, the 42 button 6.5 in. Words start 21 in.
           <form onSubmit={onSubmit} className={`flex h-[55px] items-center gap-[13px] rounded-full border border-[hsl(var(--fd-line))] bg-[hsl(var(--fd-panel))] pr-[6.5px] shadow-[0_8px_34px_rgb(0_0_0/0.34)] transition-colors focus-within:border-[hsl(var(--fd-line-strong))] ${empty ? "pl-[21px]" : "pl-[10.5px]"}`}>
-            {empty ? ready.state === "loading" && <Spinner className="shrink-0 text-[hsl(var(--fd-dim))]" /> : <QOrb mode={mode} pulse={pulse} paused={!active} className="w-[34px] shrink-0" />}
+            {empty ? ready.state === "loading" && <Spinner className="shrink-0 text-[hsl(var(--fd-dim))]" /> : <QOrb mode={mode} pulse={pulse} level={voice.on ? voice.level : undefined} paused={!active} className="w-[34px] shrink-0" />}
             <label htmlFor={compact ? "q-question-corner" : "q-question"} className="sr-only">Your question for Q</label>
             <input
               id={compact ? "q-question-corner" : "q-question"} ref={box} value={input} maxLength={limit} autoComplete="off" enterKeyHint="send"
@@ -256,15 +270,17 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
               placeholder="Ask Q" disabled={ready.state !== "ready"}
               className="min-w-0 flex-1 bg-transparent text-base text-[hsl(var(--fd-fg))] outline-none placeholder:text-[hsl(var(--fd-dim))]"
             />
-            <button type="submit" disabled={ready.state !== "ready" || busy || !input.trim()} aria-label="Ask" className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-[hsl(var(--fd-fg))] text-[hsl(var(--fd-bg))] transition-opacity disabled:opacity-20">
+            <VoiceButton view={voice.view} on={voice.on} toggle={voice.toggle} disabled={ready.state !== "ready"} />
+            <button type="submit" disabled={ready.state !== "ready" || (busy && !voice.on) || !input.trim()} aria-label="Ask" className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-[hsl(var(--fd-fg))] text-[hsl(var(--fd-bg))] transition-opacity disabled:opacity-20">
               <ArrowUp className="h-5 w-5" aria-hidden />
             </button>
           </form>
         )}
 
+        <VoiceLine view={voice.view} className="mt-[13px]" />
         {!compact && starters("mt-[21px]")}
 
-        {empty && <p className="mt-[13px] text-balance text-center text-[13px] leading-[21px] text-[hsl(var(--fd-dim)/0.7)]">{Q_PRIVACY} <a href={Q_REPOSITORY} target="_blank" rel="noreferrer" className="whitespace-nowrap underline underline-offset-4 hover:text-[hsl(var(--fd-fg))]">How Q works</a></p>}
+        {empty && !voice.on && <p className="mt-[13px] text-balance text-center text-[13px] leading-[21px] text-[hsl(var(--fd-dim)/0.7)]">{Q_PRIVACY} <a href={Q_REPOSITORY} target="_blank" rel="noreferrer" className="whitespace-nowrap underline underline-offset-4 hover:text-[hsl(var(--fd-fg))]">How Q works</a></p>}
       </div>
       {empty && !compact && <div aria-hidden="true" className="flex-[1.618]" />}
     </div>

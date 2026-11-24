@@ -1,0 +1,321 @@
+// A conversation with Q, aloud. This file is the turn-taking: it starts the ear and the mouth, and
+// decides who has the floor. It holds no policy about answers: every answer comes from Q's host
+// through thread.ts and is checked there, exactly as a typed one is.
+//
+// What leaves the browser: the words of a new question, and the keys of the answers a follow-up
+// builds on. Never audio. The model files are fetched once from a static host, which learns only
+// that they were asked for.
+import type { Decisions, LabelOf, QClient } from "../client";
+import type { Turn } from "../session";
+import greetingUrl from "@/assets/q/voice/greeting.m4a";
+import type { FromEar, ToEar } from "./ear.worker";
+import { corrected, echoes, meaningful } from "./hearing";
+import { GREETING, GREETING_CLIP_LABEL, HEARING } from "./manifest";
+import { openMemo } from "./memo";
+import { Mouth } from "./mouth";
+import { CLOSING, LOOKING, LOW_CONFIDENCE, reading, sayings, splitter } from "./speech";
+import { converse, spokenManifest, type Thread } from "./thread";
+import { admit } from "./verified";
+
+export type VoiceState = "off" | "starting" | "idle" | "listening" | "hearing" | "thinking" | "speaking";
+
+/** What the page shows of the conversation. */
+export interface VoiceView {
+  state: VoiceState;
+  /** Whether the microphone is open. Without it Q still says its answers to typed questions. */
+  mic: boolean;
+  /** What is still arriving, as a share from 0 to 1. */
+  loading?: { part: "ear" | "voice"; share: number };
+  /** Words being spoken that are nowhere else on the page: the greeting. */
+  caption?: string;
+  /** One plain sentence when something is limited or wrong. */
+  note?: string;
+  /** The sources the sentence being spoken cites, by number. */
+  citing: number[];
+}
+
+/** What the page gives the conversation. */
+export interface VoiceHost {
+  client: QClient;
+  labelOf: LabelOf;
+  kernel(): Decisions | undefined;
+  /** Add a question to the page. Answers how to change that turn as its answer takes shape. */
+  begin(question: string): (patch: Partial<Turn>) => void;
+}
+
+interface Asking {
+  question: string;
+  update: (patch: Partial<Turn>) => void;
+  abort: AbortController;
+  /** Set when the visitor cut in: the rest of this answer is written, not said. */
+  quiet: boolean;
+  done: boolean;
+  /** Whether any of it has been heard yet. */
+  spoke: boolean;
+  at: number;
+}
+
+/** Speech that resumes this soon after a turn ended, before Q has said anything, is the same turn going on. */
+const SAME_TURN_MS = 1200;
+const NO_MIC = "The microphone is off. Type a question and Q answers aloud.";
+
+export class Voice {
+  view: VoiceView = { state: "off", mic: false, citing: [] };
+  /** Times of the last spoken turn, in milliseconds, for anyone measuring: writing the words after the turn ended, and from the visitor's last word to Q's first sound and to the first sound of the answer itself. */
+  last: { writeMs?: number; firstSoundMs?: number; firstAnswerMs?: number } = {};
+  #host: VoiceHost;
+  #onView: (view: VoiceView) => void;
+  #mouth?: Mouth;
+  #ear?: Worker;
+  #stream?: MediaStream;
+  #thread?: Promise<Thread>;
+  #asking?: Asking;
+  #carry?: { question: string; update: Asking["update"] };
+  #earReady = false;
+  #deaf = false;
+  #micLevel = 0;
+  #recent: { text: string; at: number }[] = [];
+  #turnEnded = 0;
+
+  constructor(host: VoiceHost, onView: (view: VoiceView) => void) {
+    this.#host = host;
+    this.#onView = onView;
+  }
+
+  #set(patch: Partial<VoiceView>): void {
+    this.view = { ...this.view, ...patch };
+    this.#onView(this.view);
+  }
+
+  /** Begin, from a click: the greeting plays at once, and the microphone and the models follow under it. */
+  async start(): Promise<void> {
+    if (this.view.state !== "off") return;
+    this.#set({ state: "starting", note: undefined, caption: undefined, citing: [] });
+    const mouth = new Mouth(await openMemo(this.#host.labelOf).catch(() => undefined));
+    this.#mouth = mouth;
+    mouth.onSpeaking = () => { this.#tellEar(true); this.#set({ state: "speaking" }); };
+    mouth.onIdle = () => { this.#tellEar(false); this.#set({ citing: [], caption: undefined }); this.#settle(); };
+    await mouth.context.resume().catch(() => {});
+    void this.#greet(mouth);
+
+    this.#thread = (async () => {
+      const manifest = await spokenManifest(this.#host.client);
+      return { client: this.#host.client, labelOf: this.#host.labelOf, manifest, answers: new Map(Object.entries(manifest.answers)), said: [], kernel: this.#host.kernel, now: () => performance.now() } satisfies Thread;
+    })();
+    this.#thread.catch(() => this.#set({ note: "Q is not reachable right now." }));
+
+    const ear = new Worker(new URL("./ear.worker.ts", import.meta.url), { type: "module" });
+    this.#ear = ear;
+    ear.onmessage = ({ data }: MessageEvent<FromEar>) => this.#heard(data);
+    ear.postMessage({ type: "load" } satisfies ToEar);
+    await this.#openMic(mouth, ear);
+  }
+
+  /** End the conversation: the microphone closes, and nothing more is said. */
+  stop(): void {
+    this.#asking?.abort.abort();
+    this.#asking = undefined;
+    this.#carry = undefined;
+    this.#ear?.terminate();
+    this.#ear = undefined;
+    for (const track of this.#stream?.getTracks() ?? []) track.stop();
+    this.#stream = undefined;
+    this.#mouth?.dispose();
+    this.#mouth = undefined;
+    this.#earReady = false;
+    this.#micLevel = 0;
+    this.#set({ state: "off", mic: false, loading: undefined, caption: undefined, note: undefined, citing: [] });
+  }
+
+  /** Stop Q mid-sentence, by hand: the same as speaking over it. */
+  interrupt(): void {
+    if (!this.#mouth?.speaking) return;
+    this.#cut();
+    this.#settle();
+  }
+
+  /** A typed question while voice is on: answered aloud, in the same conversation. */
+  ask(question: string): void {
+    this.#mouth?.stop();
+    void this.#ask(question.trim());
+  }
+
+  /** How loud the conversation is right now, 0 to 1: Q's voice while it speaks, the visitor's otherwise. */
+  level(): number {
+    if (this.view.state === "speaking") return this.#mouth?.level() ?? 0;
+    return this.view.state === "listening" || this.view.state === "hearing" ? this.#micLevel : 0;
+  }
+
+  /** Frames as the microphone would give them, for a test that speaks to Q without one. */
+  hear(samples: Float32Array): void {
+    if (!this.#ear) return;
+    const { port1, port2 } = new MessageChannel();
+    this.#ear.postMessage({ type: "mic", port: port2 } satisfies ToEar, [port2]);
+    let at = 0;
+    const timer = window.setInterval(() => {
+      if (at + 512 > samples.length || !this.#ear) { window.clearInterval(timer); port1.close(); return; }
+      port1.postMessage(samples.slice(at, at + 512));
+      at += 512;
+    }, 32);
+  }
+
+  async #greet(mouth: Mouth): Promise<void> {
+    try {
+      const bytes = new Uint8Array(await (await fetch(greetingUrl)).arrayBuffer());
+      // The clip is held to its label like every other file of the voice.
+      if (!admit(GREETING_CLIP_LABEL, bytes)) throw new Error("the greeting clip is not the one named");
+      const clip = await mouth.decode(bytes.buffer as ArrayBuffer);
+      if (this.#mouth !== mouth) return;
+      mouth.play(clip, { onStart: () => { this.#remember(GREETING); this.#set({ caption: GREETING }); }, onEnd: () => this.#set({ caption: undefined }) });
+    } catch {
+      // Without the clip Q simply waits to be spoken to.
+    }
+  }
+
+  async #openMic(mouth: Mouth, ear: Worker): Promise<void> {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+      if (this.#mouth !== mouth) { for (const track of stream.getTracks()) track.stop(); return; }
+      this.#stream = stream;
+      await mouth.context.audioWorklet.addModule(new URL("./capture.worklet.js", import.meta.url));
+      const capture = new AudioWorkletNode(mouth.context, "q-capture", { numberOfInputs: 1, numberOfOutputs: 0 });
+      const { port1, port2 } = new MessageChannel();
+      capture.port.postMessage({ port: port1 }, [port1]);
+      ear.postMessage({ type: "mic", port: port2 } satisfies ToEar, [port2]);
+      mouth.context.createMediaStreamSource(stream).connect(capture);
+      // Where the browser does not cancel Q's own voice out of the microphone, Q cannot be spoken
+      // over: the ear rests while Q speaks, and a tap or Escape interrupts instead.
+      const cancels = stream.getAudioTracks()[0]?.getSettings().echoCancellation === true;
+      this.#deaf = !cancels || /iPhone|iPad|iPod/.test(navigator.userAgent);
+      this.#set({ mic: true });
+      this.#tellEar(mouth.speaking);
+    } catch {
+      this.#set({ mic: false, note: NO_MIC });
+    }
+    this.#settle();
+  }
+
+  #tellEar(on: boolean): void {
+    this.#ear?.postMessage({ type: "speaking", on, deaf: this.#deaf } satisfies ToEar);
+  }
+
+  #remember(text: string): void {
+    const now = performance.now();
+    this.#recent = [...this.#recent.filter((said) => now - said.at < 15_000), { text, at: now }];
+  }
+
+  /** Where the conversation rests when nobody is speaking. */
+  #settle(): void {
+    if (this.view.state === "off" || this.#mouth?.speaking) return;
+    const asking = this.#asking;
+    if (asking && !asking.done && !asking.quiet) return this.#set({ state: "thinking" });
+    if (!this.view.mic) return this.#set({ state: "idle" });
+    this.#set({ state: this.#earReady ? "listening" : "starting" });
+  }
+
+  #cut(): void {
+    this.#mouth?.stop();
+    if (this.#asking) this.#asking.quiet = true;
+  }
+
+  #heard(message: FromEar): void {
+    if (message.type === "progress") {
+      this.#set({ loading: message.got >= message.total && message.part === "voice" ? undefined : { part: message.part, share: message.total ? message.got / message.total : 1 } });
+    } else if (message.type === "ear") {
+      this.#earReady = true;
+      this.#settle();
+    } else if (message.type === "voice") {
+      const mouth = this.#mouth;
+      // The reason goes to the console: the page says only what a visitor can act on.
+      mouth?.load(message).then(() => this.#set({ loading: undefined }), (error) => { console.warn("Q's voice did not start:", error); this.#set({ loading: undefined, note: "Q's voice could not start here. Its answers are on the page." }); });
+    } else if (message.type === "level") {
+      // Rises at once and falls away slowly, as a voice does.
+      this.#micLevel = Math.max(message.level, this.#micLevel * 0.85);
+    } else if (message.type === "failed") {
+      console.warn(`Q's ${message.part === "ear" ? "hearing" : "voice"} did not load:`, message.message);
+      if (message.part === "ear") this.#set({ note: "Q cannot listen here. Type a question and Q answers aloud.", mic: false });
+      else this.#set({ loading: undefined, note: "Q's voice could not be fetched. Its answers are on the page." });
+      this.#settle();
+    } else if (message.type === "said") {
+      this.last = { writeMs: message.ms };
+      this.#turnEnded = performance.now() - message.ms - HEARING.endMs;
+      const carry = this.#carry;
+      this.#carry = undefined;
+      const words = corrected(message.text);
+      // Noise is not a question. Neither is Q's own voice coming back through the microphone, which
+      // can only be what was heard while Q was speaking.
+      if (!meaningful(words) || (message.over && echoes(words, this.#recent.map((said) => said.text).join(" ")))) {
+        if (carry) void this.#ask(carry.question, carry.update);
+        else this.#settle();
+        return;
+      }
+      void this.#ask(carry ? `${carry.question} ${words}` : words, carry?.update);
+    } else if (message.kind === "start") {
+      const asking = this.#asking;
+      // The visitor paused and went on before Q said anything: it is one question, not two.
+      if (asking && !asking.done && !asking.spoke && performance.now() - asking.at < SAME_TURN_MS) {
+        asking.abort.abort();
+        this.#mouth?.stop();
+        this.#carry = { question: asking.question, update: asking.update };
+        this.#asking = undefined;
+      }
+      if (!this.#mouth?.speaking) this.#set({ state: "hearing" });
+    } else if (message.kind === "duck") this.#mouth?.duck();
+    else if (message.kind === "restore") this.#mouth?.restore();
+    else if (message.kind === "interrupt") { this.#cut(); this.#set({ state: "hearing" }); }
+    else if (message.kind === "drop") {
+      const carry = this.#carry;
+      this.#carry = undefined;
+      if (carry) void this.#ask(carry.question, carry.update);
+      else this.#settle();
+    }
+  }
+
+  async #ask(question: string, update?: Asking["update"]): Promise<void> {
+    if (!question) return this.#settle();
+    // A question still being answered gives way to the next one. What was written of its answer stays on the page.
+    const before = this.#asking;
+    if (before && !before.done) { before.abort.abort(); before.update({ phase: "done", status: "Interrupted" }); }
+    const asking: Asking = { question, update: update ?? this.#host.begin(question), abort: new AbortController(), quiet: false, done: false, spoke: false, at: performance.now() };
+    if (update) update({ question, phase: "thinking", status: "Looking for this question", text: "", sources: [] });
+    this.#asking = asking;
+    this.#set({ state: "thinking" });
+    const mouth = this.#mouth;
+    const parts = splitter();
+    const live = () => this.#asking === asking && !asking.quiet && this.#mouth === mouth;
+    const say = (text: string, cites: number[] = [], answer = true) => {
+      if (!live() || !text) return;
+      mouth?.say(text, {
+        onStart: () => {
+          asking.spoke = true;
+          this.#remember(text);
+          const since = Math.round(performance.now() - this.#turnEnded);
+          this.last.firstSoundMs ??= since;
+          if (answer) this.last.firstAnswerMs ??= since;
+          this.#set({ citing: cites });
+        },
+      });
+    };
+    try {
+      const thread = await this.#thread!;
+      await converse(thread, question, {
+        update: asking.update,
+        // Both are said only as the stage happens: Q is looking; the sources are found and being read.
+        looking: () => say(LOOKING, [], false),
+        reading: (sources) => say(reading(sources.length), [], false),
+        words: (delta) => { for (const saying of parts.push(delta)) say(saying.text, saying.cites); },
+        answered: ({ answer }, verdict, streamed) => {
+          for (const saying of streamed ? parts.end() : sayings(answer.text)) say(saying.text, saying.cites);
+          // The claim level is the kernel's; Q says it as it shows it.
+          if (!verdict.ok) say("I could not check that answer here.");
+          else if (answer.level) say(answer.outcome === "answer with notice" ? LOW_CONFIDENCE : CLOSING[answer.level]);
+        },
+        ended: (text) => say(text),
+      }, asking.abort.signal);
+    } catch {
+      asking.update({ phase: "failed", status: "Failed", text: "Q could not be reached. Try again in a moment." });
+    }
+    asking.done = true;
+    if (this.#asking === asking) this.#settle();
+  }
+}

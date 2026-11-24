@@ -31,6 +31,10 @@ export const Q_PARAGRAPHS = [
 export const Q_PRIVACY = "Public sources only. A new question is stored without your name.";
 export const Q_PRIVACY_FULL = "Only public sources are used: nothing from Discord is ever shown here, a rule proved in Q's kernel. A new question is kept by Q's host to reuse its answer, without your name or address.";
 
+/** What a visitor is told about talking with Q: one line by the microphone, in full in the Markdown twin. */
+export const Q_VOICE_PRIVACY = "Your voice stays in this browser. Only the words of a new question are sent.";
+export const Q_VOICE_FULL = "You can also talk with Q: press the microphone, and interrupt whenever you like. Hearing and speech run in your browser on three open models (Silero, Moonshine and Phonon), fetched once from a static host and kept only if their bytes have the content addresses this site names. Your voice never leaves the browser. What is sent is the words of a new question and, for a follow-up, the addresses of the earlier answers it builds on.";
+
 /** What the browser's check does and does not establish. */
 export const Q_CHECK_LIMIT = "This checks the answer against Q's kernel and its sources' addresses. It cannot check that the model's sentences follow from the sources.";
 
@@ -65,5 +69,5 @@ export function qAgentsSection(heading = "## For agents") {
 }
 
 export function qMarkdown() {
-  return [`# ${Q_TITLE}`, Q_LEAD, ...Q_PARAGRAPHS, Q_PRIVACY_FULL, qAgentsSection()].join("\n\n");
+  return [`# ${Q_TITLE}`, Q_LEAD, ...Q_PARAGRAPHS, Q_VOICE_FULL, Q_PRIVACY_FULL, qAgentsSection()].join("\n\n");
 }
