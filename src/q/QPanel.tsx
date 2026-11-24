@@ -195,22 +195,37 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
   const limit = ready.state === "ready" ? ready.session.manifest.limits.question : 1000;
   const suggestions = ready.state === "ready" ? ready.session.manifest.suggestions.slice(0, compact ? 3 : 4) : [];
 
+  // A few questions to start from: under the question box on the page, above it in the side panel.
+  const starters = (place: string) => empty && suggestions.length > 0 && (
+    <ul className={place} aria-label="Suggested questions">
+      {suggestions.map(({ question, key }) => (
+        <li key={key}>
+          <button type="button" onClick={() => submit(question)} className={`flex min-h-[42px] w-full items-center gap-[13px] rounded-[21px] px-[21px] py-[8px] text-left text-base leading-[1.3] hover:bg-[hsl(var(--fd-fg)/0.04)] ${quiet}`}>
+            <CornerDownRight className="h-4 w-4 shrink-0" aria-hidden />{question}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
     // Proportions follow the golden ratio. Sizes and gaps step through 8, 13, 21, 34, 55, 89 and 233, text
-    // runs at a line height of 1.618, and each division of the space is 1 to 1.618: on the page the block sits
-    // with that much more room below it than above; in the frame that slides out from the corner, the orb and
-    // its line take the larger part of the height and the question box, the starters and the note the smaller.
+    // runs at a line height of 1.618, and each division of the space is 1 to 1.618. On the page the block sits
+    // with that much more room below it than above. In the side panel the question box is held at the bottom
+    // from the start, as it is in a conversation, and the orb sits in the open space above it at the same division.
     <div className="mx-auto flex w-full max-w-[754px] flex-1 flex-col">
       {/* What the orb shows, in words, for a reader who cannot see it. */}
       <p role="status" className="sr-only">{ready.state === "loading" ? "Waking Q" : ready.state === "down" ? "Q is not reachable" : busy ? last?.status : "Q is ready"}</p>
 
       {empty && !compact && <div aria-hidden="true" className="flex-[1]" />}
       {empty ? (
-        <div className={`grid place-items-center ${compact ? "min-h-0 flex-[1.618] py-[21px]" : ""}`}>
+        <div className={compact ? "flex min-h-0 flex-1 flex-col pt-[55px]" : ""}>
+          {compact && <div aria-hidden="true" className="flex-[1]" />}
           <div>
-            <QOrb mode={mode} pulse={pulse} paused={!active} className="mx-auto w-[min(55vw,233px)]" />
-            <p aria-hidden="true" className={`fd-head mt-[34px] text-center font-medium leading-[1.3] tracking-[-0.02em] text-[hsl(var(--fd-fg))] ${compact ? "text-[21px]" : "text-[26px]"}`}><Decoded text={Q_GREETING} /></p>
+            <QOrb mode={mode} pulse={pulse} paused={!active} className={`mx-auto ${compact ? "w-[61.8%] max-w-[233px]" : "w-[min(55vw,233px)]"}`} />
+            <p aria-hidden="true" className={`fd-head text-center font-medium leading-[1.3] tracking-[-0.02em] text-[hsl(var(--fd-fg))] ${compact ? "mt-[21px] text-[21px]" : "mt-[34px] text-[26px]"}`}><Decoded text={Q_GREETING} /></p>
           </div>
+          {compact && <div aria-hidden="true" className="flex-[1.618]" />}
         </div>
       ) : (
         <div className={`flex-1 space-y-[55px] ${compact ? "pt-[55px]" : "pt-[34px]"}`}>
@@ -219,7 +234,8 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
         </div>
       )}
 
-      <div className={empty ? (compact ? "flex-[1] pb-[21px]" : "mt-[34px]") : "sticky bottom-0 bg-gradient-to-t from-[hsl(var(--fd-bg))] from-70% to-transparent pb-[21px] pt-[34px]"}>
+      <div className={empty ? (compact ? "pb-[13px]" : "mt-[34px]") : "sticky bottom-0 bg-gradient-to-t from-[hsl(var(--fd-bg))] from-70% to-transparent pb-[21px] pt-[34px]"}>
+        {compact && starters("mb-[13px]")}
         {ready.state === "down" ? (
           <p className="text-center text-[hsl(var(--fd-dim))]">Q is resting. It also answers on <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-[hsl(var(--fd-fg))]">Discord</a>.</p>
         ) : (
@@ -238,19 +254,9 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
           </form>
         )}
 
-        {empty && suggestions.length > 0 && (
-          <ul className="mt-[13px]" aria-label="Suggested questions">
-            {suggestions.map(({ question, key }) => (
-              <li key={key}>
-                <button type="button" onClick={() => submit(question)} className={`flex h-[42px] w-full items-center gap-[13px] rounded-[21px] px-[21px] text-left text-base hover:bg-[hsl(var(--fd-fg)/0.04)] ${quiet}`}>
-                  <CornerDownRight className="h-4 w-4 shrink-0" aria-hidden />{question}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+        {!compact && starters("mt-[13px]")}
 
-        {empty && <p className="mt-[13px] text-center text-[13px] leading-[21px] text-[hsl(var(--fd-dim)/0.7)]">{Q_PRIVACY} <a href={Q_REPOSITORY} target="_blank" rel="noreferrer" className="whitespace-nowrap underline underline-offset-4 hover:text-[hsl(var(--fd-fg))]">How Q works</a></p>}
+        {empty && <p className="mt-[13px] text-balance text-center text-[13px] leading-[21px] text-[hsl(var(--fd-dim)/0.7)]">{Q_PRIVACY} <a href={Q_REPOSITORY} target="_blank" rel="noreferrer" className="whitespace-nowrap underline underline-offset-4 hover:text-[hsl(var(--fd-fg))]">How Q works</a></p>}
       </div>
       {empty && !compact && <div aria-hidden="true" className="flex-[1.618]" />}
     </div>
