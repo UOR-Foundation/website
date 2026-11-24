@@ -1,0 +1,11 @@
+[application]
+name = "uor-foundation"
+version = "0.1.0"
+description = "The UOR Foundation home page as a Prism application."
+
+[model]
+source = "app/src"
+watch = ["app/src/**/*.lex.tex", "app/language/**/*.toml", "app/lexlean.toml", "app/view/**", "model/**/*.toml", "features/**/*.feature"]
+
+# Deny by default: an empty set grants the holo nothing.
+[capabilities]
