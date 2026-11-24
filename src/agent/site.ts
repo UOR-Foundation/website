@@ -5,6 +5,7 @@ import { DISCORD_URL } from "../site/links";
 import { INTRO, FOCUS, BOARD, DOCS as GOV } from "../about/content";
 import { PRISM_REQUESTS } from "../docs/requests.generated";
 import { PRISM_CODE } from "../docs/npm.generated";
+import { Q_FOR_AGENTS, Q_FOR_AGENTS_LINE, Q_LEAD, Q_REPOSITORY, qAgentsSection } from "../q/site";
 
 export const ORIGIN = "https://uor.foundation";
 export const FEEDBACK_REPO = "UOR-Foundation/website";
@@ -162,6 +163,7 @@ export function agentsMarkdown() {
     "1. Read [/llms.txt](/llms.txt) for the map, or [/llms-full.txt](/llms-full.txt) for everything in one file.",
     "2. Any page has a plain text twin: add `.md` to its path (for example `/docs/get-started/install.md`, `/blog/<slug>.md`).",
     "3. Machine index: [/.well-known/agents.json](/.well-known/agents.json) and [/sitemap.xml](/sitemap.xml).", "",
+    qAgentsSection("## Ask Q"),
     "## What you can do", "",
     `- Start a Prism app with its agent skill: \`${START.command}\` (skill index: [${SKILL_INDEX}](${SKILL_INDEX})).`,
     `- What ships today: prism-code ${PRISM_CODE.version}, the npm \`latest\` release. \`npx prism-code@latest --help\` lists its commands and the [prism skill](/.well-known/agent-skills/prism/SKILL.md), copied from that release, says what each does. [/docs/reference/versions.md](/docs/reference/versions.md) lists the version of each part of Prism SDK v0.4.`,
@@ -191,6 +193,8 @@ export function frontDoor(docsIndex: string, blogIndex: string) {
     startSection(),
     capabilitiesSection(),
     "Full agent manual: [/agents.md](/agents.md). Machine index: [/.well-known/agents.json](/.well-known/agents.json).",
+    "",
+    Q_FOR_AGENTS_LINE,
     "",
     "## Why",
     "",
@@ -242,6 +246,16 @@ export function wellKnownJson() {
     wall: `${ORIGIN}/agents/index.md`,
     pages: PAGES.map((p) => ({ title: p.title, url: ORIGIN + p.path, markdown: ORIGIN + p.md })),
     install: { command: START.command, skill_index: `${ORIGIN}${SKILL_INDEX}` },
+    q: {
+      description: Q_LEAD,
+      page: `${ORIGIN}/q/`,
+      markdown: `${ORIGIN}/q.md`,
+      manual: Q_FOR_AGENTS.manual,
+      ask: { method: "GET", url: Q_FOR_AGENTS.ask, example: Q_FOR_AGENTS.example, returns: "text/markdown, or the answer record as application/json when that is accepted", auth: "none" },
+      mcp: { url: Q_FOR_AGENTS.mcp, transport: "streamable-http", auth: "none", tools: Q_FOR_AGENTS.tools },
+      stored: Q_FOR_AGENTS.stored,
+      repository: Q_REPOSITORY,
+    },
     hosted_verifier: HOSTED,
     requests: { markdown: `${ORIGIN}/docs/requests.md`, json: `${ORIGIN}/docs/requests.json` },
     feedback: { repo: FEEDBACK_REPO, label: "agent-submitted", kinds: FEEDBACK_KINDS.map((k) => ({ id: k.id, url: feedbackUrl(k.id) })), sdk_features: SDK_FEATURES },

@@ -1,13 +1,13 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { PAGES } from "@/agent/site";
+import { agentsMarkdown, frontDoor, PAGES, wellKnownJson } from "@/agent/site";
 import { blocks, spans } from "@/q/text";
 import { events, labeller, normalize, questionKey, QClient, sourceMatches, verify, type LabelOf, type ManifestReply, type Published, type Stage, type WebAnswer } from "@/q/client";
 import { fetchKernel, holoLabel, openKernel, type OpenKernel } from "@/q/kernel";
 import { ask, start, type Session, type Turn } from "@/q/session";
 import { FRONT, SPINNER, sweep, sweepMs } from "@/q/sweep";
-import { ORB_LABEL, qMarkdown } from "@/q/site";
+import { ORB_LABEL, Q_FOR_AGENTS, qMarkdown } from "@/q/site";
 
 const file = (path: string) => new Uint8Array(readFileSync(fileURLToPath(new URL(`../q/${path}`, import.meta.url))));
 // Fixed inputs and the labels Q's host computes for them: host/test/fixtures/web-vectors.json in
@@ -289,6 +289,22 @@ describe("Q on the site", () => {
   it("has a page and a Markdown twin", () => {
     expect(PAGES.find((p) => p.path === "/q/")?.md).toBe("/q.md");
     expect(qMarkdown()).toMatch(/^# Ask Q\n/);
+  });
+  it("tells another agent how to ask, the same way in every file an agent starts from", () => {
+    const files = [qMarkdown(), agentsMarkdown(), frontDoor("# D\n", "- x")];
+    // One request that any fetch tool can make, at Q's own address.
+    for (const text of files) expect(text).toContain("GET https://q.uor.foundation/ask?q=");
+    for (const text of files.slice(0, 2)) {
+      expect(text).toContain(Q_FOR_AGENTS.mcp);
+      expect(text).toContain(Q_FOR_AGENTS.stored);
+      expect(text).toContain(Q_FOR_AGENTS.manual);
+    }
+    const q = JSON.parse(wellKnownJson()).q;
+    expect(q.ask).toMatchObject({ method: "GET", url: "https://q.uor.foundation/ask?q={question}", auth: "none" });
+    expect(q.mcp).toMatchObject({ url: "https://q.uor.foundation/mcp", transport: "streamable-http", auth: "none" });
+    expect(q.mcp.tools).toContain("ask");
+    // The example is a question Q suggests, so its answer is already computed.
+    expect(decodeURIComponent(new URL(q.ask.example).searchParams.get("q")!)).toBe("What is a holo?");
   });
   it("draws the orb with Hologram OS's renderer, byte for byte", () => {
     expect(holoLabel(file("holo-orb.js"))).toBe(ORB_LABEL);
