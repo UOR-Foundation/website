@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ArrowUp, Check, ChevronDown, CircleAlert, Copy } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, CircleAlert, Copy, Play } from "lucide-react";
 import { DISCORD_URL } from "@/site/links";
 import AnswerText from "./AnswerText";
 import { Decoded, Spinner } from "./Braille";
@@ -195,18 +195,16 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
   const limit = ready.state === "ready" ? ready.session.manifest.limits.question : 1000;
   const suggestions = ready.state === "ready" ? ready.session.manifest.suggestions.slice(0, compact ? 3 : 4) : [];
 
-  // A few questions to start from, enclosed as one list that belongs to the question box: the same width, the
-  // same hairline, and words that begin on the same line as the words typed into it. Each row is 42 tall, the
-  // text's line height times 1.618. The arrow that sends appears on the row in hand.
+  // A few questions to start from, each enclosed in its own pill. In the side panel they stack against the
+  // question box's right edge, the side a visitor's own words appear on, and a small mark points at the one in
+  // hand; on the page they sit in a centred row under the box. A pill is 34 tall with a 17 corner, 21 of room
+  // either side of its words, and 8 between pills.
   const starters = (place: string) => empty && suggestions.length > 0 && (
-    <ul className={`${place} overflow-hidden rounded-[21px] border border-[hsl(var(--fd-line))]`} aria-label="Suggested questions">
+    <ul className={`${place} flex gap-[8px] ${compact ? "flex-col items-end" : "flex-wrap justify-center"}`} aria-label="Suggested questions">
       {suggestions.map(({ question, key }) => (
-        // The hairline between rows is drawn inside the row, so every row is exactly 42 tall.
-        <li key={key} className="[&:not(:first-child)]:shadow-[inset_0_1px_0_hsl(var(--fd-line)/0.55)]">
-          <button type="button" onClick={() => submit(question)} className={`group flex min-h-[42px] w-full items-center justify-between gap-[13px] py-[8px] pl-[21px] pr-[13px] text-left text-base leading-[1.3] outline-none hover:bg-[hsl(var(--fd-fg)/0.04)] focus-visible:bg-[hsl(var(--fd-fg)/0.06)] ${quiet}`}>
-            <span>{question}</span>
-            <ArrowUp className="h-4 w-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden />
-          </button>
+        <li key={key} className="group flex max-w-full items-center gap-[8px]">
+          {compact && <Play className="h-[10px] w-[10px] shrink-0 fill-current text-[hsl(var(--fd-fg))] opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100" aria-hidden />}
+          <button type="button" onClick={() => submit(question)} className="min-h-[34px] rounded-[17px] border border-[hsl(var(--fd-line))] bg-[hsl(var(--fd-fg)/0.04)] px-[21px] py-[5.5px] text-left text-base leading-[1.3] text-[hsl(var(--fd-dim))] outline-none transition-colors hover:border-[hsl(var(--fd-line-strong))] hover:bg-[hsl(var(--fd-fg)/0.09)] hover:text-[hsl(var(--fd-fg))] focus-visible:border-[hsl(var(--fd-line-strong))] focus-visible:bg-[hsl(var(--fd-fg)/0.09)] focus-visible:text-[hsl(var(--fd-fg))]">{question}</button>
         </li>
       ))}
     </ul>
@@ -216,7 +214,7 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
     // Proportions follow the golden ratio. Sizes and gaps step through 8, 13, 21, 34, 55, 89 and 233, text
     // runs at a line height of 1.618, and each division of the space is 1 to 1.618. On the page the block sits
     // with that much more room below it than above. In the side panel the question box is held at the bottom
-    // from the start, as it is in a conversation, with the starters enclosed just above it; the orb and its
+    // from the start, as it is in a conversation, with the starters as pills just above it; the orb and its
     // greeting sit in the open space over them, again with 1.618 times as much room below as above.
     <div className="mx-auto flex w-full max-w-[754px] flex-1 flex-col">
       {/* What the orb shows, in words, for a reader who cannot see it. */}
@@ -261,7 +259,7 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
           </form>
         )}
 
-        {!compact && starters("mt-[13px]")}
+        {!compact && starters("mt-[21px]")}
 
         {empty && <p className="mt-[13px] text-balance text-center text-[13px] leading-[21px] text-[hsl(var(--fd-dim)/0.7)]">{Q_PRIVACY} <a href={Q_REPOSITORY} target="_blank" rel="noreferrer" className="whitespace-nowrap underline underline-offset-4 hover:text-[hsl(var(--fd-fg))]">How Q works</a></p>}
       </div>
