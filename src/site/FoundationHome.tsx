@@ -26,6 +26,7 @@ import { DISCORD_URL, GITHUB_ORG_URL, GITHUB_PRISM_URL } from "./links";
 import { DiscordMark, GithubMark } from "./BrandIcons";
 import MobileMenu from "./MobileMenu";
 import BrailleWord from "./BrailleWord";
+import QCorner from "@/q/QCorner";
 
 const NAV = [
   { label: "UOR Framework", target: "about" },
@@ -278,6 +279,7 @@ export default function FoundationHome() {
           </div>
         </section>
       </main>
+      <QCorner />
 
       <footer className="pt-8">
         <div className="fd-wordmark-wrap fd-wm-solid mx-auto max-w-7xl px-6">

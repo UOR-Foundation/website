@@ -8,6 +8,7 @@ const About = lazy(() => import("@/about/About"));
 const Agents = lazy(() => import("@/agent/Agents"));
 const Framework = lazy(() => import("@/framework/Framework"));
 const Discord = lazy(() => import("@/agent/DiscordPosting"));
+const Q = lazy(() => import("@/q/Q"));
 
 export default function App() {
   if (window.location.pathname === "/discord" || window.location.pathname === "/discord/") {
@@ -35,6 +36,11 @@ export default function App() {
     return null;
   }
   if (window.location.pathname === "/framework/") return <Suspense fallback={<div className="foundation min-h-screen" />}><Framework /></Suspense>;
+  if (window.location.pathname === "/q") {
+    window.location.replace(`/q/${window.location.search}${window.location.hash}`);
+    return null;
+  }
+  if (window.location.pathname === "/q/") return <Suspense fallback={<div className="foundation min-h-screen" />}><Q /></Suspense>;
   if (window.location.pathname === "/agents") {
     window.location.replace(`/agents/${window.location.search}${window.location.hash}`);
     return null;
