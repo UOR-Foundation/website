@@ -18,9 +18,7 @@ export interface Turn {
   /** Milliseconds to the first thing Q's host said about this question, and to the whole answer. */
   firstMs?: number;
   ms?: number;
-  /** While Q says the answer aloud: how many of its characters have been said, and so are shown. Absent, all of it is shown. */
-  front?: number;
-  /** What Q said after the answer, about how far it is established: shown because it was said. */
+  /** What Q says after the answer, about how far it is established: shown because it is said. */
   closing?: string;
 }
 

@@ -2,24 +2,22 @@
 // decides who has the floor. It holds no policy about answers: every answer comes from Q's host
 // through thread.ts and is checked there, exactly as a typed one is.
 //
-// Q's voice and Q's hearing are two things. The voice is on unless the visitor turns it off: Q
-// says what it writes. The hearing starts only when the visitor presses the microphone, which is
-// when the browser asks for it. Whatever Q says is on the page, and appears there as it is said.
+// One button starts it: Q gets its voice and, once the visitor allows the microphone, its hearing.
+// Without the microphone Q still says its answers to typed questions. Whatever Q says is on the
+// page: an answer is shown whole as soon as it is written, and the voice then reads it from the top.
 //
 // What leaves the browser: the words of a new question, and the keys of the answers a follow-up
 // builds on. Never audio. The model files are fetched once from a static host, which learns only
 // that they were asked for.
 import type { Decisions, LabelOf, QClient } from "../client";
 import type { Turn } from "../session";
-import { FRONT } from "../sweep";
 import greetingUrl from "@/assets/q/voice/greeting.m4a";
 import type { FromEar, ToEar } from "./ear.worker";
 import { corrected, echoes, meaningful } from "./hearing";
 import { GREETING, GREETING_CLIP_LABEL, HEARING } from "./manifest";
 import { openMemo } from "./memo";
 import { Mouth } from "./mouth";
-import { Reveal } from "./reveal";
-import { CLOSING, LOOKING, LOW_CONFIDENCE, reading, sayings, shown, splitter } from "./speech";
+import { CLOSING, LOOKING, LOW_CONFIDENCE, reading, sayings, splitter } from "./speech";
 import { converse, spokenManifest, type Thread } from "./thread";
 import { admit } from "./verified";
 
@@ -32,8 +30,8 @@ export interface VoiceView {
   mic: boolean;
   /** What is still arriving, as a share from 0 to 1. */
   loading?: { part: "ear" | "voice"; share: number };
-  /** Q's greeting, once it has begun: its words, and how many of them have been said so far (all of them, when absent). */
-  greeting?: { text: string; front?: number };
+  /** Q's greeting, once it has begun to be said: its words. */
+  greeting?: string;
   /** One plain sentence when something is limited or wrong. */
   note?: string;
   /** The sources the sentence being spoken cites, by number. */
@@ -62,17 +60,8 @@ interface Asking {
   done: boolean;
   /** Whether any of it has been heard yet. */
   spoke: boolean;
-  /** Sayings queued and not yet heard to their end. */
-  waiting: number;
-  reveal: Reveal;
   at: number;
 }
-
-/**
- * Where the page's decoding front stands for a voice that has said this many characters: just ahead
- * of it, so what has been said is plain and the next few characters are still braille.
- */
-const ahead = (said: number | undefined) => (said === undefined ? undefined : said + FRONT);
 
 /** Speech that resumes this soon after a turn ended, before Q has said anything, is the same turn going on. */
 const SAME_TURN_MS = 1200;
@@ -91,7 +80,6 @@ export class Voice {
   #thread?: Promise<Thread>;
   #asking?: Asking;
   #carry?: { question: string; update: Asking["update"] };
-  #greeting?: Reveal;
   #earAsked = false;
   #earReady = false;
   #deaf = false;
@@ -111,11 +99,10 @@ export class Voice {
   }
 
   /**
-   * Give Q its voice. Q greets as soon as the browser lets a page be heard, which is at the
-   * visitor's first click or key if they have made none yet, and its voice is fetched meanwhile.
-   * The microphone is not touched: see `listen`.
+   * Give Q its voice. Q greets as soon as the browser lets a page be heard, which the click that
+   * started this already allows, and its voice is fetched meanwhile. The microphone is opened by `listen`.
    */
-  async start(): Promise<void> {
+  async start(hears = false): Promise<void> {
     if (this.view.state !== "off") return;
     this.#set({ state: "starting", note: undefined, greeting: undefined, citing: [] });
     const mouth = new Mouth(await openMemo(this.#host.labelOf).catch(() => undefined));
@@ -132,6 +119,9 @@ export class Voice {
     const ear = new Worker(new URL("./ear.worker.ts", import.meta.url), { type: "module" });
     this.#ear = ear;
     ear.onmessage = ({ data }: MessageEvent<FromEar>) => this.#heard(data);
+    // Hearing first when both are wanted: it is the smaller, and with it Q can take a spoken
+    // question and write its answer while its voice is still arriving.
+    if (hears) { this.#earAsked = true; ear.postMessage({ type: "load", part: "ear" } satisfies ToEar); }
     ear.postMessage({ type: "load", part: "voice" } satisfies ToEar);
     this.#whenAudible(mouth, () => { if (this.#host.greets()) void this.#greet(mouth); });
     this.#settle();
@@ -162,11 +152,8 @@ export class Voice {
   /** Silence Q: nothing more is said or heard, and nothing more is fetched. */
   stop(): void {
     this.#asking?.abort.abort();
-    this.#asking?.reveal.done();
     this.#asking = undefined;
     this.#carry = undefined;
-    this.#greeting?.done();
-    this.#greeting = undefined;
     this.#wake?.();
     this.#ear?.terminate();
     this.#ear = undefined;
@@ -243,12 +230,8 @@ export class Voice {
       // A visitor who has already asked something is answered, not greeted.
       if (this.#mouth !== mouth || this.#asking || !this.#host.greets()) return;
       this.#host.greeted();
-      const reveal = new Reveal((front) => this.#set({ greeting: { text: GREETING, front: ahead(front) } }));
-      this.#greeting = reveal;
-      mouth.play(clip, {
-        onStart: () => { this.#remember(GREETING); reveal.begin(GREETING.length, clip.duration * 1000); },
-        onEnd: () => { reveal.done(); this.#greeting = undefined; },
-      });
+      // The words are on the page, whole, from the moment they begin to be heard.
+      mouth.play(clip, { onStart: () => { this.#remember(GREETING); this.#set({ greeting: GREETING }); } });
     } catch {
       // Without the clip Q simply waits to be asked.
     }
@@ -296,16 +279,10 @@ export class Voice {
     this.#set({ state: this.#earReady ? "listening" : "starting" });
   }
 
-  /** Q stops speaking at once. What it had written stays, and is shown whole. */
+  /** Q stops speaking at once. What it has written stays on the page, and the rest of that answer is written, not said. */
   #cut(): void {
     this.#mouth?.stop();
-    this.#greeting?.done();
-    this.#greeting = undefined;
-    const asking = this.#asking;
-    if (!asking) return;
-    asking.quiet = true;
-    asking.waiting = 0;
-    asking.reveal.done();
+    if (this.#asking) this.#asking.quiet = true;
   }
 
   #heard(message: FromEar): void {
@@ -367,18 +344,18 @@ export class Voice {
     const before = this.#asking;
     if (before && !before.done) { before.abort.abort(); before.update({ phase: "done", status: "Interrupted" }); }
     const change = update ?? this.#host.begin(question);
-    const asking: Asking = { question, update: change, abort: new AbortController(), quiet: false, done: false, spoke: false, waiting: 0, reveal: new Reveal((front) => change({ front: ahead(front) })), at: performance.now() };
-    if (update) update({ question, phase: "thinking", status: "Looking for this question", text: "", sources: [], closing: undefined, front: undefined });
+    const asking: Asking = { question, update: change, abort: new AbortController(), quiet: false, done: false, spoke: false, at: performance.now() };
+    if (update) update({ question, phase: "thinking", status: "Looking for this question", text: "", sources: [], closing: undefined });
     this.#asking = asking;
     this.#set({ state: "thinking" });
     const mouth = this.#mouth;
     const parts = splitter();
     const live = () => this.#asking === asking && !asking.quiet && this.#mouth === mouth;
-    // Everything said is on the page, and shown as it is said: a stage's line where the stage is
-    // shown, the answer's own words as far as the voice has got, the claim level under it.
-    const say = (text: string, heard: { cites?: number[]; answer?: boolean; begin?: () => void; end?: () => void } = {}) => {
+    // Everything said is on the page: a stage's line where the stage is shown, the answer whole as
+    // soon as it is written, the claim level under it. The voice follows, from the top. True when queued.
+    const say = (text: string, heard: { cites?: number[]; answer?: boolean } = {}) => {
       if (!live() || !text) return false;
-      const queued = mouth?.say(text, {
+      return mouth?.say(text, {
         onStart: () => {
           asking.spoke = true;
           this.#remember(text);
@@ -386,26 +363,12 @@ export class Voice {
           this.last.firstSoundMs ??= since;
           if (heard.answer) this.last.firstAnswerMs ??= since;
           this.#set({ citing: heard.cites ?? [] });
-          heard.begin?.();
-        },
-        onEnd: () => {
-          heard.end?.();
-          asking.waiting--;
-          if (asking.done && asking.waiting <= 0) asking.reveal.done();
         },
       }) ?? false;
-      if (queued) asking.waiting++;
-      return queued;
     };
-    let written = "";
-    // A stretch of the answer: shown up to its end as it is said. Until Q has a voice, it is simply shown.
-    const answer = (saying: { text: string; cites: number[]; end: number }) => {
-      const to = shown(written.slice(0, saying.end));
-      if (!say(saying.text, { cites: saying.cites, answer: true, begin: () => asking.reveal.begin(to), end: () => asking.reveal.end() }) && live()) { asking.reveal.skip(to); asking.reveal.done(); }
-    };
-    // The line of the stage being said. It stays on the page until the voice reaches the answer itself.
-    let line = "";
-    const stage = (words: string) => { if (!live() || !mouth?.ready) return; line = words; asking.update({ status: words }); say(words); };
+    const answer = (saying: { text: string; cites: number[] }) => { say(saying.text, { cites: saying.cites, answer: true }); };
+    // The line of the stage being said is the line the page shows for it.
+    const stage = (words: string) => { if (!live() || !mouth?.ready) return; asking.update({ status: words }); say(words); };
     try {
       const thread = await this.#thread!;
       await converse(thread, question, {
@@ -413,27 +376,19 @@ export class Voice {
         // Both are said only as the stage happens: Q is looking; the sources are found and being read.
         looking: () => stage(LOOKING),
         reading: (sources) => stage(reading(sources.length)),
-        words: (delta) => {
-          // Nothing of the answer is shown before the voice reaches it; until then the page keeps the line being said.
-          if (!written && live() && mouth?.ready) asking.update({ front: 0, ...(line ? { status: line } : {}) });
-          written += delta;
-          for (const saying of parts.push(delta)) answer(saying);
-        },
+        words: (delta) => { for (const saying of parts.push(delta)) answer(saying); },
         answered: (published, verdict, streamed) => {
-          const whole = published.answer.text;
-          if (!streamed) { written = whole; if (live() && mouth?.ready) asking.update({ front: 0 }); }
-          for (const saying of streamed ? parts.end() : sayings(whole)) answer(saying);
-          // The claim level is the kernel's; Q says it, and the page shows the sentence as it is said.
+          for (const saying of streamed ? parts.end() : sayings(published.answer.text)) answer(saying);
+          // The claim level is the kernel's. Q says it after the answer, and the page shows the sentence with the answer.
           const closing = !verdict.ok ? "I could not check that answer here." : published.answer.level ? (published.answer.outcome === "answer with notice" ? LOW_CONFIDENCE : CLOSING[published.answer.level]) : "";
-          say(closing, { begin: () => asking.update({ closing }) });
+          if (say(closing)) asking.update({ closing });
         },
-        ended: (text) => { written = text; answer({ text, cites: [], end: text.length }); },
+        ended: (text) => answer({ text, cites: [] }),
       }, asking.abort.signal);
     } catch {
       asking.update({ phase: "failed", status: "Failed", text: "Q could not be reached. Try again in a moment." });
     }
     asking.done = true;
-    if (asking.waiting <= 0) asking.reveal.done();
     if (this.#asking === asking) this.#settle();
   }
 }

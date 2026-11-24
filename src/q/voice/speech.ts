@@ -4,7 +4,6 @@
 //
 // Only words Q's host has sent are ever spoken, and the host sends none it could still take back.
 import type { Level } from "../client";
-import { blocks, spans } from "../text";
 
 /** One thing to say. */
 export interface Saying {
@@ -100,16 +99,6 @@ export function splitter() {
     /** The answer is whole: whatever is left is said. */
     end(): Saying[] { return cut(written.length, true); },
   };
-}
-
-/**
- * How many characters of a written answer the page draws: the same count AnswerText keeps, where a
- * citation is its number, a link its words and marks of emphasis nothing. The voice's place in the
- * written answer becomes, through this, its place in what the page shows.
- */
-export function shown(written: string): number {
-  const inline = (line: string) => spans(line).reduce((count, span) => count + (span.kind === "cite" ? String(span.n).length : span.text.length), 0);
-  return blocks(written).reduce((count, block) => count + (block.kind === "code" ? block.text.length : block.kind === "list" ? block.items.reduce((sum, item) => sum + inline(item), 0) : inline(block.text)), 0);
 }
 
 /** A whole answer, already written, as its sayings. */
