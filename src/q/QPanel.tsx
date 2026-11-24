@@ -195,13 +195,18 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
   const limit = ready.state === "ready" ? ready.session.manifest.limits.question : 1000;
   const suggestions = ready.state === "ready" ? ready.session.manifest.suggestions.slice(0, compact ? 3 : 4) : [];
 
-  // A few questions to start from, on the same centre line as the orb, its greeting and the note: one axis
-  // for everything, so nothing has an edge of its own to line up.
+  // A few questions to start from, enclosed as one list that belongs to the question box: the same width, the
+  // same hairline, and words that begin on the same line as the words typed into it. Each row is 42 tall, the
+  // text's line height times 1.618. The arrow that sends appears on the row in hand.
   const starters = (place: string) => empty && suggestions.length > 0 && (
-    <ul className={place} aria-label="Suggested questions">
+    <ul className={`${place} overflow-hidden rounded-[21px] border border-[hsl(var(--fd-line))]`} aria-label="Suggested questions">
       {suggestions.map(({ question, key }) => (
-        <li key={key} className="flex justify-center">
-          <button type="button" onClick={() => submit(question)} className={`min-h-[42px] text-balance rounded-full px-[21px] text-center text-base leading-[1.3] hover:bg-[hsl(var(--fd-fg)/0.05)] ${quiet}`}>{question}</button>
+        // The hairline between rows is drawn inside the row, so every row is exactly 42 tall.
+        <li key={key} className="[&:not(:first-child)]:shadow-[inset_0_1px_0_hsl(var(--fd-line)/0.55)]">
+          <button type="button" onClick={() => submit(question)} className={`group flex min-h-[42px] w-full items-center justify-between gap-[13px] py-[8px] pl-[21px] pr-[13px] text-left text-base leading-[1.3] outline-none hover:bg-[hsl(var(--fd-fg)/0.04)] focus-visible:bg-[hsl(var(--fd-fg)/0.06)] ${quiet}`}>
+            <span>{question}</span>
+            <ArrowUp className="h-4 w-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden />
+          </button>
         </li>
       ))}
     </ul>
@@ -211,8 +216,8 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
     // Proportions follow the golden ratio. Sizes and gaps step through 8, 13, 21, 34, 55, 89 and 233, text
     // runs at a line height of 1.618, and each division of the space is 1 to 1.618. On the page the block sits
     // with that much more room below it than above. In the side panel the question box is held at the bottom
-    // from the start, as it is in a conversation; the orb, its greeting and the starters are one group in the
-    // open space above it, again with 1.618 times as much room below the group as above.
+    // from the start, as it is in a conversation, with the starters enclosed just above it; the orb and its
+    // greeting sit in the open space over them, again with 1.618 times as much room below as above.
     <div className="mx-auto flex w-full max-w-[754px] flex-1 flex-col">
       {/* What the orb shows, in words, for a reader who cannot see it. */}
       <p role="status" className="sr-only">{ready.state === "loading" ? "Waking Q" : ready.state === "down" ? "Q is not reachable" : busy ? last?.status : "Q is ready"}</p>
@@ -225,7 +230,6 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
             {/* The orb is the wider part of the column at the golden section, and never taller than a quarter of a short window. */}
             <QOrb mode={mode} pulse={pulse} paused={!active} className={`mx-auto ${compact ? "w-[61.8%] max-w-[min(233px,26vh)]" : "w-[min(55vw,233px)]"}`} />
             <p aria-hidden="true" className={`fd-head mt-[34px] text-center font-medium leading-[1.3] tracking-[-0.02em] text-[hsl(var(--fd-fg))] ${compact ? "text-[21px]" : "text-[26px]"}`}><Decoded text={Q_GREETING} /></p>
-            {compact && starters("mt-[21px]")}
           </div>
           {compact && <div aria-hidden="true" className="min-h-[21px] flex-[1.618]" />}
         </div>
@@ -237,6 +241,7 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
       )}
 
       <div className={empty ? (compact ? "pb-[21px]" : "mt-[34px]") : "sticky bottom-0 bg-gradient-to-t from-[hsl(var(--fd-bg))] from-70% to-transparent pb-[21px] pt-[34px]"}>
+        {compact && starters("mb-[13px]")}
         {ready.state === "down" ? (
           <p className="text-center text-[hsl(var(--fd-dim))]">Q is resting. It also answers on <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-[hsl(var(--fd-fg))]">Discord</a>.</p>
         ) : (
