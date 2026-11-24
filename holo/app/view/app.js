@@ -530,6 +530,19 @@ const hosted = window.parent !== window;
 const tell = (message) => { if (hosted) window.parent.postMessage(message, '*'); };
 const ADDRESS = /^(\/[a-z0-9/._-]*)(\?[a-z0-9=&_-]*)?(#[a-z0-9_-]*)?$/i;
 
+// The model's answer to a path never changes while this View runs (the app is one set of bytes, named by its label),
+// so each is asked once and kept. A link is asked as the pointer reaches it, so the click finds its page ready.
+const answers = new Map();
+const ask = (path) => {
+  if (!answers.has(path)) answers.set(path, invoke(path).catch((error) => { answers.delete(path); throw error; }));
+  return answers.get(path);
+};
+document.addEventListener('pointerover', (event) => {
+  const to = event.target.closest?.('a[href^="/"]')?.getAttribute('href');
+  const m = ADDRESS.exec(to ?? '');
+  if (m && m[1] !== current) ask(m[1]).catch(() => {});
+}, { passive: true });
+
 /** Open an address of the site: the model's page if it holds one, else the host's page for it. */
 async function go(address, { told = true, newTab = false } = {}) {
   const m = ADDRESS.exec(address ?? '');
@@ -537,7 +550,7 @@ async function go(address, { told = true, newTab = false } = {}) {
   const [, path, query = '', hash = ''] = m;
   if (newTab) { tell({ siteGo: address, newTab: true }); return; }
   let answer;
-  try { answer = await invoke(path); } catch (error) { refused(error.message); return; }
+  try { answer = await ask(path); } catch (error) { refused(error.message); return; }
   if (answer === REFUSAL) { tell({ siteGo: address }); return; }
   const page = read(answer);
   const name = page.get('page');

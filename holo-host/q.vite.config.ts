@@ -12,7 +12,7 @@ export default defineConfig((env) => {
     build: {
       outDir: "dist/holospace-q",
       emptyOutDir: true,
-      rollupOptions: { input: "holo-host/q-corner.tsx", output: { entryFileNames: "q-corner.js" } },
+      rollupOptions: { input: "holo-host/q-corner.tsx", output: { entryFileNames: "q-corner-[hash].js" } },
     },
   });
 });

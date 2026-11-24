@@ -9,10 +9,18 @@
 // This page gives the frame four things more than the holospace shell does, each named where it is given:
 // fonts the View carries (font-src data:), string evaluation ('unsafe-eval', for the digit reader one post
 // embeds), the clipboard, and new tabs for links that leave the site. None admits anything from the network.
-import { openHolospace, labelOf, viewDocument, viewFiles, serveIntents, VIEW_POLICY } from "/holospace/holospace.bundle.mjs";
+//
+// It is fast because every file it needs is named by its content (see /holospace-sw.js): the library by the release
+// it was pinned from (__LIB__ below, filled in by scripts/holospace-site.mjs), the app by its label. A returning
+// visit takes all of them from the service worker's cache with no request, and the View document, a function of
+// the app's bytes alone, is kept under the app's label once it has been built for a verified app.
+import { openHolospace, labelOf, viewDocument, viewFiles, serveIntents, VIEW_POLICY } from "/holospace/__LIB__/holospace.bundle.mjs";
 
 const LABEL = document.documentElement.dataset.app;
-const HOLO = "/app.holo";
+const HOLO = document.documentElement.dataset.holo ?? "/app.holo";
+// The app's file is asked for at once, beside the library and the kernel, not after them; the page preloads it.
+const fetching = fetch(HOLO).catch((error) => error);
+const DOCS = "uor-site-docs";
 // An address of the site, as the View and this page pass it: a path, an optional query and an optional section.
 const ADDRESS = /^(\/[a-z0-9/._-]*)(\?[a-z0-9=&_-]*)?(#[a-z0-9_-]*)?$/i;
 const status = document.getElementById("status");
@@ -32,13 +40,13 @@ const sameSite = (address) => typeof address === "string" && address.length <= 2
 
 async function begin() {
   if (!/^blake3:[0-9a-f]{64}$/.test(LABEL ?? "")) throw Object.assign(new Error("this page names no app"), { code: "app.address" });
-  const h = await openHolospace({ base: new URL("/holospace/", location.href) });
+  const h = await openHolospace({ base: new URL("/holospace/__LIB__/", location.href) });
 
   // The app's bytes: this browser's copy if it holds one under the label, else the published file, once.
   let bytes = await h.store.getBlob(LABEL).catch(() => null);
   if (bytes === null) {
-    const response = await fetch(HOLO, { cache: "no-cache" });
-    if (!response.ok) throw Object.assign(new Error(`${HOLO} answered ${response.status}`), { code: "app.fetch" });
+    const response = await fetching;
+    if (!(response instanceof Response) || !response.ok) throw Object.assign(new Error(`${HOLO} answered ${response?.status ?? String(response)}`), { code: "app.fetch" });
     bytes = new Uint8Array(await response.arrayBuffer());
     if (labelOf(bytes) !== LABEL) throw Object.assign(new Error(`the bytes at ${HOLO} are ${labelOf(bytes)}, not the app this page was built for`), { code: "app.altered" });
     if (h.store.writable !== false) await h.store.putBlob(bytes).catch(() => {});
@@ -76,12 +84,25 @@ async function begin() {
   // LexLean post's digit reader (a page the View carries) runs on. Neither admits anything from the network.
   const policy = `${VIEW_POLICY.replace("script-src 'unsafe-inline' data:", "script-src 'unsafe-inline' 'unsafe-eval' data:")}; font-src data:`;
   if (!policy.includes("'unsafe-eval'")) throw Object.assign(new Error("the View policy is not the one this page was written for"), { code: "host.policy" });
-  const document_ = viewDocument(viewFiles(opened.view)).replace(VIEW_POLICY, policy).replace(/<html\b/i, `<html data-path="${shown.replace(/[^a-z0-9/._?=&#-]/gi, "")}"`);
+  // The View document is a function of the app's bytes and this page's policy, so it is kept under the app's label.
+  const docs = typeof caches === "object" ? await caches.open(DOCS).catch(() => null) : null;
+  const key = `/__view/${LABEL.slice(7)}/${(await sha256Hex(policy)).slice(0, 16)}`;
+  let built = await docs?.match(key).then((response) => response?.text()).catch(() => undefined);
+  if (typeof built !== "string") {
+    built = viewDocument(viewFiles(opened.view)).replace(VIEW_POLICY, policy);
+    docs?.put(key, new Response(built, { headers: { "content-type": "text/html" } })).catch(() => {});
+  }
+  const document_ = built.replace(/<html\b/i, `<html data-path="${shown.replace(/[^a-z0-9/._?=&#-]/gi, "")}"`);
   frame.srcdoc = document_;
   frame.addEventListener("load", () => { stopWaiting(); frame.hidden = false; state.ready = true; page(); }, { once: true });
 }
 
-begin().catch((error) => {
+const sha256Hex = async (text) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+// The service worker that keeps every file named by its content, registered once the page is up.
+const keep = () => { if ("serviceWorker" in navigator) navigator.serviceWorker.register("/holospace-sw.js").catch(() => {}); };
+
+begin().then(() => (window.requestIdleCallback ?? setTimeout)(keep)).catch((error) => {
   state.error = error?.code ?? "host.failed";
   state.ready = true;
   stopWaiting();

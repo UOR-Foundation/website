@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-app="{{APP_LABEL}}">
+<html lang="en" data-app="{{APP_LABEL}}" data-holo="{{APP_URL}}">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -25,7 +25,12 @@
     <link rel="help" href="/agents.md" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="icon" href="/favicon.png" type="image/png" />
-    <link rel="modulepreload" href="/holospace/holospace.bundle.mjs" />
+    <!-- Everything the holospace needs is asked for at once, each file named by its content. -->
+    <link rel="modulepreload" href="{{HOST_JS}}" />
+    <link rel="modulepreload" href="/holospace/{{LIB}}/holospace.bundle.mjs" />
+    <link rel="preload" href="/holospace/{{LIB}}/kernels/kernel.json" as="fetch" crossorigin />
+    <link rel="preload" href="/holospace/{{LIB}}/kernels/holospace-kernel.holo" as="fetch" crossorigin />
+    <link rel="preload" href="{{APP_URL}}" as="fetch" crossorigin />
     <!-- The site's stylesheet, for the Q corner this page shows beside the app (holo-host/q-corner.tsx). -->
     <link rel="stylesheet" href="{{SITE_CSS}}" />
     <style>
@@ -43,13 +48,13 @@
     <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("set","developer_id.dZjgwMW",!0);gtag("js",new Date);gtag("config","G-T76JNQ5YB6");</script>
   </head>
   <body>
-    <!-- The site is one Prism app, run in a holospace: see /holospace-host.mjs. The frame has no network and an opaque origin. -->
+    <!-- The site is one Prism app, run in a holospace: see {{HOST_JS}}. The frame has no network and an opaque origin. -->
     <iframe id="view" hidden sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" allow="clipboard-write" title="UOR Foundation" referrerpolicy="no-referrer"></iframe>
     <p id="status" role="status" aria-label="Loading">⠙</p>
     <div id="q-corner"></div>
     <p id="refused" hidden>The site is also plain text: <a href="/index.md">home</a>, <a href="/llms.txt">llms.txt</a>, <a href="/docs/">docs</a>.</p>
     <noscript><h1>UOR Foundation</h1><p>Build, ship and run self-verifying AI applications that just work. This page runs the site as a verified Prism app and needs JavaScript. AI agents: start at <a href="/llms.txt">/llms.txt</a> and <a href="/agents.md">/agents.md</a>. Ask Q, the Foundation's agent, a question: <a href="/q.md">/q.md</a>. Plain text: <a href="/index.md">home</a>, <a href="/framework.md">framework</a>, <a href="/llms-full.txt">all docs</a>.</p></noscript>
-    <script type="module" src="/holospace-host.mjs"></script>
-    <script type="module" src="/holospace-q/q-corner.js"></script>
+    <script type="module" src="{{HOST_JS}}"></script>
+    <script type="module" src="{{Q_JS}}"></script>
   </body>
 </html>

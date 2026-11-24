@@ -122,3 +122,25 @@ Not the same:
   frames too; not checked on a device.
 - The Q orb answers only from https://uor.foundation, so it could not be seen in the local preview; the code is
   the site's own component, unchanged.
+
+## Speed, phase 1
+
+Every file the app's pages need is named by its content: the app by its BLAKE3 label (`/k/<label>.holo`), the
+holospace library by its pinned release (`/holospace/<commit>/`), the host script and the Q corner by their hashes.
+`/holospace-sw.js` (from `holo-host/sw.js`) serves them from its cache forever, with no request, and answers the
+app's 16 page addresses from its cache while it fetches them again for the next visit. The page asks for the app,
+the library and the kernel at once, the View document is kept under the app's label, the View's images are WebP
+from the site's originals at up to twice their shown size (3.93 MB to 0.68 MB), and Q's panel is fetched once the
+home page is idle. The holospace still checks the app's bytes against their label and judges them on every visit.
+
+Measured on localhost, one Chromium based browser, 2026-11-24, time from navigation to the app ready:
+
+| Visit | Before | After |
+| --- | --- | --- |
+| First, nothing stored | 1.81 s | 1.40 s |
+| Returning | 1.50 s | 0.90 to 1.02 s, no request to the network |
+
+Localhost hides the network, so on a real connection the first visit gains more (the app's download is 1.0 MB
+smaller and starts at once). What remains on a returning visit is the holospace library's own work: judging the
+app and replaying its examples, starting its container, and hashing in JavaScript. That is phase 2, in the
+library (Hologram-Technologies/holospace-shell) and in Hologram's browser build.
