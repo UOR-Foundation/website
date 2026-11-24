@@ -150,7 +150,7 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
   const box = useRef<HTMLInputElement>(null);
   const newest = useRef<HTMLDivElement>(null);
   const foot = useRef<HTMLDivElement>(null);
-  const [footHeight, setFootHeight] = useState(110);
+  const frame = useRef<HTMLDivElement>(null);
 
   // The manifest and the labeller first: with them a question can be named. The kernel follows in the background.
   useEffect(() => {
@@ -198,10 +198,11 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
   // question to reach the top, the newest exchange is as tall as the view between the header and the
   // question box, whose height is measured because a line can appear under it.
   const asks = turns.length;
+  const measure = () => { if (frame.current && foot.current) frame.current.style.setProperty("--q-foot", `${foot.current.offsetHeight}px`); };
   useLayoutEffect(() => {
     const element = foot.current;
     if (!element || typeof ResizeObserver !== "function") return;
-    const seen = new ResizeObserver(() => setFootHeight(element.offsetHeight));
+    const seen = new ResizeObserver(measure);
     seen.observe(element);
     return () => seen.disconnect();
   }, []);
@@ -210,6 +211,8 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
   useEffect(() => {
     const element = newest.current;
     if (!asks || !element) return;
+    // The box as it stands now, so the view can scroll exactly as far as the question has to go.
+    measure();
     // Whatever scrolls this: the panel that holds it, or the window.
     let scroller: HTMLElement | null = element.parentElement;
     while (scroller && !/auto|scroll/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
@@ -269,7 +272,7 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
     // with that much more room below it than above. In the side panel the question box is held at the bottom
     // from the start, as it is in a conversation, with the starters as pills just above it; the orb and its
     // greeting sit in the open space over them, again with 1.618 times as much room below as above.
-    <div className="mx-auto flex w-full max-w-[754px] flex-1 flex-col">
+    <div ref={frame} className="mx-auto flex w-full max-w-[754px] flex-1 flex-col">
       {/* What the orb shows, in words, for a reader who cannot see it. */}
       <p role="status" className="sr-only">{ready.state === "loading" ? "Waking Q" : ready.state === "down" ? "Q is not reachable" : voice.on ? voice.status : busy ? last?.status : "Q is ready"}</p>
 
@@ -292,7 +295,7 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
           {labelOf && turns.map((turn, i) => {
             const latest = i === turns.length - 1;
             return (
-              <div key={i} ref={latest ? newest : undefined} style={latest ? { minHeight: `calc(100dvh - ${top + footHeight}px)` } : undefined}>
+              <div key={i} ref={latest ? newest : undefined} style={latest ? { minHeight: `calc(100dvh - ${top}px - var(--q-foot, 110px))` } : undefined}>
                 <Exchange turn={turn} client={client} labelOf={labelOf} kernel={kernel} latest={latest} compact={compact} citing={latest ? voice.view.citing : undefined} />
               </div>
             );
