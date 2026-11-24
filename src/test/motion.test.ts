@@ -4,6 +4,9 @@ import { join } from "node:path";
 import { OUT, gate, openMotion, render, type Report } from "../../scripts/sync-motion.mjs";
 import { CELLS, DELAY_MS, FRAME_MS, LOADER, SWEEP_LEAST_MS, SWEEP_MOST_MS, WIDTH } from "@/motion/motion.generated";
 import { cellOf, coded, duration, frame, shown, sweep } from "@/motion/sweep";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import AnswerText from "@/q/AnswerText";
 
 // How the site moves is defined once, in the Motion app in motion/. These tests run its gates, open the
 // holo it builds, and hold the site to what that holo answers. Proved means Lean's kernel proved it in the
@@ -98,6 +101,24 @@ describe("text under a sweep", () => {
       expect(line.startsWith(parts.shown) && line.endsWith(parts.hidden)).toBe(true);
     }
     expect(sweep(line, 0, line.length + WIDTH)).toEqual({ shown: line, coded: "", hidden: "" });
+  });
+});
+
+describe("an answer under a sweep", () => {
+  const answer = "A holo is **one file**.\n\n- It carries `its proof`.\n- Anyone can check it [1].";
+  const words = "A holo is one file.It carries its proof.Anyone can check it 1.";
+  const draw = (front?: number) => renderToStaticMarkup(createElement(AnswerText, { text: answer, sources: [], front }));
+  const letters = (html: string) => html.replace(/<[^>]+>/g, "");
+  it("keeps every letter in the page, in order, wherever the front stands", () => {
+    for (let front = 0; front <= words.length + WIDTH + 1; front++) expect(letters(draw(front)), `front ${front}`).toBe(words);
+  });
+  it("holds what the front has not reached unseen, and nothing once the sweep is over", () => {
+    expect(draw(0)).toContain('class="fd-unseen"');
+    expect(draw(words.length + WIDTH)).not.toContain("fd-unseen");
+    expect(draw(undefined)).not.toContain("fd-unseen");
+    // The cells are drawn in a layer after each run, never between two letters.
+    expect(draw(20)).not.toMatch(/fd-dots|fd-cell/);
+    expect(draw(20)).toContain('<span aria-hidden="true" class="fd-layer"></span>');
   });
 });
 

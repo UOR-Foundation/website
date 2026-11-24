@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DELAY_MS, SWEEP_MOST_MS } from "./motion.generated";
 import { cellOf, coded, frame, shown, still, useSeen, useSweep, useTick } from "./sweep";
 
 // The site's two motions as components. Real text is always in the page for a screen reader; the braille
 // drawn over it is decoration and hidden from one.
+
+// Cells are placed by measuring letters, which only a browser can do; where a page is rendered to text there is nothing to place.
+const useDraw = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** The wait: one braille cell, wherever something is awaited. One character wide, so nothing beside it moves. */
 export function Wait({ className = "", late = false }: { className?: string; /** Stay unseen for a moment, so a fast load shows nothing. */ late?: boolean }) {
@@ -22,17 +25,59 @@ export function RouteWait({ className = "" }: { className?: string }) {
   return <div role="status" aria-label="Loading" className={`${className} grid place-items-center`}><Wait late className="text-[21px] text-[hsl(var(--fd-dim))]" /></div>;
 }
 
-/** Characters drawn as their bytes. Each keeps its own box with the cell laid over it, so the line does not move. */
-function Cells({ text }: { text: string }): ReactNode {
-  return [...text].map((ch, i) => (/\s/.test(ch) ? ch : <span key={i} className="fd-cell"><span className="fd-cell-ch">{ch}</span><span aria-hidden="true" className="fd-cell-dots">{cellOf(ch)}</span></span>));
+/**
+ * Text with one stretch of it, from `from` up to `to`, drawn as its bytes. The letters never leave the
+ * line: the stretch is the same text, only unseen, and each of its characters gets its cell in a layer
+ * laid over it, placed by measuring where the letter stands. An element between two letters would change
+ * the space between them (measured: a third of a pixel at one pair), so the layer sits after the text and
+ * is always there. `rest` is how the text after the stretch is shown.
+ */
+function Drawn({ text, from, to, rest }: { text: string; from: number; to: number; rest: "seen" | "unseen" }) {
+  const stretch = useRef<HTMLSpanElement>(null);
+  const layer = useRef<HTMLSpanElement>(null);
+  useDraw(() => {
+    const over = layer.current;
+    if (!over) return;
+    const letters = stretch.current?.firstChild;
+    if (!letters || letters.nodeType !== Node.TEXT_NODE) { if (over.firstChild) over.replaceChildren(); return; }
+    const origin = over.getBoundingClientRect();
+    const range = document.createRange();
+    const cells: HTMLSpanElement[] = [];
+    let at = 0;
+    for (const ch of letters.textContent ?? "") {
+      const next = at + ch.length;
+      if (!/\s/.test(ch)) {
+        range.setStart(letters, at);
+        range.setEnd(letters, next);
+        const box = range.getBoundingClientRect();
+        if (box.width > 0 || box.height > 0) {
+          const cell = document.createElement("span");
+          cell.className = "fd-dots";
+          cell.textContent = cellOf(ch);
+          cell.style.left = `${box.left + box.width / 2 - origin.left}px`;
+          cell.style.top = `${box.top + box.height / 2 - origin.top}px`;
+          cells.push(cell);
+        }
+      }
+      at = next;
+    }
+    over.replaceChildren(...cells);
+  });
+  return (
+    <>
+      {text.slice(0, from)}
+      {from < to && <span ref={stretch} className="fd-unseen">{text.slice(from, to)}</span>}
+      {to < text.length && (rest === "seen" ? text.slice(to) : <span className="fd-unseen">{text.slice(to)}</span>)}
+      <span ref={layer} aria-hidden="true" className="fd-layer" />
+    </>
+  );
 }
 
 /** A run of text as a sweep leaves it: decoded, in braille under the front, and unseen beyond it. */
 export function Swept({ text, start, front }: { text: string; start: number; front: number | undefined }) {
-  if (front === undefined) return <>{text}</>;
-  const a = shown(text.length, start, front);
-  const b = coded(text.length, start, front);
-  return <>{text.slice(0, a)}<Cells text={text.slice(a, b)} />{b < text.length && <span className="fd-unseen">{text.slice(b)}</span>}</>;
+  const a = front === undefined ? text.length : shown(text.length, start, front);
+  const b = front === undefined ? text.length : coded(text.length, start, front);
+  return <Drawn text={text} from={a} to={b} rest="unseen" />;
 }
 
 /** Text that decodes from its bytes once: as it appears, or when it is first scrolled into view. */
@@ -86,5 +131,5 @@ export function Cycled({ text }: { text: string }) {
     io.observe(el);
     return () => { io.disconnect(); stop(); };
   }, [n]);
-  return <span ref={ref} className="fd-braille">{text.slice(0, from)}<Cells text={text.slice(from, to)} />{text.slice(to)}</span>;
+  return <span ref={ref} className="fd-braille"><Drawn text={text} from={from} to={to} rest="seen" /></span>;
 }
