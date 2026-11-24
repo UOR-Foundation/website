@@ -45,6 +45,9 @@ export async function openMemo(labelOf: LabelOf, { limit = 240, root }: { limit?
   } catch {
     // No index yet, or one that does not parse: start empty. Sounds without a receipt are never read.
   }
+  // When each sentence was last said, never the same instant twice: two said within a millisecond still have an order.
+  let latest = Object.values(receipts).reduce((most, receipt) => Math.max(most, receipt.at), 0);
+  const now = () => (latest = Math.max(Date.now(), latest + 1));
   let saving: Promise<void> = Promise.resolve();
   const save = () => {
     const text = JSON.stringify(receipts);
@@ -63,14 +66,14 @@ export async function openMemo(labelOf: LabelOf, { limit = 240, root }: { limit?
       if (!receipt) return undefined;
       const bytes = await store.get(receipt.audio, receipt.bytes);
       if (!bytes) { delete receipts[key]; void save(); return undefined; }
-      receipt.at = Date.now();
+      receipt.at = now();
       return unpack(bytes);
     },
     async put(text, samples) {
       const bytes = pack(samples);
       const audio = kappa(bytes);
       await store.put(audio, bytes);
-      receipts[sayingKey(labelOf, text)] = { audio, bytes: bytes.byteLength, at: Date.now() };
+      receipts[sayingKey(labelOf, text)] = { audio, bytes: bytes.byteLength, at: now() };
       const kept = Object.entries(receipts).sort((a, b) => b[1].at - a[1].at);
       for (const [key, receipt] of kept.slice(limit)) {
         delete receipts[key];

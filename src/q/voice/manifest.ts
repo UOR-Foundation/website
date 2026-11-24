@@ -28,12 +28,15 @@ const MOONSHINE = { part: "ear", repo: "onnx-community/moonshine-tiny-ONNX", com
 const SILERO = { part: "ear", repo: "onnx-community/silero-vad", commit: "e71cae966052b992a7eca6b17738916ce0eca4ec" } as const;
 // The commit phonon-tts 0.7.1 itself names as its default model.
 const PHONON = { part: "voice", repo: "gradium/phonon-31m-en", commit: "92741c5b07d085ff840e26fea8ce43110b87852f" } as const;
+// Gradium's catalogue of voices for this model (Apache-2.0): one small file for each speaker.
+const VOICES = { part: "voice", repo: "gradium/phonon-voices", commit: "0ee17205f254b5abc43b266c8a0f215565c352f7" } as const;
 
 /**
- * Whose voice Q speaks with: one small file, the speaker Phonon is given. Another voice is another
- * file here, and with it a new greeting clip and a new voice label.
+ * Whose voice Q speaks with: one small file, the speaker Phonon is given. It is "The Snow Queen" from
+ * the catalogue, chosen by ear. Another voice is another file here, and with it a new greeting clip
+ * and a new voice label.
  */
-export const SPEAKER: VoiceFile = { ...PHONON, path: "default-voice.safetensors", bytes: 256136, label: "blake3:b9e81986266fc1739a9b5471c765082c318d13b349dbe61c8f04ec32cd24b653" };
+export const SPEAKER: VoiceFile = { ...VOICES, path: "voices/NIWoEurJHMJjyUTe.safetensors", bytes: 256136, label: "blake3:dffaec4caf447a5805772be3c529a4754023ab89a5fd3b47b22745ba9b95f8be" };
 
 export const VOICE_FILES: readonly VoiceFile[] = [
   { ...SILERO, path: "onnx/model.onnx", bytes: 2243022, label: "blake3:3e47f2e62a2c4a83c61fdfd4cc57ee149b56234768684d440307546089bd89c9", model: "blake3:fe2f38e9c7bb1af5439a581b20863e463543d14df53f4eff323c0c824bf07012" },
@@ -77,8 +80,8 @@ export const GREETING = "Hi, I'm Q, the UOR Foundation's agent. Ask me about UOR
  * same words always give the same samples; as a 16-bit WAV they have the second label. The clip is
  * those samples encoded once as AAC, and is held to the first label before it is played.
  */
-export const GREETING_CLIP_LABEL = "blake3:855aa5327e28d496bcc91dda3c46fb1aacfac330690f3ffe83cac25648022b7f";
-export const GREETING_SAMPLES_LABEL = "blake3:b134da8e776f42bc354302cdfeb0f842d7cb0ce87b2c29346e5076d84f215f33";
+export const GREETING_CLIP_LABEL = "blake3:b531ed315279c8dd6b94934cce38001b3afa31c990c121c339aa5611c9cc0553";
+export const GREETING_SAMPLES_LABEL = "blake3:78282aba5faf7c7cb836d9d226ac3b86d6df673ef6c56147453667c8db5c6e88";
 
 /**
  * Words the recognizer writes for the Foundation's own terms, and the term meant. Each row was
@@ -125,7 +128,7 @@ export const HEARING = {
 } as const;
 
 /** How Q speaks: Phonon's own defaults, written out so the same sentence is the same sound. */
-export const SPEECH = { engine: "phonon-tts@0.7.1", lang: "en", quant: "q8", voice: "default", temperature: 0.3, seed: 4242424242424242, rate: 24000 } as const;
+export const SPEECH = { engine: "phonon-tts@0.7.1", lang: "en", quant: "q8", voice: "snow-queen", temperature: 0.3, seed: 4242424242424242, rate: 24000 } as const;
 
 /** uor-q/voice-manifest/1: everything a spoken sentence depends on besides its words. */
 export const VOICE_MANIFEST = {
@@ -139,7 +142,7 @@ export const VOICE_MANIFEST = {
 } as const;
 
 /** The label of that record. A test recomputes it, so no file, setting or word changes unnoticed. */
-export const VOICE_LABEL = "blake3:a245d1ec9bcb0a7e1ed8ad266a7410c5ca8143ae71a29258dafe611669e7864b";
+export const VOICE_LABEL = "blake3:6c2d3d57d4fffbd9145650c010604fbd02f84339682f58f87cdd11f1a47ca07f";
 
 /** Hologram AI's store of bytes by their BLAKE3 label, copied byte for byte (MIT or Apache-2.0). A test holds the copy to this label. */
 export const STORE_SOURCE = "https://github.com/Hologram-Technologies/prism-hologram-ai/blob/a67b0777310ca270b0d865f67f4f8b03c6b540de/site/app/engine/store.mjs";

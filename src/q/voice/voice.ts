@@ -226,11 +226,13 @@ export class Voice {
       this.#settle();
     } else if (message.type === "voice") {
       const mouth = this.#mouth;
-      mouth?.load(message).then(() => this.#set({ loading: undefined }), () => this.#set({ loading: undefined, note: "Q's voice could not start here. Its answers are on the page." }));
+      // The reason goes to the console: the page says only what a visitor can act on.
+      mouth?.load(message).then(() => this.#set({ loading: undefined }), (error) => { console.warn("Q's voice did not start:", error); this.#set({ loading: undefined, note: "Q's voice could not start here. Its answers are on the page." }); });
     } else if (message.type === "level") {
       // Rises at once and falls away slowly, as a voice does.
       this.#micLevel = Math.max(message.level, this.#micLevel * 0.85);
     } else if (message.type === "failed") {
+      console.warn(`Q's ${message.part === "ear" ? "hearing" : "voice"} did not load:`, message.message);
       if (message.part === "ear") this.#set({ note: "Q cannot listen here. Type a question and Q answers aloud.", mic: false });
       else this.#set({ loading: undefined, note: "Q's voice could not be fetched. Its answers are on the page." });
       this.#settle();
