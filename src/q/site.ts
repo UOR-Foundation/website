@@ -1,8 +1,11 @@
 // Q on the website: where Q is reached, and the words the page and its Markdown twin share.
 import { DISCORD_URL } from "../site/links";
 
+/** Q's public address, as other agents are told it. */
+export const Q_PUBLIC = "https://q.uor.foundation";
+
 /** Q's host, the web adapter of UOR-Foundation/q. Empty means Q is not offered. */
-export const Q_API: string = (import.meta.env?.VITE_Q_API as string | undefined) ?? "https://q.uor.foundation";
+export const Q_API: string = (import.meta.env?.VITE_Q_API as string | undefined) ?? Q_PUBLIC;
 
 /** Where Q's repository publishes its kernel, built and signed by its holo workflow. */
 export const Q_HOLO_URL: string = (import.meta.env?.VITE_Q_HOLO_URL as string | undefined) ?? "https://uor-foundation.github.io/q/app.holo";
@@ -31,6 +34,36 @@ export const Q_PRIVACY_FULL = "Only public sources are used: nothing from Discor
 /** What the browser's check does and does not establish. */
 export const Q_CHECK_LIMIT = "This checks the answer against Q's kernel and its sources' addresses. It cannot check that the model's sentences follow from the sources.";
 
+/**
+ * How another agent uses Q. One source for /q.md, /agents.md, /llms.txt and /.well-known/agents.json;
+ * Q's host serves its own manual at `manual`, which is the authority when the two differ.
+ */
+export const Q_FOR_AGENTS = {
+  manual: `${Q_PUBLIC}/`,
+  ask: `${Q_PUBLIC}/ask?q={question}`,
+  // One of Q's suggested questions: its answer is already computed, so reading the example costs nothing.
+  example: `${Q_PUBLIC}/ask?q=What+is+a+holo%3F`,
+  mcp: `${Q_PUBLIC}/mcp`,
+  tools: ["ask", "search", "status", "community_apps", "community_decide"],
+  stored: "A new question is kept to reuse its answer, without the caller's name or address. Put nothing private in one.",
+} as const;
+
+/** The one line a map of the site gives Q. */
+export const Q_FOR_AGENTS_LINE = `Have a question about UOR, Prism or LexLean? Ask Q, the Foundation's agent: \`GET ${Q_FOR_AGENTS.ask}\` returns a cited answer as Markdown, with no key. Details: [/q.md](/q.md).`;
+
+export function qAgentsSection(heading = "## For agents") {
+  return [
+    heading, "",
+    "Ask Q with one request. No key, no account.", "",
+    "```", `GET ${Q_FOR_AGENTS.example}`, "```", "",
+    'The answer is Markdown: the text, its numbered sources by content address, and a claim level. Send `Accept: application/json` for the answer record instead. To keep a question out of the URL, POST `{"question": "..."}` to the same address with that header.', "",
+    `Connect Q as a tool: it is an MCP server over Streamable HTTP at ${Q_FOR_AGENTS.mcp}, with no sign-in. Tools: ${Q_FOR_AGENTS.tools.map((t) => `\`${t}\``).join(", ")}.`, "",
+    `- ${Q_FOR_AGENTS.stored}`,
+    "- A new answer takes 10 to 15 seconds. The same question again is read back in milliseconds.",
+    `- Limits, and how to check an answer yourself: ${Q_FOR_AGENTS.manual}`, "",
+  ].join("\n");
+}
+
 export function qMarkdown() {
-  return [`# ${Q_TITLE}`, Q_LEAD, ...Q_PARAGRAPHS, Q_PRIVACY_FULL].join("\n\n") + "\n";
+  return [`# ${Q_TITLE}`, Q_LEAD, ...Q_PARAGRAPHS, Q_PRIVACY_FULL, qAgentsSection()].join("\n\n");
 }
