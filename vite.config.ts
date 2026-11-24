@@ -163,4 +163,8 @@ export default defineConfig(({ mode }) => ({
   server: { host: "::", port: 8080, hmr: { overlay: false } },
   plugins: [localAssetPointers(), prismCodeForBrowsers(), react(), agentDocs(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
+  // Q's voice runs in module workers that load their own parts as they need them. Phonon finds its
+  // worker and its WebAssembly beside its own module, so the dev server serves it as it is published.
+  worker: { format: "es" },
+  optimizeDeps: { exclude: ["phonon-tts"] },
 }));
