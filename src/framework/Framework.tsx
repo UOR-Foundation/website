@@ -9,6 +9,7 @@ import { DISCORD_URL } from "@/site/links";
 import SiteHeader from "@/site/SiteHeader";
 import { FD_BODY, FD_CARD, FD_CATEGORY, FD_COLUMN, FD_EYEBROW, FD_HERO, FD_LEAD, FD_SECTION } from "@/site/type";
 import { CLOSE, GLOSSARY, HERO, HOW, PROBLEM, TOC, WHAT, WHO, frameworkMarkdown } from "./content";
+import { Decoded } from "@/motion/Braille";
 
 const primary = "rounded-full bg-[hsl(var(--fd-fg))] px-7 py-3.5 text-base font-medium text-[hsl(var(--fd-bg))] transition-colors hover:bg-[hsl(var(--fd-accent))]";
 const ghost = "rounded-full border border-[hsl(var(--fd-line))] px-7 py-3.5 text-base font-medium transition-colors hover:border-[hsl(var(--fd-fg))]";
@@ -44,7 +45,7 @@ export default function Framework() {
       <main>
         <section className="mx-auto max-w-7xl px-6 pb-16 pt-28 md:pt-36">
           <Label>{HERO.label}</Label>
-          <h1 className={`${FD_HERO} max-w-4xl text-balance`}>{HERO.title}</h1>
+          <h1 className={`${FD_HERO} max-w-4xl text-balance`}><Decoded text={HERO.title} /></h1>
           <p className={`${FD_LEAD} mt-7 max-w-2xl text-balance`}>{HERO.line}</p>
           <div className="mt-10 flex flex-wrap gap-3">
             {LINKS.map(({ t, href, Icon }) => (
@@ -63,7 +64,7 @@ export default function Framework() {
 
         <section id="problem" className={sec}>
           <Label>{PROBLEM.label}</Label>
-          <h2 className={FD_SECTION}>{PROBLEM.title}</h2>
+          <h2 className={FD_SECTION}><Decoded text={PROBLEM.title} when="seen" /></h2>
           <div className="mt-14 grid gap-12 lg:grid-cols-2 lg:items-center">
             <div className="space-y-5">{PROBLEM.body.map((p) => <p key={p} className={FD_BODY}>{p}</p>)}</div>
             <div className={`${panel} p-8`}>
@@ -85,7 +86,7 @@ export default function Framework() {
 
         <section id="how" className={sec}>
           <Label>{HOW.label}</Label>
-          <h2 className={FD_SECTION}>{HOW.title}</h2>
+          <h2 className={FD_SECTION}><Decoded text={HOW.title} when="seen" /></h2>
           <div className={`${panel} mt-14 flex flex-col items-center gap-3 p-8 sm:flex-row sm:justify-center`}>
             {HOW.pipeline.map((p, i) => (
               <span key={p} className="flex flex-col items-center gap-3 sm:flex-row">
@@ -110,7 +111,7 @@ export default function Framework() {
 
         <section id="what" className={sec}>
           <Label>{WHAT.label}</Label>
-          <h2 className={FD_SECTION}>{WHAT.title}</h2>
+          <h2 className={FD_SECTION}><Decoded text={WHAT.title} when="seen" /></h2>
           <p className={`${FD_BODY} mt-7 max-w-2xl`}>{WHAT.line}</p>
           <div className="mt-14 grid gap-5 lg:grid-cols-2">
             <pre className={`${panel} overflow-x-auto p-8 font-mono text-sm leading-7`}><code>{CODE}</code></pre>
@@ -127,7 +128,7 @@ export default function Framework() {
 
         <section id="who" className={sec}>
           <Label>{WHO.label}</Label>
-          <h2 className={FD_SECTION}>{WHO.title}</h2>
+          <h2 className={FD_SECTION}><Decoded text={WHO.title} when="seen" /></h2>
           <div className="mt-14 grid gap-5 md:grid-cols-3">
             {WHO.items.map((w) => (
               <div key={w.t} className={`${panel} p-8`}>
@@ -140,7 +141,7 @@ export default function Framework() {
 
         <section id="glossary" className={sec}>
           <Label>{GLOSSARY.label}</Label>
-          <h2 className={FD_SECTION}>{GLOSSARY.title}</h2>
+          <h2 className={FD_SECTION}><Decoded text={GLOSSARY.title} when="seen" /></h2>
           <dl className="mt-14 border-t border-[hsl(var(--fd-line))]">
             {GLOSSARY.items.map((g) => (
               <div key={g.t} className="grid gap-2 border-b border-[hsl(var(--fd-line))] py-6 md:grid-cols-[16rem_1fr]">
@@ -152,7 +153,7 @@ export default function Framework() {
         </section>
 
         <section className={`${sec} text-center`}>
-          <h2 className={FD_SECTION}>{CLOSE.title}</h2>
+          <h2 className={FD_SECTION}><Decoded text={CLOSE.title} when="seen" /></h2>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
             <a href="/docs/" className={primary}>{CLOSE.docs}</a>
             <span className="fd-spectrum fd-spectrum-lift">

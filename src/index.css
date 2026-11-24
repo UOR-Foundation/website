@@ -73,8 +73,6 @@
 .foundation .fd-head { font-family: "Space Grotesk", system-ui, sans-serif; }
 .foundation .fd-mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
 .foundation h1, .foundation h2, .foundation h3 { text-transform: none; letter-spacing: -0.03em; }
-.foundation .fd-reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s ease; }
-.foundation .fd-reveal.fd-in { opacity: 1; transform: none; }
 .foundation .fd-sec { background: hsl(var(--fd-bg)); color: hsl(var(--fd-fg)); }
 .foundation .fd-logo-white { filter: brightness(0) invert(1); }
 /* Contributor portraits: clipped to hexagons with real text beneath, so names stay sharp at any size. */
@@ -147,7 +145,6 @@
   to { background-position: 100% 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .foundation .fd-reveal { opacity: 1; transform: none; transition: none; }
   .foundation .fd-spectrum::before,
   .foundation .fd-spectrum::after { animation: none; }
 }
@@ -822,9 +819,13 @@ a.dc-path-card:hover { border-color: hsl(var(--fd-fg) / .5); transform: translat
 
 /* Braille cipher over a hero word */
 .fd-braille { white-space: nowrap; }
-.fd-braille-ch { position: relative; display: inline-block; }
-.fd-braille-glyph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: hsl(var(--fd-fg)); font-family: "JetBrains Mono", monospace; transform: scale(0.78); }
-.fd-braille-enc .fd-braille-glyph { opacity: 0.62; }
+/* Motion (src/motion). A character drawn as its byte keeps its own box, with the braille cell laid over it,
+   so a decode sweep moves no line. Text the front has not reached holds its place unseen. Both stay real
+   text for a screen reader; the cells are decoration. */
+.fd-cell { position: relative; }
+.fd-cell-ch, .fd-unseen { opacity: 0; }
+.fd-cell-dots { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0.78); color: hsl(var(--fd-fg)); opacity: 0.62; font-family: "JetBrains Mono", ui-monospace, monospace; font-style: normal; font-weight: 400; line-height: 1; letter-spacing: 0; white-space: pre; pointer-events: none; user-select: none; -webkit-user-select: none; }
+@media print { .fd-cell-ch, .fd-unseen { opacity: 1; } .fd-cell-dots { display: none; } }
 .bl-prose .bl-fig { margin: 2.2em 0; padding: 24px; border: 1px solid hsl(var(--fd-line)); border-radius: 20px; background: hsl(var(--fd-panel)); }
 .bl-prose .bl-fig figcaption { margin-top: 16px; font-size: 14px; color: hsl(var(--fd-dim)); text-align: center; }
 .bl-fig-row { display: flex; align-items: center; gap: 16px; }
