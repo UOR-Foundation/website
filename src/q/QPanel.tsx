@@ -318,7 +318,7 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
               placeholder="Ask Q" disabled={ready.state !== "ready"}
               className="min-w-0 flex-1 bg-transparent text-base text-[hsl(var(--fd-fg))] outline-none placeholder:text-[hsl(var(--fd-dim))]"
             />
-            <VoiceButton on={voice.on} toggle={voice.toggle} disabled={ready.state !== "ready"} />
+            <VoiceButton on={voice.on} loading={voice.view.loading} toggle={voice.toggle} disabled={ready.state !== "ready"} />
             <button type="submit" disabled={ready.state !== "ready" || (busy && !voice.on) || !input.trim()} aria-label="Ask" className="grid h-[42px] w-[42px] shrink-0 place-items-center rounded-full bg-[hsl(var(--fd-fg))] text-[hsl(var(--fd-bg))] transition-opacity disabled:opacity-20">
               <ArrowUp className="h-5 w-5" aria-hidden />
             </button>
