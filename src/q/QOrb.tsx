@@ -41,7 +41,8 @@ export default function QOrb({ mode, pulse, className = "" }: { mode: OrbMode; /
   return (
     <div aria-hidden="true" className={`relative aspect-square select-none ${className}`}>
       <img src={still} alt="" draggable={false} className={`absolute inset-0 h-full w-full transition-opacity duration-500 ${live ? "opacity-0" : "opacity-100"}`} />
-      <canvas ref={canvas} className="absolute inset-0 h-full w-full" />
+      {/* The renderer draws the sphere across 70% of its canvas and its glow beyond. The canvas is larger than the box by that ratio, so the live sphere sits exactly where the still's does. */}
+      <canvas ref={canvas} className="pointer-events-none absolute left-[-21.4%] top-[-21.4%] h-[142.8%] w-[142.8%] max-w-none" />
     </div>
   );
 }
