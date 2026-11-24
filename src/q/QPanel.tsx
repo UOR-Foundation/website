@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ArrowUp, Check, ChevronDown, CircleAlert, Copy, Play } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, CircleAlert, Copy } from "lucide-react";
 import { DISCORD_URL } from "@/site/links";
 import AnswerText from "./AnswerText";
 import { Decoded, Spinner } from "./Braille";
@@ -195,16 +195,19 @@ export default function QPanel({ compact = false, autoFocus = false, active = tr
   const limit = ready.state === "ready" ? ready.session.manifest.limits.question : 1000;
   const suggestions = ready.state === "ready" ? ready.session.manifest.suggestions.slice(0, compact ? 3 : 4) : [];
 
-  // A few questions to start from, each enclosed in its own pill. In the side panel they stack against the
-  // question box's right edge, the side a visitor's own words appear on, and a small mark points at the one in
-  // hand; on the page they sit in a centred row under the box. A pill is 34 tall with a 17 corner, 21 of room
-  // either side of its words, and 8 between pills.
+  // A few questions to start from, each enclosed in its own pill. In the side panel the pills take the
+  // question box's lines, so the column has no edge of its own: the same left and right edges, words that
+  // begin on the line the typed words begin on, and an arrow, shown on the pill in hand, on the line the send
+  // button sits on. A pill is 34 tall with a 17 corner and 8 between pills. On the page, where the box is wide,
+  // they are as wide as their words and sit in a centred row under it.
   const starters = (place: string) => empty && suggestions.length > 0 && (
-    <ul className={`${place} flex gap-[8px] ${compact ? "flex-col items-end" : "flex-wrap justify-center"}`} aria-label="Suggested questions">
+    <ul className={`${place} flex gap-[8px] ${compact ? "flex-col" : "flex-wrap justify-center"}`} aria-label="Suggested questions">
       {suggestions.map(({ question, key }) => (
-        <li key={key} className="group flex max-w-full items-center gap-[8px]">
-          {compact && <Play className="h-[10px] w-[10px] shrink-0 fill-current text-[hsl(var(--fd-fg))] opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100" aria-hidden />}
-          <button type="button" onClick={() => submit(question)} className="min-h-[34px] rounded-[17px] border border-[hsl(var(--fd-line))] bg-[hsl(var(--fd-fg)/0.04)] px-[21px] py-[5.5px] text-left text-base leading-[1.3] text-[hsl(var(--fd-dim))] outline-none transition-colors hover:border-[hsl(var(--fd-line-strong))] hover:bg-[hsl(var(--fd-fg)/0.09)] hover:text-[hsl(var(--fd-fg))] focus-visible:border-[hsl(var(--fd-line-strong))] focus-visible:bg-[hsl(var(--fd-fg)/0.09)] focus-visible:text-[hsl(var(--fd-fg))]">{question}</button>
+        <li key={key} className="max-w-full">
+          <button type="button" onClick={() => submit(question)} className={`group flex min-h-[34px] items-center justify-between gap-[13px] rounded-[17px] border border-[hsl(var(--fd-line))] bg-[hsl(var(--fd-fg)/0.04)] py-[5.5px] pl-[21px] text-left text-base leading-[1.3] text-[hsl(var(--fd-dim))] outline-none transition-colors hover:border-[hsl(var(--fd-line-strong))] hover:bg-[hsl(var(--fd-fg)/0.09)] hover:text-[hsl(var(--fd-fg))] focus-visible:border-[hsl(var(--fd-line-strong))] focus-visible:bg-[hsl(var(--fd-fg)/0.09)] focus-visible:text-[hsl(var(--fd-fg))] ${compact ? "w-full pr-[19.5px]" : "pr-[21px]"}`}>
+            <span>{question}</span>
+            {compact && <ArrowUp className="h-4 w-4 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden />}
+          </button>
         </li>
       ))}
     </ul>
