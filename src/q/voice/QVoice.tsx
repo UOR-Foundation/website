@@ -3,8 +3,8 @@ import { Spinner } from "../Braille";
 import { Q_VOICE_PRIVACY as VOICE_PRIVACY } from "../site";
 import type { VoiceView } from "./voice";
 
-/** The one control: start talking, or stop. */
-export function VoiceButton({ view, on, toggle, disabled }: { view: VoiceView; on: boolean; toggle: () => void; disabled?: boolean }) {
+/** The one control: start talking with Q, or stop. Until it is pressed Q is silent and nothing of the voice is fetched. */
+export function VoiceButton({ on, toggle, disabled }: { on: boolean; toggle: () => void; disabled?: boolean }) {
   return (
     <button
       type="button" onClick={toggle} disabled={disabled} aria-pressed={on} aria-label={on ? "End the voice conversation" : "Talk with Q"} title={on ? "End voice" : `Talk with Q. ${VOICE_PRIVACY}`}
@@ -16,15 +16,16 @@ export function VoiceButton({ view, on, toggle, disabled }: { view: VoiceView; o
 }
 
 /**
- * One quiet line while voice is on: the words being spoken that are nowhere else on the page, or
- * what is still arriving, or what is limited. Never more than one of them.
+ * One quiet line under the question box, and only when there is something to say: what is still
+ * arriving, what is limited, or, while the microphone is open, what leaves the browser.
  */
 export function VoiceLine({ view, className = "" }: { view: VoiceView; className?: string }) {
-  if (view.state === "off" && !view.note) return null;
   const loading = view.loading && view.loading.share < 1 ? view.loading : undefined;
+  const words = loading ? null : view.note ?? (view.mic ? VOICE_PRIVACY : null);
+  if (!loading && !words) return null;
   return (
     <p role="status" aria-live="polite" className={`text-balance text-center text-[13px] leading-[21px] text-[hsl(var(--fd-dim))] ${className}`}>
-      {view.caption ?? (loading ? <><Spinner className="mr-[8px]" />{loading.part === "ear" ? "Loading Q's hearing" : "Loading Q's voice"} {Math.round(loading.share * 100)}%</> : view.note ?? VOICE_PRIVACY)}
+      {loading ? <><Spinner className="mr-[8px]" />{loading.part === "ear" ? "Loading Q's hearing" : "Loading Q's voice"} {Math.round(loading.share * 100)}%</> : words}
     </p>
   );
 }

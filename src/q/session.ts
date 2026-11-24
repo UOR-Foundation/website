@@ -18,6 +18,8 @@ export interface Turn {
   /** Milliseconds to the first thing Q's host said about this question, and to the whole answer. */
   firstMs?: number;
   ms?: number;
+  /** What Q says after the answer, about how far it is established: shown because it is said. */
+  closing?: string;
 }
 
 export interface Session {

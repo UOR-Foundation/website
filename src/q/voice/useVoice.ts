@@ -1,5 +1,6 @@
-// A spoken conversation, as the panel that shows it holds it. The voice's code and its models are
-// fetched only when the visitor starts it: until then this is one small button and nothing else.
+// A spoken conversation, as the panel that shows it holds it. One button starts it and ends it.
+// Until it is pressed Q writes and is silent, and nothing of the voice is fetched: not its code,
+// not its models. Pressed, Q greets, says what it writes, and listens once the microphone is allowed.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { OrbMode } from "../QOrb";
 import type { Voice, VoiceHost, VoiceView } from "./voice";
@@ -12,37 +13,62 @@ const ORB: Record<VoiceView["state"], OrbMode> = { off: "idle", starting: "think
 /** What the conversation is doing, in words, for a reader who cannot see or hear it. */
 const SAID: Record<VoiceView["state"], string> = { off: "", starting: "Voice is starting", idle: "Q answers aloud", listening: "Q is listening", hearing: "Q hears you", thinking: "Q is thinking", speaking: "Q is speaking" };
 
-/**
- * A spoken conversation, for the panel that shows it. The voice's code and its models are fetched
- * only when the visitor starts it: until then this is one small button and nothing else.
- */
-export function useVoice(host: VoiceHost | null) {
+/** Q greets once in a tab. That it has is kept in this browser, and nowhere else. */
+const GREETED = "q.greeted";
+const kept = (key: string): string | null => { try { return window.sessionStorage.getItem(key); } catch { return null; } };
+const keep = (key: string, value: string) => { try { window.sessionStorage.setItem(key, value); } catch { /* a browser that keeps nothing still works */ } };
+
+/** What the panel gives: its host, and whether nothing has been asked yet. */
+export type PanelHost = Omit<VoiceHost, "greets" | "greeted"> & { fresh(): boolean };
+
+export function useVoice(host: PanelHost | null, active = true) {
   const [view, setView] = useState<VoiceView>(OFF);
+  // Pressed: true from the click itself, before any of the voice has arrived.
+  const [on, setOn] = useState(false);
   const voice = useRef<Voice | null>(null);
+  // Counts the times the conversation was ended: a start that finishes after one of them was for a page that has moved on.
+  const ended = useRef(0);
   const hostRef = useRef(host);
   hostRef.current = host;
 
-  const stop = useCallback(() => { voice.current?.stop(); voice.current = null; setView(OFF); }, []);
+  const stop = useCallback(() => { ended.current++; voice.current?.stop(); voice.current = null; setOn(false); setView(OFF); }, []);
+
   const start = useCallback(async () => {
     const at = hostRef.current;
     if (!at || voice.current) return;
+    const since = ended.current;
+    setOn(true);
     setView({ ...OFF, state: "starting" });
     try {
       const { Voice } = await import("./voice");
-      // Each call reads the page's current callbacks, so a turn begun now is added by the panel as it is now.
-      const made = new Voice({ client: at.client, labelOf: at.labelOf, kernel: () => hostRef.current?.kernel(), begin: (question) => (hostRef.current ?? at).begin(question) }, setView);
+      if (ended.current !== since) return;
+      const made = new Voice({
+        client: at.client, labelOf: at.labelOf, kernel: () => hostRef.current?.kernel(),
+        // Each call reads the page as it is now, so a turn begun now is added by the panel as it is now.
+        begin: (question) => (hostRef.current ?? at).begin(question),
+        // Q greets a visitor once: before they have asked anything, and not again in this tab.
+        greets: () => (hostRef.current?.fresh() ?? false) && kept(GREETED) === null,
+        greeted: () => keep(GREETED, "1"),
+      }, setView);
       voice.current = made;
       if (import.meta.env.DEV) (window as unknown as { __qVoice?: Voice }).__qVoice = made;
-      await made.start();
+      await made.start(true);
+      if (ended.current === since) await made.listen();
     } catch {
+      if (ended.current !== since) return;
+      voice.current?.stop();
       voice.current = null;
+      setOn(false);
       setView({ ...OFF, note: "Voice could not start in this browser." });
     }
   }, []);
 
+  // The conversation ends with the panel that holds it.
+  const open = host !== null && active;
+  useEffect(() => { if (!open) stop(); }, [open, stop]);
   useEffect(() => stop, [stop]);
+
   // Escape stops Q mid-sentence, wherever the focus is.
-  const on = view.state !== "off";
   useEffect(() => {
     if (!on) return;
     const key = (event: KeyboardEvent) => { if (event.key === "Escape") voice.current?.interrupt(); };
@@ -52,11 +78,14 @@ export function useVoice(host: VoiceHost | null) {
 
   return {
     view,
+    /** Whether the voice conversation is on. */
     on,
     orb: ORB[view.state],
     status: SAID[view.state],
-    toggle: () => (voice.current ? stop() : void start()),
-    ask: (question: string) => voice.current?.ask(question),
+    /** The one control: start the conversation, or end it. */
+    toggle: () => (on ? stop() : void start()),
+    /** Ask in the conversation: the answer is said aloud. False while there is none, and the question is asked the written way. */
+    ask: (question: string): boolean => { voice.current?.ask(question); return voice.current !== null; },
     interrupt: () => voice.current?.interrupt(),
     level: useCallback(() => voice.current?.level() ?? 0, []),
   };

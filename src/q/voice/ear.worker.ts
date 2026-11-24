@@ -12,7 +12,8 @@ import { admit, obtain, read } from "./verified";
 
 /** What the page tells the ear. */
 export type ToEar =
-  | { type: "load" }
+  /** Fetch and start one part: Q's voice, or Q's hearing. Each is asked for when it is first needed. */
+  | { type: "load"; part: VoiceFile["part"] }
   /** A port that delivers 512-sample frames at 16 kHz: the microphone's worklet. */
   | { type: "mic"; port: MessagePort }
   /** Whether Q's own voice is playing, and whether to stop listening while it does (no echo cancelling). */
@@ -32,6 +33,8 @@ export type FromEar =
 const post = (message: FromEar, transfer: Transferable[] = []) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(message, transfer);
 
 let store: Store;
+let opened: Promise<Store> | undefined;
+let loading: Promise<void> = Promise.resolve();
 let vad: { run(samples: Float32Array): Promise<number> } | undefined;
 let stt: ((audio: Float32Array) => Promise<string>) | undefined;
 
@@ -158,11 +161,12 @@ async function hear(samples: Float32Array): Promise<void> {
 
 self.onmessage = ({ data }: MessageEvent<ToEar>) => {
   if (data.type === "load") {
-    (async () => {
-      store = await openStore({ name: "q-voice", admit });
-      await loadEar().catch((error) => { post({ type: "failed", part: "ear", message: String(error) }); });
-      await loadVoice().catch((error) => { post({ type: "failed", part: "voice", message: String(error) }); });
-    })();
+    const part = data.part;
+    // One part at a time, so the one asked for first has the whole connection.
+    loading = loading.then(async () => {
+      store = await (opened ??= openStore({ name: "q-voice", admit }));
+      await (part === "ear" ? loadEar() : loadVoice());
+    }).catch((error) => { post({ type: "failed", part, message: String(error) }); });
   } else if (data.type === "mic") {
     // Frames are heard in the order they were recorded, one at a time.
     data.port.onmessage = ({ data: samples }: MessageEvent<Float32Array>) => { work = work.then(() => hear(samples)).catch(() => {}); };
