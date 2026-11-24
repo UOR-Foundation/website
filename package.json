@@ -19,6 +19,7 @@
     "@lovable.dev/cloud-auth-js": "^1.1.1",
     "@monaco-editor/react": "^4.7.0",
     "@supabase/supabase-js": "^2.97.0",
+    "@uor-foundation/uor-addr": "0.4.0",
     "@webcontainer/api": "^1.6.4",
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0",
@@ -27,6 +28,7 @@
     "lucide-react": "^0.462.0",
     "marked": "^18.1.1",
     "monaco-editor": "0.52.2",
+    "prism-code": "0.11.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "tailwindcss-animate": "^1.0.7"

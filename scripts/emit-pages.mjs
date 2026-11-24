@@ -36,6 +36,7 @@ for (const file of mdFiles) {
   if (file.startsWith("docs/")) routes.add(`docs/${file.slice(5, -3)}`);
   else if (file.startsWith("blog/")) routes.add(`blog/${file.slice(5, -3)}`);
   else if (file === "about.md") routes.add("about");
+  else if (file === "q.md") routes.add("q");
   else if (file === "framework.md") routes.add("framework");
   else if (file === "agents/index.md") routes.add("agents");
   else if (file === "agents/discord.md") routes.add("agents/discord");

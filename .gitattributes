@@ -1,0 +1,3 @@
+src/q/holo-orb.js -text
+src/q/fixtures/web-vectors.json -text
+*.holo binary

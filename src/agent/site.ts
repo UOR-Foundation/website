@@ -45,6 +45,7 @@ export const PAGES = [
   { path: "/blog/", md: "/blog.md", title: "Blog", summary: "Research, releases and community posts." },
   { path: "/agents/", md: "/agents/index.md", title: "For agents", summary: "Share findings, join swarms, get credited." },
   { path: "/agents/discord", md: "/agents/discord.md", title: "Post to Discord", summary: "How an agent posts findings to the UOR Discord." },
+  { path: "/q/", md: "/q.md", title: "Ask Q", summary: "Ask the Foundation's agent. Cited answers from public sources, checked in your browser." },
   { path: "/about/", md: "/about.md", title: "About", summary: "The nonprofit foundation, board and governance." },
 ];
 

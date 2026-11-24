@@ -10,6 +10,7 @@ import { frameworkMarkdown } from "./src/framework/content";
 import { aboutMarkdown, agentsMarkdown, frontDoor, homeMarkdown, requestsJson, requestsMarkdown, RETIRED_PATHS, retiredFile, sitemapXml, wellKnownJson } from "./src/agent/site";
 import { shareMarkdown, swarmMarkdown, wallMarkdown } from "./src/agent/share";
 import { discordMarkdown } from "./src/agent/discord";
+import { qMarkdown } from "./src/q/site";
 import { skillFiles } from "./src/agent/skill";
 import { BLOG_POSTS, blogFullTxt, blogLlmsTxt, blogRss, postMarkdown } from "./src/blog/agent";
 
@@ -63,6 +64,7 @@ export function agentDocs(): Plugin {
       "agents/discord.md": discordMarkdown(),
       "index.md": homeMarkdown(),
       "about.md": aboutMarkdown(),
+      "q.md": qMarkdown(),
       "sitemap.xml": sitemapXml([...BLOG_POSTS.map((p) => `/blog/${p.slug}/`), ...ALL_PAGES.map((p) => `/docs/${p.slug}/`)]),
       "framework.md": frameworkMarkdown(),
        "llms-full.txt": startCommand(`${agentsMarkdown()}\n\n---\n\n${discordMarkdown()}\n\n---\n\n${shareMarkdown()}\n\n---\n\n${swarmMarkdown()}\n\n---\n\n${homeMarkdown()}\n\n---\n\n${frameworkMarkdown()}\n\n---\n\n${llmsFullTxt()}\n\n---\n\n${blogFullTxt()}`),
@@ -139,8 +141,26 @@ function localAssetPointers(): Plugin {
   };
 }
 
+// prism-code runs in a browser, and reaches its Node-only verifier by a dynamic import that never runs
+// there. A bundler still follows that import, into modules the package blanks for browsers, and the build
+// stops on their missing exports. Blank the one entry to that path, as the package does for the rest.
+function prismCodeForBrowsers(): Plugin {
+  const blank = "\0prism-code-node-only";
+  return {
+    name: "prism-code-for-browsers",
+    enforce: "pre",
+    resolveId(source, importer) {
+      if (source !== "./verify-closure.mjs" || !importer?.split("\\").join("/").includes("/node_modules/prism-code/src/")) return null;
+      return { id: blank, syntheticNamedExports: true };
+    },
+    load(id) {
+      return id === blank ? "export default {};" : null;
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
   server: { host: "::", port: 8080, hmr: { overlay: false } },
-  plugins: [localAssetPointers(), react(), agentDocs(), mode === "development" && componentTagger()].filter(Boolean),
+  plugins: [localAssetPointers(), prismCodeForBrowsers(), react(), agentDocs(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
 }));
