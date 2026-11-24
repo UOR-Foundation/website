@@ -7,13 +7,6 @@
 \title{Text application model}
 \begin{semanticmodule}
 definition{
-  name: slash,
-  parameters: [],
-  result: Nat,
-  body: 47
-}
-
-definition{
   name: pageNone,
   parameters: [],
   result: Nat,
@@ -28,67 +21,148 @@ definition{
 }
 
 definition{
+  name: pageAbout,
+  parameters: [],
+  result: Nat,
+  body: 2
+}
+
+definition{
+  name: pageFramework,
+  parameters: [],
+  result: Nat,
+  body: 3
+}
+
+definition{
   name: isHome,
-  parameters: [length : Nat, opening : Nat],
+  parameters: [length : Nat, opening : Nat, closing : Nat],
   result: Bool,
-  body: ((length =? 1) && (opening =? 47))
+  body: ((length =? 1) && ((opening =? 47) && (closing =? 0)))
+}
+
+definition{
+  name: isAbout,
+  parameters: [length : Nat, opening : Nat, closing : Nat],
+  result: Bool,
+  body: ((length =? 7) && ((opening =? 13336399310058543) && (closing =? 0)))
+}
+
+definition{
+  name: isFramework,
+  parameters: [length : Nat, opening : Nat, closing : Nat],
+  result: Bool,
+  body: ((length =? 11) && ((opening =? 3415543130179860335) && (closing =? 7498543)))
 }
 
 definition{
   name: route,
-  parameters: [length : Nat, opening : Nat],
+  parameters: [length : Nat, opening : Nat, closing : Nat],
   result: Nat,
-  body: (if (isHome length opening) then (pageHome) else (pageNone))
+  body: (if (isHome length opening closing) then (pageHome) else (if (isAbout length opening closing) then (pageAbout) else (if (isFramework length opening closing) then (pageFramework) else (pageNone))))
 }
 
 theorem{
   name: home_exactly_root,
-  parameters: [length : Nat, opening : Nat],
-  statement: (((isHome length opening) = true) <-> ((length = 1) /\ (opening = 47))),
+  parameters: [length : Nat, opening : Nat, closing : Nat],
+  statement: (((isHome length opening closing) = true) <-> ((length = 1) /\ ((opening = 47) /\ (closing = 0)))),
   proof: simplify{
     definitions: [Bool.and_eq_true, Nat.beq_eq, isHome]
   },
   axioms: [propext]
 }
 
+theorem{
+  name: about_exactly_path,
+  parameters: [length : Nat, opening : Nat, closing : Nat],
+  statement: (((isAbout length opening closing) = true) <-> ((length = 7) /\ ((opening = 13336399310058543) /\ (closing = 0)))),
+  proof: simplify{
+    definitions: [Bool.and_eq_true, Nat.beq_eq, isAbout]
+  },
+  axioms: [propext]
+}
+
+theorem{
+  name: framework_exactly_path,
+  parameters: [length : Nat, opening : Nat, closing : Nat],
+  statement: (((isFramework length opening closing) = true) <-> ((length = 11) /\ ((opening = 3415543130179860335) /\ (closing = 7498543)))),
+  proof: simplify{
+    definitions: [Bool.and_eq_true, Nat.beq_eq, isFramework]
+  },
+  axioms: [propext]
+}
+
 definition{
   name: breaksHomeServed,
-  parameters: [length : Nat, opening : Nat],
+  parameters: [length : Nat, opening : Nat, closing : Nat],
   result: Bool,
-  body: (((length =? 1) && (opening =? 47)) && (not ((route length opening) =? (pageHome))))
+  body: (((length =? 1) && ((opening =? 47) && (closing =? 0))) && (not ((route length opening closing) =? (pageHome))))
 }
 
 theorem{
   name: home_served,
-  parameters: [length : Nat, opening : Nat],
-  statement: ((breaksHomeServed length opening) = false),
-  proof: linear_arithmetic{definitions: [breaksHomeServed, isHome, pageHome, pageNone, route]},
+  parameters: [length : Nat, opening : Nat, closing : Nat],
+  statement: ((breaksHomeServed length opening closing) = false),
+  proof: linear_arithmetic{definitions: [breaksHomeServed, isAbout, isFramework, isHome, pageAbout, pageFramework, pageHome, pageNone, route]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksAboutServed,
+  parameters: [length : Nat, opening : Nat, closing : Nat],
+  result: Bool,
+  body: (((length =? 7) && ((opening =? 13336399310058543) && (closing =? 0))) && (not ((route length opening closing) =? (pageAbout))))
+}
+
+theorem{
+  name: about_served,
+  parameters: [length : Nat, opening : Nat, closing : Nat],
+  statement: ((breaksAboutServed length opening closing) = false),
+  proof: linear_arithmetic{definitions: [breaksAboutServed, isAbout, isFramework, isHome, pageAbout, pageFramework, pageHome, pageNone, route]},
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: breaksFrameworkServed,
+  parameters: [length : Nat, opening : Nat, closing : Nat],
+  result: Bool,
+  body: (((length =? 11) && ((opening =? 3415543130179860335) && (closing =? 7498543))) && (not ((route length opening closing) =? (pageFramework))))
+}
+
+theorem{
+  name: framework_served,
+  parameters: [length : Nat, opening : Nat, closing : Nat],
+  statement: ((breaksFrameworkServed length opening closing) = false),
+  proof: linear_arithmetic{definitions: [breaksFrameworkServed, isAbout, isFramework, isHome, pageAbout, pageFramework, pageHome, pageNone, route]},
   axioms: [Quot.sound, propext]
 }
 
 definition{
   name: breaksUnknownRefused,
-  parameters: [length : Nat, opening : Nat],
+  parameters: [length : Nat, opening : Nat, closing : Nat],
   result: Bool,
-  body: ((not ((length =? 1) && (opening =? 47))) && (not ((route length opening) =? (pageNone))))
+  body: (((not ((length =? 1) && ((opening =? 47) && (closing =? 0)))) && ((not ((length =? 7) && ((opening =? 13336399310058543) && (closing =? 0)))) && (not ((length =? 11) && ((opening =? 3415543130179860335) && (closing =? 7498543)))))) && (not ((route length opening closing) =? (pageNone))))
 }
 
 theorem{
   name: unknown_refused,
-  parameters: [length : Nat, opening : Nat],
-  statement: ((breaksUnknownRefused length opening) = false),
-  proof: linear_arithmetic{definitions: [breaksUnknownRefused, isHome, pageHome, pageNone, route]},
+  parameters: [length : Nat, opening : Nat, closing : Nat],
+  statement: ((breaksUnknownRefused length opening closing) = false),
+  proof: linear_arithmetic{definitions: [breaksUnknownRefused, isAbout, isFramework, isHome, pageAbout, pageFramework, pageHome, pageNone, route]},
   axioms: [Quot.sound, propext]
 }
 
 definition{
-  name: firstByte,
-  parameters: [value : Bytes],
+  name: wordFrom,
+  parameters: [value : Bytes, offset : Nat, remaining : Nat, accumulated : Nat],
   result: Nat,
-  body: (match (Foundation.Bytes::byteAt value 0)
-    | Option.none => 0
-    | Option.some byte => (prim to_nat byte : Nat)),
-  axioms: [Quot.sound, propext]
+  body: (match remaining
+    | Nat.zero => accumulated
+    | Nat.succ rest => (match (Foundation.Bytes::byteAt value offset)
+      | Option.none => accumulated
+      | Option.some byte => (wordFrom value (offset + 1) rest ((prim multiply accumulated 256 : Nat) + (prim to_nat byte : Nat))))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: remaining
 }
 
 definition{
@@ -125,7 +199,8 @@ definition{
   name: heroLines,
   parameters: [],
   result: (List String),
-  body: (cons "hero.lead=Your Verifiable"
+  body: (cons "page=home"
+    (cons "hero.lead=Your Verifiable"
     (cons "hero.rest=Agentic Foundation"
     (cons "hero.sub=Build, ship and run self-verifying AI applications that just work. From edge to cloud, and beyond."
     (cons "hero.label=Try agent skill"
@@ -135,7 +210,7 @@ definition{
     (cons "stat.1.label=Standard library"
     (cons "stat.2.value=Byte-precise"
     (cons "stat.2.label=Formal verification"
-    (nil String)))))))))))
+    (nil String))))))))))))
 }
 
 definition{
@@ -164,7 +239,7 @@ definition{
     (cons "about.body=Universal Object Reference (UOR) is an open standard for content–addressed decentralized identity of digital objects. Based on formal verification."
     (cons "about.orgLabel=In production at"
     (cons "about.cta.label=Learn more"
-    (cons "about.cta.href=https://uor.foundation/framework/"
+    (cons "about.cta.href=/framework/"
     (cons "org.1.name=AAIF"
     (cons "org.1.href=https://aaif.io/"
     (cons "org.1.image=aaif"
@@ -270,7 +345,7 @@ definition{
   parameters: [],
   result: (List String),
   body: (cons "footer.1.label=About"
-    (cons "footer.1.href=https://uor.foundation/about/"
+    (cons "footer.1.href=/about/"
     (cons "footer.2.label=Agents"
     (cons "footer.2.href=https://uor.foundation/agents/"
     (cons "footer.copyright=© 2026 The UOR Foundation."
@@ -286,10 +361,231 @@ definition{
 }
 
 definition{
+  name: aboutPageLines,
+  parameters: [],
+  result: (List String),
+  body: (cons "page=about"
+    (cons "intro.label=Open governance"
+    (cons "intro.title=The UOR Foundation."
+    (cons "intro.line=A 501(c)(3) nonprofit maintaining the UOR specification and the projects built on it."
+    (cons "intro.cta.label=Governance on GitHub"
+    (cons "intro.cta.href=https://github.com/UOR-Foundation/.github"
+    (cons "focus.label=What we do"
+    (cons "focus.title=Our focus areas."
+    (cons "focus.1.title=Specification"
+    (cons "focus.1.body=We maintain the formal specification as the Rust crate uor foundation, published on crates.io under Apache 2.0."
+    (cons "focus.2.title=Community"
+    (cons "focus.2.body=We run working groups across mathematics, AI and systems engineering. Everything is published on GitHub."
+    (cons "focus.3.title=Projects"
+    (cons "focus.3.body=A home for open source projects built on the UOR Framework, with community review at every step."
+    (cons "board.label=Governance board"
+    (cons "board.title=Leadership."
+    (cons "board.line=A five member board serving three year terms. All governance rules are published on GitHub."
+    (cons "member.1.name=Bill Wright"
+    (cons "member.1.role=Chair"
+    (cons "member.1.bio=Chairman at Enterprise Neurosystems. Led adoption of enterprise software architectures across multinational corporations."
+    (cons "member.1.href=https://www.linkedin.com/in/billwright1/"
+    (cons "member.1.photo=bill"
+    (cons "member.2.name=Alexander Flom"
+    (cons "member.2.role=Research Director"
+    (cons "member.2.bio=Open standards researcher focused on model centric runtimes and the UOR specification."
+    (cons "member.2.href=https://www.linkedin.com/in/alexander-flom/"
+    (cons "member.2.photo=alex"
+    (cons "member.3.name=Tirath Virdee"
+    (cons "member.3.role=Independent Director"
+    (cons "member.3.bio=Scientist and technology leader specializing in AI, data intelligence and due diligence for emerging technology investments."
+    (cons "member.3.href=https://www.linkedin.com/in/tirath-virdee-6a08255/"
+    (cons "member.3.photo=tirath"
+    (cons "member.4.name=Ilya Paveliev"
+    (cons "member.4.role=Treasurer"
+    (cons "member.4.bio=Investment banking and venture capital background. Founded a VC fund focused on AI and frontier infrastructure."
+    (cons "member.4.href=https://www.linkedin.com/in/trinityinvestor/"
+    (cons "member.4.photo=ilya"
+    (cons "member.5.name=John Haines"
+    (cons "member.5.role=Secretary"
+    (cons "member.5.bio=Operations and governance lead ensuring the foundation runs with transparency and accountability."
+    (cons "member.5.href=https://www.linkedin.com/in/john-haines-62504a35/"
+    (cons "member.5.photo=john"
+    (cons "member.link=LinkedIn"
+    (cons "papers.label=Resources"
+    (cons "papers.title=Governance documents."
+    (cons "paper.1.title=Foundation Bylaws"
+    (cons "paper.1.href=https://github.com/UOR-Foundation/.github/blob/main/governance/The_UOR_Foundation_Bylaws.pdf"
+    (cons "paper.2.title=Code of Conduct"
+    (cons "paper.2.href=https://github.com/UOR-Foundation/.github/blob/main/CODE_OF_CONDUCT.md"
+    (cons "paper.3.title=Contributing Guide"
+    (cons "paper.3.href=https://github.com/UOR-Foundation/.github/blob/main/CONTRIBUTING.md"
+    (cons "paper.4.title=Organization on GitHub"
+    (cons "paper.4.href=https://github.com/UOR-Foundation/.github"
+    (cons "end.title=Build the future with us."
+    (cons "end.cta.label=Join Discord"
+    (cons "end.cta.href=https://discord.gg/U7EAUXFTVF"
+    (nil String)))))))))))))))))))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: aboutPage,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (joinLines (headerLines)) (prim append (joinLines (aboutPageLines)) (joinLines (footerLines)) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: frameworkIntroLines,
+  parameters: [],
+  result: (List String),
+  body: (cons "page=framework"
+    (cons "top.label=UOR Framework"
+    (cons "top.title=Data that proves what it is."
+    (cons "top.line=UOR gives every piece of content a permanent address made from the content itself. Anyone can verify it, anywhere, without asking permission."
+    (cons "ref.1.label=Read the docs"
+    (cons "ref.1.href=https://uor-foundation.github.io/UOR-Framework/"
+    (cons "ref.2.label=View on GitHub"
+    (cons "ref.2.href=https://github.com/UOR-Foundation/UOR-Framework"
+    (cons "ref.3.label=crates.io"
+    (cons "ref.3.href=https://crates.io/crates/uor-foundation"
+    (cons "toc.label=On this page"
+    (cons "toc.1.label=The problem"
+    (cons "toc.1.target=problem"
+    (cons "toc.2.label=How it works"
+    (cons "toc.2.target=how"
+    (cons "toc.3.label=What you get"
+    (cons "toc.3.target=what"
+    (cons "toc.4.label=Who it is for"
+    (cons "toc.4.target=who"
+    (cons "toc.5.label=Glossary"
+    (cons "toc.5.target=glossary"
+    (cons "problem.label=The problem"
+    (cons "problem.title=Same data, many labels."
+    (cons "problem.body.1=Every system invents its own labels for data: web links, file paths, database keys, model IDs."
+    (cons "problem.body.2=Move the data, rename a folder or change a single byte, and those labels break or quietly point at something else."
+    (cons "problem.body.3=Today, identity belongs to whoever hosts the data. Not to the data itself."
+    (cons "chip.1=URL"
+    (cons "chip.2=Path"
+    (cons "chip.3=DB key"
+    (cons "chip.4=Model ID"
+    (cons "chip.5=CID"
+    (cons "chip.6=Hash"
+    (cons "outcome.1=v1 · ok"
+    (cons "outcome.2=v2 · changed"
+    (cons "outcome.3=404 · moved"
+    (cons "problem.caption.labels=Same data, many labels"
+    (cons "problem.caption.host=Host decides"
+    (cons "system.1=APIs"
+    (cons "system.2=Databases"
+    (cons "system.3=Files"
+    (cons "system.4=AI Models"
+    (cons "system.5=Graphs"
+    (cons "system.6=Streams"
+    (cons "system.7=Ledgers"
+    (cons "system.8=Devices"
+    (cons "system.9=Protocols"
+    (cons "problem.one=UOR"
+    (cons "problem.one.label=One shared|system"
+    (nil String)))))))))))))))))))))))))))))))))))))))))))))))))
+}
+
+definition{
+  name: frameworkHowLines,
+  parameters: [],
+  result: (List String),
+  body: (cons "how.label=How it works"
+    (cons "how.title=Addresses derived from content."
+    (cons "pipe.1=data"
+    (cons "pipe.2=canonical form"
+    (cons "pipe.3=SHA 256"
+    (cons "pipe.4=address"
+    (cons "step.1.title=Canonicalize"
+    (cons "step.1.plain=Like tidying a sentence so the same meaning is always written the same way."
+    (cons "step.1.tech=Data is reduced to one exact byte form. For JSON, the uor-addr library sorts keys (RFC 8785), writes each number one way and normalizes text to Unicode NFC. For text, codeHash in prism-code normalizes only line endings, a leading BOM and trailing whitespace."
+    (cons "step.2.title=Fingerprint"
+    (cons "step.2.plain=Like a fingerprint, not a name tag: it comes from what the thing is."
+    (cons "step.2.tech=The canonical bytes are hashed with SHA 256 into a fixed, collision resistant identifier."
+    (cons "step.3.title=Address"
+    (cons "step.3.plain=Like a street address that never changes, because the house never moves."
+    (cons "step.3.tech=The identifier is the address, so the same bytes give the same address everywhere. Routable forms (IPv6, CID, words) are planned; no published package produces them yet."
+    (cons "how.promise=Same content, same address. On any machine, forever."
+    (cons "pillar.1=No registry."
+    (cons "pillar.2=No middleman."
+    (cons "pillar.3=No single point of failure."
+    (nil String))))))))))))))))))))
+}
+
+definition{
+  name: frameworkWhatLines,
+  parameters: [],
+  result: (List String),
+  body: (cons "what.label=What you get"
+    (cons "what.title=What ships today."
+    (cons "what.line=Each format has one canonical form and one hash. Anyone holding the bytes can recompute the identity and check it locally."
+    (cons "code.1=import { canonicalize, codeHash, differs } from \"prism-code\";"
+    (cons "code.2="
+    (cons "code.3=const id = codeHash(\"const answer = 42;\\n\");"
+    (cons "code.4=canonicalize(\"const answer = 42;  \\r\\n\");      // same form"
+    (cons "code.5=differs(\"const answer = 42;\", \"const answer = 43;\"); // true"
+    (cons "output.1.title=Canonical bytes"
+    (cons "output.1.body=JSON: uor-addr for Rust, JavaScript and Python. Text: codeHash in prism-code, which takes text, not any value."
+    (cons "output.2.title=SHA 256 ID"
+    (cons "output.2.body=A permanent identifier derived from those bytes, written sha256: plus hex. A Prism app also carries BLAKE3 identities."
+    (cons "output.3.title=Routable address"
+    (cons "output.3.body=Planned: the same identity as IPv6, CID or human readable words. Not in any published package yet."
+    (cons "output.4.title=Verifier"
+    (cons "output.4.body=Recompute the identity from the bytes and compare. Loading a Prism app recomputes its digests and reports whether they match."
+    (nil String)))))))))))))))))
+}
+
+definition{
+  name: frameworkRestLines,
+  parameters: [],
+  result: (List String),
+  body: (cons "who.label=Who it is for"
+    (cons "who.title=Built for everyone who relies on data."
+    (cons "who.1.title=AI agents and ML"
+    (cons "who.1.body=Every output, model and dataset carries proof of exactly what it is."
+    (cons "who.2.title=Developers"
+    (cons "who.2.body=Stable references that survive moves, renames and system boundaries."
+    (cons "who.3.title=Everyone else"
+    (cons "who.3.body=Simple certainty that information has not been changed along the way."
+    (cons "gloss.label=Glossary"
+    (cons "gloss.title=Plain words."
+    (cons "gloss.1.term=Canonical form"
+    (cons "gloss.1.body=The one agreed way to write a piece of data, byte for byte."
+    (cons "gloss.2.term=Hash"
+    (cons "gloss.2.body=A short fingerprint computed from data. Change one byte and it changes completely."
+    (cons "gloss.3.term=Content address"
+    (cons "gloss.3.body=An address made from what the data is, rather than where it is stored."
+    (cons "gloss.4.term=Verification"
+    (cons "gloss.4.body=Recomputing the fingerprint yourself to confirm the data is genuine."
+    (cons "end.title=Start building."
+    (cons "end.docs.label=Read the docs"
+    (cons "end.docs.href=https://uor.foundation/docs/"
+    (cons "end.cta.label=Join Discord"
+    (cons "end.cta.href=https://discord.gg/U7EAUXFTVF"
+    (nil String))))))))))))))))))))))))
+}
+
+definition{
+  name: frameworkPage,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (joinLines (headerLines)) (prim append (joinLines (frameworkIntroLines)) (prim append (joinLines (frameworkHowLines)) (prim append (joinLines (frameworkWhatLines)) (prim append (joinLines (frameworkRestLines)) (joinLines (footerLines)) : Bytes) : Bytes) : Bytes) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: routeOf,
+  parameters: [value : Bytes],
+  result: Nat,
+  body: (route (Foundation.Bytes::byteLength value) (wordFrom value 0 8 0) (wordFrom value 8 8 0)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
   name: dispatch,
   parameters: [value : Bytes],
   result: Bytes,
-  body: (if ((route (Foundation.Bytes::byteLength value) (firstByte value)) =? (pageHome)) then (homePage) else (prim utf8_encode "not found" : Bytes)),
+  body: (if ((routeOf value) =? (pageHome)) then (homePage) else (if ((routeOf value) =? (pageAbout)) then (aboutPage) else (if ((routeOf value) =? (pageFramework)) then (frameworkPage) else (prim utf8_encode "not found" : Bytes)))),
   axioms: [Quot.sound, propext]
 }
 
@@ -297,7 +593,7 @@ definition{
   name: application,
   parameters: [],
   result: Foundation.View.Text.V1.Model::TextApplication,
-  body: (record Foundation.View.Text.V1.Model::TextApplication {profile := "prismpm/text-application/1", name := "UOR Foundation", cargoName := "uor-foundation", cargoVersion := "0.1.0", cargoDescription := "The UOR Foundation home page: the model answers each path with the page it holds, and refuses every other.", cargoRepository := "https://github.com/UOR-Foundation/website", cargoHomepage := "https://uor.foundation/", libraryRoots := (cons "UorFoundation.Site.dispatch" (nil String)), acceptanceVectors := (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x2f, response := 0x6272616e643d554f5220466f756e646174696f6e0a726962626f6e2e746578743d507269736d2053444b2076302e340a726962626f6e2e7461673d426574610a726962626f6e2e6374613d5374617274206275696c64696e670a6e61762e312e6c6162656c3d554f52204672616d65776f726b0a6e61762e312e7461726765743d61626f75740a6e61762e322e6c6162656c3d507269736d2053444b0a6e61762e322e7461726765743d6672616d65776f726b0a6e61762e332e6c6162656c3d436f6d6d756e6974790a6e61762e332e7461726765743d706f7374730a6c696e6b2e6769746875623d68747470733a2f2f6769746875622e636f6d2f554f522d466f756e646174696f6e0a6c696e6b2e646973636f72643d68747470733a2f2f646973636f72642e67672f553745415558465456460a6865726f2e6c6561643d596f75722056657269666961626c650a6865726f2e726573743d4167656e74696320466f756e646174696f6e0a6865726f2e7375623d4275696c642c207368697020616e642072756e2073656c662d766572696679696e67204149206170706c69636174696f6e732074686174206a75737420776f726b2e2046726f6d206564676520746f20636c6f75642c20616e64206265796f6e642e0a6865726f2e6c6162656c3d547279206167656e7420736b696c6c0a6865726f2e636f6d6d616e643d6e707820707269736d2d636f6465406c617465737420696e69740a6865726f2e737465776172643d53746577617264656420627920616e20696e646570656e64656e74203530312863292833292e0a737461742e312e76616c75653d310a737461742e312e6c6162656c3d5374616e64617264206c6962726172790a737461742e322e76616c75653d427974652d707265636973650a737461742e322e6c6162656c3d466f726d616c20766572696669636174696f6e0a737461742e332e76616c75653d313030250a737461742e332e6c6162656c3d4f70656e20736f757263650a737461742e342e76616c75653d3230302b0a737461742e342e6c6162656c3d436f6e7472696275746f72730a61626f75742e6c6162656c3d4578706c6f726520554f52204672616d65776f726b0a61626f75742e7469746c653d556e6966696564207669727475616c7c61646472657373696e67207374616e646172647c666f7220616c6c206469676974616c206f626a656374732e0a61626f75742e626f64793d556e6976657273616c204f626a656374205265666572656e63652028554f522920697320616e206f70656e207374616e6461726420666f7220636f6e74656e74e2809361646472657373656420646563656e7472616c697a6564206964656e74697479206f66206469676974616c206f626a656374732e204261736564206f6e20666f726d616c20766572696669636174696f6e2e0a61626f75742e6f72674c6162656c3d496e2070726f64756374696f6e2061740a61626f75742e6374612e6c6162656c3d4c6561726e206d6f72650a61626f75742e6374612e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f6672616d65776f726b2f0a6f72672e312e6e616d653d414149460a6f72672e312e687265663d68747470733a2f2f616169662e696f2f0a6f72672e312e696d6167653d616169660a6f72672e322e6e616d653d4d49542050726f6a656374204e414e44410a6f72672e322e687265663d68747470733a2f2f7777772e6d656469612e6d69742e6564752f67726f7570732f6e616e64612f6f766572766965772f0a6f72672e322e696d6167653d6e616e64610a706f696e742e312e7469746c653d4f70656e2062797c64656661756c740a706f696e742e312e6c696e652e313d5061706572732c20737065637320616e6420636f646520617265207075626c69630a706f696e742e312e6c696e652e323d4d4954206f722041706163686520322e302c206672656520746f207573650a706f696e742e312e6c696e652e333d526561642069742c2072756e2069742c206275696c64206f6e2069740a706f696e742e322e7469746c653d4964656e746974792066726f6d7c636f6e74656e740a706f696e742e322e6c696e652e313d546865206164647265737320636f6d65732066726f6d207468652062797465730a706f696e742e322e6c696e652e323d53616d6520646174612c2073616d6520616464726573732c20616c776179730a706f696e742e322e6c696e652e333d4f6e652062797465206368616e6765642c2061206e657720616464726573730a706f696e742e332e7469746c653d4e6f2063656e7472616c7c617574686f726974790a706f696e742e332e6c696e652e313d4e6f207369676e2075702c206e6f207065726d697373696f6e206e65656465640a706f696e742e332e6c696e652e323d4e6f20726567697374727920616e796f6e652063616e206f776e0a706f696e742e332e6c696e652e333d4e6f206f6e652063616e20737769746368206974206f66660a73646b2e6c6162656c3d4275696c64207769746820507269736d2053444b0a73646b2e7469746c653d4167656e74696320646576656c6f706d656e747c74686174206a75737420776f726b732e7c416e7977686572652e0a73646b2e626f64793d416e206f70656e2053444b20746f206275696c642c207368697020616e642072756e2073656c662d766572696679696e67204149206170706c69636174696f6e732e2046726f6d206564676520746f20636c6f75642e0a73646b2e646f63732e6c6162656c3d526561642074686520646f63730a73646b2e646f63732e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f646f63732f0a706f7374732e6c6162656c3d436f6e6e656374207769746820636f6d6d756e6974790a706f7374732e7469746c653d486967686c69676874732e0a706f7374732e616c6c2e6c6162656c3d416c6c20706f7374730a706f7374732e616c6c2e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f626c6f672f0a706f73742e312e63617465676f72793d456e67696e656572696e670a706f73742e312e7469746c653d507269736d2053444b2076302e343a204465736372696265204974204f6e63652e2052756e20497420416e7977686572652e0a706f73742e312e646174653d4e6f76656d6265722031322c20323032360a706f73742e312e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f626c6f672f707269736d2d73646b2d76302d342f0a706f73742e312e696d6167653d707269736d2d73646b2d76302d340a706f73742e322e63617465676f72793d52657365617263680a706f73742e322e7469746c653d53616d6520446174612c20446966666572656e742042797465733a20496e7465677269747920436865636b732054686174205375727669766520526573657269616c697a6174696f6e0a706f73742e322e646174653d4f63746f6265722032312c20323032360a706f73742e322e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f626c6f672f73657269616c697a6174696f6e2d696e76617269616e742d696e746567726974792f0a706f73742e322e696d6167653d73657269616c697a6174696f6e2d696e76617269616e742d696e746567726974790a706f73742e332e63617465676f72793d436f6d6d756e6974790a706f73742e332e7469746c653d4167656e747320646f6e2774206e656564206d6f72652070616765732e2054686579206e656564206f626a6563747320746865792063616e2074727573742e0a706f73742e332e646174653d4175677573742031302c20323032360a706f73742e332e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f626c6f672f6f626a6563742d696e7465726e65742d6e616e64612f0a706f73742e332e696d6167653d6f626a6563742d696e7465726e65742d6e616e64610a706f73742e342e63617465676f72793d436f6d6d756e6974790a706f73742e342e7469746c653d546865205061746820746f205375737461696e61626c652041493a204e6f7465732066726f6d20746865205567616e6461204465657020546563682053756d6d69740a706f73742e342e646174653d4d617920362c20323032360a706f73742e342e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f626c6f672f7375737461696e61626c652d61692d7567616e64612f0a706f73742e342e696d6167653d7375737461696e61626c652d61692d7567616e64610a636c6f73696e672e7469746c653d4c65742773206275696c64207468657c696d706f737369626c652e20546f6765746865722e0a636c6f73696e672e6374612e6c6162656c3d4a6f696e20796f757220636f6d6d756e6974790a636c6f73696e672e6374612e687265663d68747470733a2f2f646973636f72642e67672f553745415558465456460a706572736f6e2e312e6e616d653d416c65780a706572736f6e2e312e726f6c653d436869656620536369656e74697374204020554f520a706572736f6e2e322e6e616d653d5469726174680a706572736f6e2e322e726f6c653d436869656620536369656e7469737420402058656e657369730a706572736f6e2e332e6e616d653d4b61740a706572736f6e2e332e726f6c653d456e67696e656572204020436973636f0a706572736f6e2e342e6e616d653d4a6f686e0a706572736f6e2e342e726f6c653d536f6c7574696f6e7320417263686974656374204020446f4420427573696e6573732053797374656d730a706572736f6e2e352e6e616d653d4d617572610a706572736f6e2e352e726f6c653d45636f73797374656d204020554f520a706572736f6e2e362e6e616d653d42696c6c0a706572736f6e2e362e726f6c653d43686169726d616e204020456e7465727072697365204e6575726f73797374656d730a706572736f6e2e372e6e616d653d4164616d0a706572736f6e2e372e726f6c653d466f756e646572204020c39844580a706572736f6e2e382e6e616d653d496c79610a706572736f6e2e382e726f6c653d466f756e64696e6720506172746e65722040204172657465204361706974616c0a706572736f6e2e392e6e616d653d4172690a706572736f6e2e392e726f6c653d466f756e6465722040204d564d0a706572736f6e2e31302e6e616d653d4d61726b0a706572736f6e2e31302e726f6c653d414920526573656172636865720a706572736f6e2e31312e6e616d653d4d61780a706572736f6e2e31312e726f6c653d456e67696e6565722040204d61697461692028594320533234290a706572736f6e2e31322e6e616d653d4d6174740a706572736f6e2e31322e726f6c653d466f756e646572204020446563656e7472614e65740a6d6f72652e636f756e743d3230302b0a6d6f72652e6c6162656c3d636f6e7472696275746f72730a666f6f7465722e312e6c6162656c3d41626f75740a666f6f7465722e312e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f61626f75742f0a666f6f7465722e322e6c6162656c3d4167656e74730a666f6f7465722e322e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f6167656e74732f0a666f6f7465722e636f707972696768743dc2a920323032362054686520554f5220466f756e646174696f6e2e0a}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x, response := 0x6e6f7420666f756e64}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x2f2f, response := 0x6e6f7420666f756e64}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x2e, response := 0x6e6f7420666f756e64}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x30, response := 0x6e6f7420666f756e64}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x2f646f63732f, response := 0x6e6f7420666f756e64}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x00, response := 0x6e6f7420666f756e64}) (nil Foundation.View.Text.V1.Model::AcceptanceVector)))))))), entryRoot := "UorFoundation.Site.dispatch", coreContract := "hologram:guest/core-wasm@1", requestMaximum := (64 : UInt32), responseMaximum := (8192 : UInt32), guestAllocationMaximum := (16384 : UInt32), capabilitiesEmpty := true, fatArchive := true, primaryLayer := (0 : UInt8), viewLayer := (1 : UInt8), view := (record Foundation.View.Text.V1.Model::TextView {title := "UOR Foundation", heading := "UOR Foundation", inputLabel := "Path", submitLabel := "Open", outputLabel := "Page", inputError := "Invalid request", responseError := "Invalid response"})})
+  body: (record Foundation.View.Text.V1.Model::TextApplication {profile := "prismpm/text-application/1", name := "UOR Foundation", cargoName := "uor-foundation", cargoVersion := "0.1.0", cargoDescription := "The UOR Foundation site: the model answers each path with the page it holds, and refuses every other.", cargoRepository := "https://github.com/UOR-Foundation/website", cargoHomepage := "https://uor.foundation/", libraryRoots := (cons "UorFoundation.Site.dispatch" (nil String)), acceptanceVectors := (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x2f, response := 0x6272616e643d554f5220466f756e646174696f6e0a726962626f6e2e746578743d507269736d2053444b2076302e340a726962626f6e2e7461673d426574610a726962626f6e2e6374613d5374617274206275696c64696e670a6e61762e312e6c6162656c3d554f52204672616d65776f726b0a6e61762e312e7461726765743d61626f75740a6e61762e322e6c6162656c3d507269736d2053444b0a6e61762e322e7461726765743d6672616d65776f726b0a6e61762e332e6c6162656c3d436f6d6d756e6974790a6e61762e332e7461726765743d706f7374730a6c696e6b2e6769746875623d68747470733a2f2f6769746875622e636f6d2f554f522d466f756e646174696f6e0a6c696e6b2e646973636f72643d68747470733a2f2f646973636f72642e67672f553745415558465456460a706167653d686f6d650a6865726f2e6c6561643d596f75722056657269666961626c650a6865726f2e726573743d4167656e74696320466f756e646174696f6e0a6865726f2e7375623d4275696c642c207368697020616e642072756e2073656c662d766572696679696e67204149206170706c69636174696f6e732074686174206a75737420776f726b2e2046726f6d206564676520746f20636c6f75642c20616e64206265796f6e642e0a6865726f2e6c6162656c3d547279206167656e7420736b696c6c0a6865726f2e636f6d6d616e643d6e707820707269736d2d636f6465406c617465737420696e69740a6865726f2e737465776172643d53746577617264656420627920616e20696e646570656e64656e74203530312863292833292e0a737461742e312e76616c75653d310a737461742e312e6c6162656c3d5374616e64617264206c6962726172790a737461742e322e76616c75653d427974652d707265636973650a737461742e322e6c6162656c3d466f726d616c20766572696669636174696f6e0a737461742e332e76616c75653d313030250a737461742e332e6c6162656c3d4f70656e20736f757263650a737461742e342e76616c75653d3230302b0a737461742e342e6c6162656c3d436f6e7472696275746f72730a61626f75742e6c6162656c3d4578706c6f726520554f52204672616d65776f726b0a61626f75742e7469746c653d556e6966696564207669727475616c7c61646472657373696e67207374616e646172647c666f7220616c6c206469676974616c206f626a656374732e0a61626f75742e626f64793d556e6976657273616c204f626a656374205265666572656e63652028554f522920697320616e206f70656e207374616e6461726420666f7220636f6e74656e74e2809361646472657373656420646563656e7472616c697a6564206964656e74697479206f66206469676974616c206f626a656374732e204261736564206f6e20666f726d616c20766572696669636174696f6e2e0a61626f75742e6f72674c6162656c3d496e2070726f64756374696f6e2061740a61626f75742e6374612e6c6162656c3d4c6561726e206d6f72650a61626f75742e6374612e687265663d2f6672616d65776f726b2f0a6f72672e312e6e616d653d414149460a6f72672e312e687265663d68747470733a2f2f616169662e696f2f0a6f72672e312e696d6167653d616169660a6f72672e322e6e616d653d4d49542050726f6a656374204e414e44410a6f72672e322e687265663d68747470733a2f2f7777772e6d656469612e6d69742e6564752f67726f7570732f6e616e64612f6f766572766965772f0a6f72672e322e696d6167653d6e616e64610a706f696e742e312e7469746c653d4f70656e2062797c64656661756c740a706f696e742e312e6c696e652e313d5061706572732c20737065637320616e6420636f646520617265207075626c69630a706f696e742e312e6c696e652e323d4d4954206f722041706163686520322e302c206672656520746f207573650a706f696e742e312e6c696e652e333d526561642069742c2072756e2069742c206275696c64206f6e2069740a706f696e742e322e7469746c653d4964656e746974792066726f6d7c636f6e74656e740a706f696e742e322e6c696e652e313d546865206164647265737320636f6d65732066726f6d207468652062797465730a706f696e742e322e6c696e652e323d53616d6520646174612c2073616d6520616464726573732c20616c776179730a706f696e742e322e6c696e652e333d4f6e652062797465206368616e6765642c2061206e657720616464726573730a706f696e742e332e7469746c653d4e6f2063656e7472616c7c617574686f726974790a706f696e742e332e6c696e652e313d4e6f207369676e2075702c206e6f207065726d697373696f6e206e65656465640a706f696e742e332e6c696e652e323d4e6f20726567697374727920616e796f6e652063616e206f776e0a706f696e742e332e6c696e652e333d4e6f206f6e652063616e20737769746368206974206f66660a73646b2e6c6162656c3d4275696c64207769746820507269736d2053444b0a73646b2e7469746c653d4167656e74696320646576656c6f706d656e747c74686174206a75737420776f726b732e7c416e7977686572652e0a73646b2e626f64793d416e206f70656e2053444b20746f206275696c642c207368697020616e642072756e2073656c662d766572696679696e67204149206170706c69636174696f6e732e2046726f6d206564676520746f20636c6f75642e0a73646b2e646f63732e6c6162656c3d526561642074686520646f63730a73646b2e646f63732e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f646f63732f0a706f7374732e6c6162656c3d436f6e6e656374207769746820636f6d6d756e6974790a706f7374732e7469746c653d486967686c69676874732e0a706f7374732e616c6c2e6c6162656c3d416c6c20706f7374730a706f7374732e616c6c2e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f626c6f672f0a706f73742e312e63617465676f72793d456e67696e656572696e670a706f73742e312e7469746c653d507269736d2053444b2076302e343a204465736372696265204974204f6e63652e2052756e20497420416e7977686572652e0a706f73742e312e646174653d4e6f76656d6265722031322c20323032360a706f73742e312e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f626c6f672f707269736d2d73646b2d76302d342f0a706f73742e312e696d6167653d707269736d2d73646b2d76302d340a706f73742e322e63617465676f72793d52657365617263680a706f73742e322e7469746c653d53616d6520446174612c20446966666572656e742042797465733a20496e7465677269747920436865636b732054686174205375727669766520526573657269616c697a6174696f6e0a706f73742e322e646174653d4f63746f6265722032312c20323032360a706f73742e322e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f626c6f672f73657269616c697a6174696f6e2d696e76617269616e742d696e746567726974792f0a706f73742e322e696d6167653d73657269616c697a6174696f6e2d696e76617269616e742d696e746567726974790a706f73742e332e63617465676f72793d436f6d6d756e6974790a706f73742e332e7469746c653d4167656e747320646f6e2774206e656564206d6f72652070616765732e2054686579206e656564206f626a6563747320746865792063616e2074727573742e0a706f73742e332e646174653d4175677573742031302c20323032360a706f73742e332e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f626c6f672f6f626a6563742d696e7465726e65742d6e616e64612f0a706f73742e332e696d6167653d6f626a6563742d696e7465726e65742d6e616e64610a706f73742e342e63617465676f72793d436f6d6d756e6974790a706f73742e342e7469746c653d546865205061746820746f205375737461696e61626c652041493a204e6f7465732066726f6d20746865205567616e6461204465657020546563682053756d6d69740a706f73742e342e646174653d4d617920362c20323032360a706f73742e342e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f626c6f672f7375737461696e61626c652d61692d7567616e64612f0a706f73742e342e696d6167653d7375737461696e61626c652d61692d7567616e64610a636c6f73696e672e7469746c653d4c65742773206275696c64207468657c696d706f737369626c652e20546f6765746865722e0a636c6f73696e672e6374612e6c6162656c3d4a6f696e20796f757220636f6d6d756e6974790a636c6f73696e672e6374612e687265663d68747470733a2f2f646973636f72642e67672f553745415558465456460a706572736f6e2e312e6e616d653d416c65780a706572736f6e2e312e726f6c653d436869656620536369656e74697374204020554f520a706572736f6e2e322e6e616d653d5469726174680a706572736f6e2e322e726f6c653d436869656620536369656e7469737420402058656e657369730a706572736f6e2e332e6e616d653d4b61740a706572736f6e2e332e726f6c653d456e67696e656572204020436973636f0a706572736f6e2e342e6e616d653d4a6f686e0a706572736f6e2e342e726f6c653d536f6c7574696f6e7320417263686974656374204020446f4420427573696e6573732053797374656d730a706572736f6e2e352e6e616d653d4d617572610a706572736f6e2e352e726f6c653d45636f73797374656d204020554f520a706572736f6e2e362e6e616d653d42696c6c0a706572736f6e2e362e726f6c653d43686169726d616e204020456e7465727072697365204e6575726f73797374656d730a706572736f6e2e372e6e616d653d4164616d0a706572736f6e2e372e726f6c653d466f756e646572204020c39844580a706572736f6e2e382e6e616d653d496c79610a706572736f6e2e382e726f6c653d466f756e64696e6720506172746e65722040204172657465204361706974616c0a706572736f6e2e392e6e616d653d4172690a706572736f6e2e392e726f6c653d466f756e6465722040204d564d0a706572736f6e2e31302e6e616d653d4d61726b0a706572736f6e2e31302e726f6c653d414920526573656172636865720a706572736f6e2e31312e6e616d653d4d61780a706572736f6e2e31312e726f6c653d456e67696e6565722040204d61697461692028594320533234290a706572736f6e2e31322e6e616d653d4d6174740a706572736f6e2e31322e726f6c653d466f756e646572204020446563656e7472614e65740a6d6f72652e636f756e743d3230302b0a6d6f72652e6c6162656c3d636f6e7472696275746f72730a666f6f7465722e312e6c6162656c3d41626f75740a666f6f7465722e312e687265663d2f61626f75742f0a666f6f7465722e322e6c6162656c3d4167656e74730a666f6f7465722e322e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f6167656e74732f0a666f6f7465722e636f707972696768743dc2a920323032362054686520554f5220466f756e646174696f6e2e0a}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x2f61626f75742f, response := 0x6272616e643d554f5220466f756e646174696f6e0a726962626f6e2e746578743d507269736d2053444b2076302e340a726962626f6e2e7461673d426574610a726962626f6e2e6374613d5374617274206275696c64696e670a6e61762e312e6c6162656c3d554f52204672616d65776f726b0a6e61762e312e7461726765743d61626f75740a6e61762e322e6c6162656c3d507269736d2053444b0a6e61762e322e7461726765743d6672616d65776f726b0a6e61762e332e6c6162656c3d436f6d6d756e6974790a6e61762e332e7461726765743d706f7374730a6c696e6b2e6769746875623d68747470733a2f2f6769746875622e636f6d2f554f522d466f756e646174696f6e0a6c696e6b2e646973636f72643d68747470733a2f2f646973636f72642e67672f553745415558465456460a706167653d61626f75740a696e74726f2e6c6162656c3d4f70656e20676f7665726e616e63650a696e74726f2e7469746c653d54686520554f5220466f756e646174696f6e2e0a696e74726f2e6c696e653d4120353031286329283329206e6f6e70726f666974206d61696e7461696e696e672074686520554f522073706563696669636174696f6e20616e64207468652070726f6a65637473206275696c74206f6e2069742e0a696e74726f2e6374612e6c6162656c3d476f7665726e616e6365206f6e204769744875620a696e74726f2e6374612e687265663d68747470733a2f2f6769746875622e636f6d2f554f522d466f756e646174696f6e2f2e6769746875620a666f6375732e6c6162656c3d5768617420776520646f0a666f6375732e7469746c653d4f757220666f6375732061726561732e0a666f6375732e312e7469746c653d53706563696669636174696f6e0a666f6375732e312e626f64793d5765206d61696e7461696e2074686520666f726d616c2073706563696669636174696f6e20617320746865205275737420637261746520756f7220666f756e646174696f6e2c207075626c6973686564206f6e206372617465732e696f20756e6465722041706163686520322e302e0a666f6375732e322e7469746c653d436f6d6d756e6974790a666f6375732e322e626f64793d57652072756e20776f726b696e672067726f757073206163726f7373206d617468656d61746963732c20414920616e642073797374656d7320656e67696e656572696e672e2045766572797468696e67206973207075626c6973686564206f6e204769744875622e0a666f6375732e332e7469746c653d50726f6a656374730a666f6375732e332e626f64793d4120686f6d6520666f72206f70656e20736f757263652070726f6a65637473206275696c74206f6e2074686520554f52204672616d65776f726b2c207769746820636f6d6d756e6974792072657669657720617420657665727920737465702e0a626f6172642e6c6162656c3d476f7665726e616e636520626f6172640a626f6172642e7469746c653d4c6561646572736869702e0a626f6172642e6c696e653d412066697665206d656d62657220626f6172642073657276696e672074687265652079656172207465726d732e20416c6c20676f7665726e616e63652072756c657320617265207075626c6973686564206f6e204769744875622e0a6d656d6265722e312e6e616d653d42696c6c205772696768740a6d656d6265722e312e726f6c653d43686169720a6d656d6265722e312e62696f3d43686169726d616e20617420456e7465727072697365204e6575726f73797374656d732e204c65642061646f7074696f6e206f6620656e746572707269736520736f6674776172652061726368697465637475726573206163726f7373206d756c74696e6174696f6e616c20636f72706f726174696f6e732e0a6d656d6265722e312e687265663d68747470733a2f2f7777772e6c696e6b6564696e2e636f6d2f696e2f62696c6c777269676874312f0a6d656d6265722e312e70686f746f3d62696c6c0a6d656d6265722e322e6e616d653d416c6578616e64657220466c6f6d0a6d656d6265722e322e726f6c653d5265736561726368204469726563746f720a6d656d6265722e322e62696f3d4f70656e207374616e6461726473207265736561726368657220666f6375736564206f6e206d6f64656c2063656e747269632072756e74696d657320616e642074686520554f522073706563696669636174696f6e2e0a6d656d6265722e322e687265663d68747470733a2f2f7777772e6c696e6b6564696e2e636f6d2f696e2f616c6578616e6465722d666c6f6d2f0a6d656d6265722e322e70686f746f3d616c65780a6d656d6265722e332e6e616d653d546972617468205669726465650a6d656d6265722e332e726f6c653d496e646570656e64656e74204469726563746f720a6d656d6265722e332e62696f3d536369656e7469737420616e6420746563686e6f6c6f6779206c6561646572207370656369616c697a696e6720696e2041492c206461746120696e74656c6c6967656e636520616e64206475652064696c6967656e636520666f7220656d657267696e6720746563686e6f6c6f677920696e766573746d656e74732e0a6d656d6265722e332e687265663d68747470733a2f2f7777772e6c696e6b6564696e2e636f6d2f696e2f7469726174682d7669726465652d366130383235352f0a6d656d6265722e332e70686f746f3d7469726174680a6d656d6265722e342e6e616d653d496c796120506176656c6965760a6d656d6265722e342e726f6c653d5472656173757265720a6d656d6265722e342e62696f3d496e766573746d656e742062616e6b696e6720616e642076656e74757265206361706974616c206261636b67726f756e642e20466f756e64656420612056432066756e6420666f6375736564206f6e20414920616e642066726f6e7469657220696e6672617374727563747572652e0a6d656d6265722e342e687265663d68747470733a2f2f7777772e6c696e6b6564696e2e636f6d2f696e2f7472696e697479696e766573746f722f0a6d656d6265722e342e70686f746f3d696c79610a6d656d6265722e352e6e616d653d4a6f686e204861696e65730a6d656d6265722e352e726f6c653d5365637265746172790a6d656d6265722e352e62696f3d4f7065726174696f6e7320616e6420676f7665726e616e6365206c65616420656e737572696e672074686520666f756e646174696f6e2072756e732077697468207472616e73706172656e637920616e64206163636f756e746162696c6974792e0a6d656d6265722e352e687265663d68747470733a2f2f7777772e6c696e6b6564696e2e636f6d2f696e2f6a6f686e2d6861696e65732d36323530346133352f0a6d656d6265722e352e70686f746f3d6a6f686e0a6d656d6265722e6c696e6b3d4c696e6b6564496e0a7061706572732e6c6162656c3d5265736f75726365730a7061706572732e7469746c653d476f7665726e616e636520646f63756d656e74732e0a70617065722e312e7469746c653d466f756e646174696f6e2042796c6177730a70617065722e312e687265663d68747470733a2f2f6769746875622e636f6d2f554f522d466f756e646174696f6e2f2e6769746875622f626c6f622f6d61696e2f676f7665726e616e63652f5468655f554f525f466f756e646174696f6e5f42796c6177732e7064660a70617065722e322e7469746c653d436f6465206f6620436f6e647563740a70617065722e322e687265663d68747470733a2f2f6769746875622e636f6d2f554f522d466f756e646174696f6e2f2e6769746875622f626c6f622f6d61696e2f434f44455f4f465f434f4e445543542e6d640a70617065722e332e7469746c653d436f6e747269627574696e672047756964650a70617065722e332e687265663d68747470733a2f2f6769746875622e636f6d2f554f522d466f756e646174696f6e2f2e6769746875622f626c6f622f6d61696e2f434f4e545249425554494e472e6d640a70617065722e342e7469746c653d4f7267616e697a6174696f6e206f6e204769744875620a70617065722e342e687265663d68747470733a2f2f6769746875622e636f6d2f554f522d466f756e646174696f6e2f2e6769746875620a656e642e7469746c653d4275696c64207468652066757475726520776974682075732e0a656e642e6374612e6c6162656c3d4a6f696e20446973636f72640a656e642e6374612e687265663d68747470733a2f2f646973636f72642e67672f553745415558465456460a666f6f7465722e312e6c6162656c3d41626f75740a666f6f7465722e312e687265663d2f61626f75742f0a666f6f7465722e322e6c6162656c3d4167656e74730a666f6f7465722e322e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f6167656e74732f0a666f6f7465722e636f707972696768743dc2a920323032362054686520554f5220466f756e646174696f6e2e0a}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x2f6672616d65776f726b2f, response := 0x6272616e643d554f5220466f756e646174696f6e0a726962626f6e2e746578743d507269736d2053444b2076302e340a726962626f6e2e7461673d426574610a726962626f6e2e6374613d5374617274206275696c64696e670a6e61762e312e6c6162656c3d554f52204672616d65776f726b0a6e61762e312e7461726765743d61626f75740a6e61762e322e6c6162656c3d507269736d2053444b0a6e61762e322e7461726765743d6672616d65776f726b0a6e61762e332e6c6162656c3d436f6d6d756e6974790a6e61762e332e7461726765743d706f7374730a6c696e6b2e6769746875623d68747470733a2f2f6769746875622e636f6d2f554f522d466f756e646174696f6e0a6c696e6b2e646973636f72643d68747470733a2f2f646973636f72642e67672f553745415558465456460a706167653d6672616d65776f726b0a746f702e6c6162656c3d554f52204672616d65776f726b0a746f702e7469746c653d4461746120746861742070726f76657320776861742069742069732e0a746f702e6c696e653d554f52206769766573206576657279207069656365206f6620636f6e74656e742061207065726d616e656e742061646472657373206d6164652066726f6d2074686520636f6e74656e7420697473656c662e20416e796f6e652063616e207665726966792069742c20616e7977686572652c20776974686f75742061736b696e67207065726d697373696f6e2e0a7265662e312e6c6162656c3d526561642074686520646f63730a7265662e312e687265663d68747470733a2f2f756f722d666f756e646174696f6e2e6769746875622e696f2f554f522d4672616d65776f726b2f0a7265662e322e6c6162656c3d56696577206f6e204769744875620a7265662e322e687265663d68747470733a2f2f6769746875622e636f6d2f554f522d466f756e646174696f6e2f554f522d4672616d65776f726b0a7265662e332e6c6162656c3d6372617465732e696f0a7265662e332e687265663d68747470733a2f2f6372617465732e696f2f6372617465732f756f722d666f756e646174696f6e0a746f632e6c6162656c3d4f6e207468697320706167650a746f632e312e6c6162656c3d5468652070726f626c656d0a746f632e312e7461726765743d70726f626c656d0a746f632e322e6c6162656c3d486f7720697420776f726b730a746f632e322e7461726765743d686f770a746f632e332e6c6162656c3d5768617420796f75206765740a746f632e332e7461726765743d776861740a746f632e342e6c6162656c3d57686f20697420697320666f720a746f632e342e7461726765743d77686f0a746f632e352e6c6162656c3d476c6f73736172790a746f632e352e7461726765743d676c6f73736172790a70726f626c656d2e6c6162656c3d5468652070726f626c656d0a70726f626c656d2e7469746c653d53616d6520646174612c206d616e79206c6162656c732e0a70726f626c656d2e626f64792e313d45766572792073797374656d20696e76656e747320697473206f776e206c6162656c7320666f7220646174613a20776562206c696e6b732c2066696c652070617468732c206461746162617365206b6579732c206d6f64656c204944732e0a70726f626c656d2e626f64792e323d4d6f76652074686520646174612c2072656e616d65206120666f6c646572206f72206368616e676520612073696e676c6520627974652c20616e642074686f7365206c6162656c7320627265616b206f722071756965746c7920706f696e7420617420736f6d657468696e6720656c73652e0a70726f626c656d2e626f64792e333d546f6461792c206964656e746974792062656c6f6e677320746f2077686f6576657220686f7374732074686520646174612e204e6f7420746f20746865206461746120697473656c662e0a636869702e313d55524c0a636869702e323d506174680a636869702e333d4442206b65790a636869702e343d4d6f64656c2049440a636869702e353d4349440a636869702e363d486173680a6f7574636f6d652e313d763120c2b7206f6b0a6f7574636f6d652e323d763220c2b7206368616e6765640a6f7574636f6d652e333d34303420c2b7206d6f7665640a70726f626c656d2e63617074696f6e2e6c6162656c733d53616d6520646174612c206d616e79206c6162656c730a70726f626c656d2e63617074696f6e2e686f73743d486f737420646563696465730a73797374656d2e313d415049730a73797374656d2e323d4461746162617365730a73797374656d2e333d46696c65730a73797374656d2e343d4149204d6f64656c730a73797374656d2e353d4772617068730a73797374656d2e363d53747265616d730a73797374656d2e373d4c6564676572730a73797374656d2e383d446576696365730a73797374656d2e393d50726f746f636f6c730a70726f626c656d2e6f6e653d554f520a70726f626c656d2e6f6e652e6c6162656c3d4f6e65207368617265647c73797374656d0a686f772e6c6162656c3d486f7720697420776f726b730a686f772e7469746c653d41646472657373657320646572697665642066726f6d20636f6e74656e742e0a706970652e313d646174610a706970652e323d63616e6f6e6963616c20666f726d0a706970652e333d534841203235360a706970652e343d616464726573730a737465702e312e7469746c653d43616e6f6e6963616c697a650a737465702e312e706c61696e3d4c696b652074696479696e6720612073656e74656e636520736f207468652073616d65206d65616e696e6720697320616c77617973207772697474656e207468652073616d65207761792e0a737465702e312e746563683d44617461206973207265647563656420746f206f6e65206578616374206279746520666f726d2e20466f72204a534f4e2c2074686520756f722d61646472206c69627261727920736f727473206b65797320285246432038373835292c207772697465732065616368206e756d626572206f6e652077617920616e64206e6f726d616c697a6573207465787420746f20556e69636f6465204e46432e20466f7220746578742c20636f64654861736820696e20707269736d2d636f6465206e6f726d616c697a6573206f6e6c79206c696e6520656e64696e67732c2061206c656164696e6720424f4d20616e6420747261696c696e6720776869746573706163652e0a737465702e322e7469746c653d46696e6765727072696e740a737465702e322e706c61696e3d4c696b6520612066696e6765727072696e742c206e6f742061206e616d65207461673a20697420636f6d65732066726f6d207768617420746865207468696e672069732e0a737465702e322e746563683d5468652063616e6f6e6963616c20627974657320617265206861736865642077697468205348412032353620696e746f20612066697865642c20636f6c6c6973696f6e20726573697374616e74206964656e7469666965722e0a737465702e332e7469746c653d416464726573730a737465702e332e706c61696e3d4c696b6520612073747265657420616464726573732074686174206e65766572206368616e6765732c20626563617573652074686520686f757365206e65766572206d6f7665732e0a737465702e332e746563683d546865206964656e7469666965722069732074686520616464726573732c20736f207468652073616d652062797465732067697665207468652073616d65206164647265737320657665727977686572652e20526f757461626c6520666f726d732028495076362c204349442c20776f726473292061726520706c616e6e65643b206e6f207075626c6973686564207061636b6167652070726f6475636573207468656d207965742e0a686f772e70726f6d6973653d53616d6520636f6e74656e742c2073616d6520616464726573732e204f6e20616e79206d616368696e652c20666f72657665722e0a70696c6c61722e313d4e6f2072656769737472792e0a70696c6c61722e323d4e6f206d6964646c656d616e2e0a70696c6c61722e333d4e6f2073696e676c6520706f696e74206f66206661696c7572652e0a776861742e6c6162656c3d5768617420796f75206765740a776861742e7469746c653d5768617420736869707320746f6461792e0a776861742e6c696e653d4561636820666f726d617420686173206f6e652063616e6f6e6963616c20666f726d20616e64206f6e6520686173682e20416e796f6e6520686f6c64696e67207468652062797465732063616e207265636f6d7075746520746865206964656e7469747920616e6420636865636b206974206c6f63616c6c792e0a636f64652e313d696d706f7274207b2063616e6f6e6963616c697a652c20636f6465486173682c2064696666657273207d2066726f6d2022707269736d2d636f6465223b0a636f64652e323d0a636f64652e333d636f6e7374206964203d20636f6465486173682822636f6e737420616e73776572203d2034323b5c6e22293b0a636f64652e343d63616e6f6e6963616c697a652822636f6e737420616e73776572203d2034323b20205c725c6e22293b2020202020202f2f2073616d6520666f726d0a636f64652e353d646966666572732822636f6e737420616e73776572203d2034323b222c2022636f6e737420616e73776572203d2034333b22293b202f2f20747275650a6f75747075742e312e7469746c653d43616e6f6e6963616c2062797465730a6f75747075742e312e626f64793d4a534f4e3a20756f722d6164647220666f7220527573742c204a61766153637269707420616e6420507974686f6e2e20546578743a20636f64654861736820696e20707269736d2d636f64652c2077686963682074616b657320746578742c206e6f7420616e792076616c75652e0a6f75747075742e322e7469746c653d534841203235362049440a6f75747075742e322e626f64793d41207065726d616e656e74206964656e74696669657220646572697665642066726f6d2074686f73652062797465732c207772697474656e207368613235363a20706c7573206865782e204120507269736d2061707020616c736f206361727269657320424c414b4533206964656e7469746965732e0a6f75747075742e332e7469746c653d526f757461626c6520616464726573730a6f75747075742e332e626f64793d506c616e6e65643a207468652073616d65206964656e7469747920617320495076362c20434944206f722068756d616e207265616461626c6520776f7264732e204e6f7420696e20616e79207075626c6973686564207061636b616765207965742e0a6f75747075742e342e7469746c653d56657269666965720a6f75747075742e342e626f64793d5265636f6d7075746520746865206964656e746974792066726f6d2074686520627974657320616e6420636f6d706172652e204c6f6164696e67206120507269736d20617070207265636f6d707574657320697473206469676573747320616e64207265706f72747320776865746865722074686579206d617463682e0a77686f2e6c6162656c3d57686f20697420697320666f720a77686f2e7469746c653d4275696c7420666f722065766572796f6e652077686f2072656c696573206f6e20646174612e0a77686f2e312e7469746c653d4149206167656e747320616e64204d4c0a77686f2e312e626f64793d4576657279206f75747075742c206d6f64656c20616e64206461746173657420636172726965732070726f6f66206f662065786163746c7920776861742069742069732e0a77686f2e322e7469746c653d446576656c6f706572730a77686f2e322e626f64793d537461626c65207265666572656e63657320746861742073757276697665206d6f7665732c2072656e616d657320616e642073797374656d20626f756e6461726965732e0a77686f2e332e7469746c653d45766572796f6e6520656c73650a77686f2e332e626f64793d53696d706c65206365727461696e7479207468617420696e666f726d6174696f6e20686173206e6f74206265656e206368616e67656420616c6f6e6720746865207761792e0a676c6f73732e6c6162656c3d476c6f73736172790a676c6f73732e7469746c653d506c61696e20776f7264732e0a676c6f73732e312e7465726d3d43616e6f6e6963616c20666f726d0a676c6f73732e312e626f64793d546865206f6e65206167726565642077617920746f2077726974652061207069656365206f6620646174612c206279746520666f7220627974652e0a676c6f73732e322e7465726d3d486173680a676c6f73732e322e626f64793d412073686f72742066696e6765727072696e7420636f6d70757465642066726f6d20646174612e204368616e6765206f6e65206279746520616e64206974206368616e67657320636f6d706c6574656c792e0a676c6f73732e332e7465726d3d436f6e74656e7420616464726573730a676c6f73732e332e626f64793d416e2061646472657373206d6164652066726f6d20776861742074686520646174612069732c20726174686572207468616e2077686572652069742069732073746f7265642e0a676c6f73732e342e7465726d3d566572696669636174696f6e0a676c6f73732e342e626f64793d5265636f6d707574696e67207468652066696e6765727072696e7420796f757273656c6620746f20636f6e6669726d2074686520646174612069732067656e75696e652e0a656e642e7469746c653d5374617274206275696c64696e672e0a656e642e646f63732e6c6162656c3d526561642074686520646f63730a656e642e646f63732e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f646f63732f0a656e642e6374612e6c6162656c3d4a6f696e20446973636f72640a656e642e6374612e687265663d68747470733a2f2f646973636f72642e67672f553745415558465456460a666f6f7465722e312e6c6162656c3d41626f75740a666f6f7465722e312e687265663d2f61626f75742f0a666f6f7465722e322e6c6162656c3d4167656e74730a666f6f7465722e322e687265663d68747470733a2f2f756f722e666f756e646174696f6e2f6167656e74732f0a666f6f7465722e636f707972696768743dc2a920323032362054686520554f5220466f756e646174696f6e2e0a}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x, response := 0x6e6f7420666f756e64}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x2f2f, response := 0x6e6f7420666f756e64}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x2e, response := 0x6e6f7420666f756e64}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x30, response := 0x6e6f7420666f756e64}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x2f646f63732f, response := 0x6e6f7420666f756e64}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x00, response := 0x6e6f7420666f756e64}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x2f61626f7574, response := 0x6e6f7420666f756e64}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x2f61626f75742f78, response := 0x6e6f7420666f756e64}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x2f6672616d65776f726b, response := 0x6e6f7420666f756e64}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x2f6672616d65776f726b2f78, response := 0x6e6f7420666f756e64}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x2f6672616d65776f, response := 0x6e6f7420666f756e64}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x2f6672616d65776f726b582f, response := 0x6e6f7420666f756e64}) (nil Foundation.View.Text.V1.Model::AcceptanceVector)))))))))))))))), entryRoot := "UorFoundation.Site.dispatch", coreContract := "hologram:guest/core-wasm@1", requestMaximum := (64 : UInt32), responseMaximum := (16384 : UInt32), guestAllocationMaximum := (32768 : UInt32), capabilitiesEmpty := true, fatArchive := true, primaryLayer := (0 : UInt8), viewLayer := (1 : UInt8), view := (record Foundation.View.Text.V1.Model::TextView {title := "UOR Foundation", heading := "UOR Foundation", inputLabel := "Path", submitLabel := "Open", outputLabel := "Page", inputError := "Invalid request", responseError := "Invalid response"})})
 }
 \end{semanticmodule}
 \end{lexlean}

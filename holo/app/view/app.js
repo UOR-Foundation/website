@@ -1,4 +1,4 @@
-// The page's behaviour. The model decides every word and link; this file only places them.
+// The page's behaviour. The model decides every word, link and page; this file only places them.
 import { invoke } from './prism.js';
 
 const HOME = '/';
@@ -20,6 +20,7 @@ const el = (tag, className, text) => {
   if (text !== undefined) node.textContent = text;
   return node;
 };
+const at = (id) => document.getElementById(id);
 
 // A value with `|` in it is several lines; each is text, never markup.
 function lines(node, value) {
@@ -30,10 +31,15 @@ function lines(node, value) {
   });
 }
 
-// An address the model gives is followed only when it is a web address.
-const link = (node, href) => {
-  if (/^https:\/\//.test(href ?? '')) { node.href = href; node.target = '_blank'; node.rel = 'noreferrer'; }
-};
+// An address the model gives is a page of this app when it is a path, and a web address when it is https.
+// Anything else is not followed.
+function link(node, href) {
+  node.removeAttribute('href');
+  node.removeAttribute('target');
+  delete node.dataset.path;
+  if (/^\/[a-z/-]*$/.test(href ?? '')) { node.href = '#'; node.dataset.path = href; }
+  else if (/^https:\/\//.test(href ?? '')) { node.href = href; node.target = '_blank'; node.rel = 'noreferrer'; }
+}
 
 /** The numbered entries under a prefix, `prefix.1.…`, `prefix.2.…`, for as long as `first` is given. */
 function* entries(page, prefix, first) {
@@ -41,43 +47,35 @@ function* entries(page, prefix, first) {
     yield (field) => page.get(`${prefix}.${n}.${field}`) ?? '';
   }
 }
+/** The numbered values under a prefix, `prefix.1`, `prefix.2`, for as long as they are given. */
+function* values(page, prefix) {
+  for (let n = 1; page.has(`${prefix}.${n}`); n += 1) yield page.get(`${prefix}.${n}`);
+}
 
 // An image is one of the View's own files, named by a key of letters, digits and dashes.
 const picture = (kind, key) => `pic pic-${kind}-${String(key).toLowerCase().replace(/[^a-z0-9-]/g, '')}`;
+const face = (kind, key, name) => {
+  const node = el('span', picture(kind, key));
+  node.setAttribute('role', 'img');
+  node.setAttribute('aria-label', name);
+  return node;
+};
+const card = (...children) => { const node = el('div', 'card'); node.append(...children); return node; };
+const number = (n) => `0${n}`;
 
-function draw(page) {
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = page.get(node.dataset.text) ?? '';
-  for (const node of document.querySelectorAll('[data-lines]')) lines(node, page.get(node.dataset.lines) ?? '');
-  for (const node of document.querySelectorAll('[data-href]')) link(node, page.get(node.dataset.href));
-  document.title = page.get('brand') ?? document.title;
-
-  const nav = document.getElementById('nav');
-  for (const item of entries(page, 'nav', 'label')) {
-    const a = el('a', '', item('label'));
-    a.href = `#${item('target').replace(/[^a-z]/g, '')}`;
-    nav.append(a);
-  }
-
-  const stats = document.getElementById('stats');
+function drawHome(page) {
   for (const item of entries(page, 'stat', 'value')) {
     const cell = el('div', 'stat');
     cell.append(el('p', 'stat-value', item('value')), el('p', 'stat-label', item('label')));
-    stats.append(cell);
+    at('stats').append(cell);
   }
-
-  const orgs = document.getElementById('orgs');
   for (const item of entries(page, 'org', 'name')) {
     const a = el('a', 'org');
     a.setAttribute('aria-label', item('name'));
     link(a, item('href'));
-    const logo = el('span', picture('org', item('image')));
-    logo.setAttribute('role', 'img');
-    logo.setAttribute('aria-label', item('name'));
-    a.append(logo);
-    orgs.append(a);
+    a.append(face('org', item('image'), item('name')));
+    at('orgs').append(a);
   }
-
-  const points = document.getElementById('points');
   for (const item of entries(page, 'point', 'title')) {
     const column = el('div', 'point');
     const title = el('h3');
@@ -85,76 +83,177 @@ function draw(page) {
     const list = el('ul');
     for (let n = 1; item(`line.${n}`) !== ''; n += 1) list.append(el('li', '', item(`line.${n}`)));
     column.append(title, list);
-    points.append(column);
+    at('points').append(column);
   }
-
-  const rail = document.getElementById('rail');
   for (const item of entries(page, 'post', 'title')) {
-    const card = el('a', 'post');
-    link(card, item('href'));
+    const post = el('a', 'post');
+    link(post, item('href'));
     const cover = el('div', 'post-cover');
     cover.append(el('div', picture('post', item('image'))), el('div', 'post-shade'));
     const text = el('div', 'post-text');
     text.append(el('p', 'category', item('category')), el('h3', '', item('title')), el('p', 'date', item('date')));
-    card.append(cover, text);
-    rail.append(card);
+    post.append(cover, text);
+    at('rail').append(post);
   }
-
-  const people = document.getElementById('people');
   for (const item of entries(page, 'person', 'name')) {
     const person = el('div', 'person');
     const hex = el('span', 'hex');
-    const face = el('span', picture('person', item('name')));
-    face.setAttribute('role', 'img');
-    face.setAttribute('aria-label', item('name'));
-    hex.append(face);
+    hex.append(face('person', item('name'), item('name')));
     person.append(hex, el('p', 'person-name', item('name')), el('p', 'person-role', item('role')));
-    people.append(person);
+    at('people').append(person);
   }
   if (page.has('more.count')) {
     const more = el('div', 'person');
-    const hex = el('span', 'hex more', '+');
-    more.append(hex, el('p', 'person-name', page.get('more.count')), el('p', 'person-role', page.get('more.label') ?? ''));
-    people.append(more);
-  }
-
-  const foot = document.getElementById('foot-links');
-  for (const item of entries(page, 'footer', 'label')) {
-    const a = el('a', '', item('label'));
-    link(a, item('href'));
-    foot.append(a);
+    more.append(el('span', 'hex more', '+'), el('p', 'person-name', page.get('more.count')), el('p', 'person-role', page.get('more.label') ?? ''));
+    at('people').append(more);
   }
 }
 
-function behave() {
-  const ribbon = document.getElementById('ribbon');
-  document.getElementById('ribbon-close').addEventListener('click', () => { ribbon.hidden = true; });
+function drawAbout(page) {
+  let n = 0;
+  for (const item of entries(page, 'focus', 'title')) {
+    n += 1;
+    at('focus').append(card(el('p', 'category', number(n)), el('h3', '', item('title')), el('p', 'card-body', item('body'))));
+  }
+  for (const item of entries(page, 'member', 'name')) {
+    const member = el('a', 'card member');
+    link(member, item('href'));
+    const hex = el('span', 'hex');
+    hex.append(face('board', item('photo'), item('name')));
+    member.append(hex, el('h3', 'member-name', item('name')), el('p', 'category', item('role')), el('p', 'card-body small', item('bio')), el('span', 'member-link', page.get('member.link') ?? ''));
+    at('members').append(member);
+  }
+  for (const item of entries(page, 'paper', 'title')) {
+    const row = el('a', 'row');
+    link(row, item('href'));
+    row.append(el('span', 'row-title', item('title')), el('span', 'row-mark', '↗'));
+    at('papers').append(row);
+  }
+}
 
-  const top = document.getElementById('top');
+function drawFramework(page) {
+  for (const item of entries(page, 'ref', 'label')) {
+    const a = el('a', 'button ghost', item('label'));
+    link(a, item('href'));
+    at('refs').append(a);
+  }
+  for (const item of entries(page, 'toc', 'label')) {
+    const a = el('a', '', item('label'));
+    a.href = `#${item('target').replace(/[^a-z]/g, '')}`;
+    at('toc').append(a);
+  }
+  for (const text of values(page, 'problem.body')) at('problem-body').append(el('p', 'body', text));
+  for (const text of values(page, 'chip')) at('chips').append(el('span', 'chip', text));
+  for (const text of values(page, 'outcome')) at('outcomes').append(el('span', 'outcome', text));
+  for (const text of values(page, 'system')) at('systems').append(el('span', 'system', text));
+  let first = true;
+  for (const text of values(page, 'pipe')) {
+    if (!first) at('pipe').append(el('span', 'arrow', '→'));
+    at('pipe').append(el('span', 'chip', text));
+    first = false;
+  }
+  let n = 0;
+  for (const item of entries(page, 'step', 'title')) {
+    n += 1;
+    at('steps').append(card(el('p', 'category', number(n)), el('h3', '', item('title')), el('p', 'card-body bright', item('plain')), el('p', 'card-body small ruled', item('tech'))));
+  }
+  at('pillars').textContent = [...values(page, 'pillar')].join('  ·  ');
+  at('code').textContent = [...values(page, 'code')].join('\n');
+  for (const item of entries(page, 'output', 'title')) at('outputs').append(card(el('h3', 'big', item('title')), el('p', 'card-body small', item('body'))));
+  for (const item of entries(page, 'who', 'title')) at('who-items').append(card(el('h3', '', item('title')), el('p', 'card-body', item('body'))));
+  for (const item of entries(page, 'gloss', 'term')) {
+    const row = el('div', 'row term');
+    row.append(el('dt', 'row-title', item('term')), el('dd', '', item('body')));
+    at('gloss').append(row);
+  }
+}
+
+const DRAW = { home: drawHome, about: drawAbout, framework: drawFramework };
+let current = null;
+
+function draw(page) {
+  const name = page.get('page');
+  if (!Object.hasOwn(DRAW, name)) throw new Error('The model answered a page this View cannot draw.');
+  for (const node of document.querySelectorAll('[data-list]')) node.replaceChildren();
+  for (const node of document.querySelectorAll('[data-text]')) node.textContent = page.get(node.dataset.text) ?? '';
+  for (const node of document.querySelectorAll('[data-lines]')) lines(node, page.get(node.dataset.lines) ?? '');
+  for (const node of document.querySelectorAll('[data-href]')) link(node, page.get(node.dataset.href));
+  document.title = page.get('brand') ?? document.title;
+
+  // The header's sections are the home page's; from another page they lead there first.
+  for (const item of entries(page, 'nav', 'label')) {
+    const a = el('a', '', item('label'));
+    a.href = '#';
+    a.dataset.section = item('target').replace(/[^a-z]/g, '');
+    at('nav').append(a);
+  }
+  for (const item of entries(page, 'footer', 'label')) {
+    const a = el('a', '', item('label'));
+    link(a, item('href'));
+    at('foot-links').append(a);
+  }
+  DRAW[name](page);
+  for (const main of document.querySelectorAll('main[data-page]')) main.hidden = main.dataset.page !== name;
+  at('ribbon').hidden = name !== 'home' || at('ribbon').dataset.closed === 'yes';
+  current = name;
+}
+
+const refused = (message) => {
+  at('site').hidden = true;
+  at('refused').textContent = message;
+  at('refused').hidden = false;
+};
+
+/** Ask the model for the page at a path and draw it. The model's refusal is shown as it is given. */
+async function open(path, section) {
+  let answer;
+  try { answer = await invoke(path); } catch (error) { refused(error.message); return; }
+  if (answer === REFUSAL) { refused(`The model holds no page at ${path}.`); return; }
+  try { draw(read(answer)); } catch (error) { refused(error.message); return; }
+  at('refused').hidden = true;
+  at('site').hidden = false;
+  if (section) at(section)?.scrollIntoView();
+  else window.scrollTo(0, 0);
+}
+
+function behave() {
+  at('ribbon-close').addEventListener('click', () => { at('ribbon').dataset.closed = 'yes'; at('ribbon').hidden = true; });
+
+  const top = at('top');
   const scrolled = () => top.classList.toggle('scrolled', window.scrollY > 8);
   scrolled();
   window.addEventListener('scroll', scrolled, { passive: true });
 
-  const rail = document.getElementById('rail');
+  const rail = at('rail');
   const slide = (direction) => rail.scrollBy({ left: direction * rail.clientWidth * 0.9, behavior: 'smooth' });
-  document.getElementById('posts-back').addEventListener('click', () => slide(-1));
-  document.getElementById('posts-next').addEventListener('click', () => slide(1));
+  at('posts-back').addEventListener('click', () => slide(-1));
+  at('posts-next').addEventListener('click', () => slide(1));
 
-  // A link inside the page moves the page; it never leaves it.
+  // A link to a page of this app asks the model for it; a link to a section moves the page; neither leaves it.
   document.addEventListener('click', (event) => {
-    const a = event.target.closest('a[href^="#"]');
+    const a = event.target.closest('a');
     if (!a) return;
-    event.preventDefault();
-    document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView({ behavior: 'smooth' });
+    if (a.dataset.path) { event.preventDefault(); open(a.dataset.path); return; }
+    if (a.dataset.section) {
+      event.preventDefault();
+      if (current === 'home') at(a.dataset.section)?.scrollIntoView({ behavior: 'smooth' });
+      else open(HOME, a.dataset.section);
+      return;
+    }
+    const href = a.getAttribute('href') ?? '';
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      if (href.length > 1) at(href.slice(1))?.scrollIntoView({ behavior: 'smooth' });
+    }
   });
 
   for (const button of document.querySelectorAll('[data-copy]')) {
     button.addEventListener('click', async () => {
-      const text = button.querySelector('.command-text').textContent;
+      const source = button.querySelector('.command-text');
       let copied = false;
-      try { await navigator.clipboard.writeText(text); copied = true; } catch {
+      try { await navigator.clipboard.writeText(source.textContent); copied = true; } catch {
         const range = document.createRange();
-        range.selectNodeContents(button.querySelector('.command-text'));
+        range.selectNodeContents(source);
         const selection = getSelection();
         selection.removeAllRanges();
         selection.addRange(range);
@@ -167,20 +266,5 @@ function behave() {
   }
 }
 
-const refused = (message) => {
-  const note = document.getElementById('refused');
-  note.textContent = message;
-  note.hidden = false;
-};
-
-try {
-  const answer = await invoke(HOME);
-  if (answer === REFUSAL) refused('The model holds no page at this path.');
-  else {
-    draw(read(answer));
-    document.getElementById('site').hidden = false;
-    behave();
-  }
-} catch (error) {
-  refused(error.message);
-}
+behave();
+await open(HOME);

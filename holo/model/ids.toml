@@ -47,3 +47,17 @@ statement = "The site answers not found to every request that is not the path of
 theorems = ["Site.unknown_refused"]
 failure = "not found"
 negative = "SITE-02"
+
+[[id]]
+id = "SITE-03"
+level = "build"
+suite = "site"
+statement = "The site routes a request to the about page exactly when the request is the seven byte path /about/"
+theorems = ["Site.about_exactly_path", "Site.about_served"]
+
+[[id]]
+id = "SITE-04"
+level = "build"
+suite = "site"
+statement = "The site routes a request to the framework page exactly when the request is the eleven byte path /framework/"
+theorems = ["Site.framework_exactly_path", "Site.framework_served"]

@@ -22,6 +22,8 @@ The three honesty levels (R2):
 | --- | --- | --- | --- |
 | `SITE-01` | `build` | The site routes a request to the home page exactly when the request is the one byte path / | `Site.home_exactly_root`, `Site.home_served` |
 | `SITE-02` | `build` | The site answers not found to every request that is not the path of a page it holds | `Site.unknown_refused`, refuses with `not found` |
+| `SITE-03` | `build` | The site routes a request to the about page exactly when the request is the seven byte path /about/ | `Site.about_exactly_path`, `Site.about_served` |
+| `SITE-04` | `build` | The site routes a request to the framework page exactly when the request is the eleven byte path /framework/ | `Site.framework_exactly_path`, `Site.framework_served` |
 
 ## Cited authorities
 
