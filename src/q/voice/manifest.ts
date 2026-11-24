@@ -29,6 +29,12 @@ const SILERO = { part: "ear", repo: "onnx-community/silero-vad", commit: "e71cae
 // The commit phonon-tts 0.7.1 itself names as its default model.
 const PHONON = { part: "voice", repo: "gradium/phonon-31m-en", commit: "92741c5b07d085ff840e26fea8ce43110b87852f" } as const;
 
+/**
+ * Whose voice Q speaks with: one small file, the speaker Phonon is given. Another voice is another
+ * file here, and with it a new greeting clip and a new voice label.
+ */
+export const SPEAKER: VoiceFile = { ...PHONON, path: "default-voice.safetensors", bytes: 256136, label: "blake3:b9e81986266fc1739a9b5471c765082c318d13b349dbe61c8f04ec32cd24b653" };
+
 export const VOICE_FILES: readonly VoiceFile[] = [
   { ...SILERO, path: "onnx/model.onnx", bytes: 2243022, label: "blake3:3e47f2e62a2c4a83c61fdfd4cc57ee149b56234768684d440307546089bd89c9", model: "blake3:fe2f38e9c7bb1af5439a581b20863e463543d14df53f4eff323c0c824bf07012" },
   { ...MOONSHINE, path: "config.json", bytes: 921, label: "blake3:eba85f0d9419797759fcf45f14c3a6a0091839cb1a5c2fb62f108646189a13d6" },
@@ -40,7 +46,7 @@ export const VOICE_FILES: readonly VoiceFile[] = [
   { ...MOONSHINE, path: "onnx/decoder_model_merged_quantized.onnx", bytes: 20243286, label: "blake3:be0d9f9ba14fd639daa9f72a937c206d5f14dff80afefbdd5019731db24ce508", model: "blake3:bcc1de8b012e5f7e735c4af2dca87bfd5ed0296059c71aa68636176f68b28ef1" },
   { ...PHONON, path: "config.json", bytes: 4634, label: "blake3:f1992cc5013f66d66d71375af295b99da76f618e3cedb77f4d90043bbae3f964" },
   { ...PHONON, path: "tokenizer.json", bytes: 277967, label: "blake3:648ef3d6780dba30c8bd91821ca2076267b3c017495661d1ad78361d15d7d554" },
-  { ...PHONON, path: "default-voice.safetensors", bytes: 256136, label: "blake3:b9e81986266fc1739a9b5471c765082c318d13b349dbe61c8f04ec32cd24b653" },
+  SPEAKER,
   { ...PHONON, path: "model.q8.gguf", bytes: 64512352, label: "blake3:b7793657bcfe2b8bdebef2e895af1b4ea1d26ba18da2b3cabcc54e667fb644e8", model: "blake3:bf313d451de023997f4adb9636d3b4c0c1ce796c239198af71076c9ec106da5b" },
 ];
 

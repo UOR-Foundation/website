@@ -6,7 +6,7 @@ import { AutoModel, Tensor, env, pipeline } from "@huggingface/transformers";
 import ortModule from "../../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.mjs?url";
 import ortWasm from "../../../node_modules/@huggingface/transformers/dist/ort-wasm-simd-threaded.jsep.wasm?url";
 import { levelOf, listener, type Heard } from "./hearing";
-import { MOONSHINE_REPO, PHONON_REPO, SILERO_REPO, VOICE_FILES, fileOf, urlsOf, type VoiceFile } from "./manifest";
+import { MOONSHINE_REPO, PHONON_REPO, SILERO_REPO, SPEAKER, VOICE_FILES, fileOf, urlsOf, type VoiceFile } from "./manifest";
 import { openStore, type Store } from "./store.mjs";
 import { admit, obtain, read } from "./verified";
 
@@ -95,11 +95,11 @@ async function loadEar(): Promise<void> {
 
 async function loadVoice(): Promise<void> {
   await have("voice");
-  const bytes = async (path: string) => {
-    const held = await read(fileOf(PHONON_REPO, path), store);
+  const bytes = async (file: VoiceFile) => {
+    const held = await read(file, store);
     return held.buffer.slice(held.byteOffset, held.byteOffset + held.byteLength) as ArrayBuffer;
   };
-  const [config, tokenizer, weights, voice] = await Promise.all([bytes("config.json"), bytes("tokenizer.json"), bytes("model.q8.gguf"), bytes("default-voice.safetensors")]);
+  const [config, tokenizer, weights, voice] = await Promise.all([bytes(fileOf(PHONON_REPO, "config.json")), bytes(fileOf(PHONON_REPO, "tokenizer.json")), bytes(fileOf(PHONON_REPO, "model.q8.gguf")), bytes(SPEAKER)]);
   post({ type: "voice", config, tokenizer, weights, voice }, [config, tokenizer, weights, voice]);
 }
 
