@@ -1,0 +1,6 @@
+name = "UorFoundation"
+version = "0.1.0"
+defaultTargets = ["UorFoundation"]
+
+[[lean_lib]]
+name = "UorFoundation"

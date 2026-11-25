@@ -1,0 +1,18 @@
+\begin{lexlean}{Lines}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: joinLines,
+  parameters: [lines : (List String)],
+  result: Bytes,
+  body: (match lines
+    | List.nil => 0x
+    | List.cons head rest => (prim append (prim utf8_encode head : Bytes) (prim append 0x0a (joinLines rest) : Bytes) : Bytes)),
+  axioms: [Quot.sound, propext],
+  recursive_argument: lines
+}
+\end{semanticmodule}
+\end{lexlean}

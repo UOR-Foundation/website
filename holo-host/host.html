@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-app="{{APP_LABEL}}" data-holo="{{APP_URL}}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>{{TITLE}}</title>
+    <meta name="description" content="Build, ship and run self-verifying AI applications that just work. From edge to cloud, and beyond." />
+    <meta property="og:title" content="UOR Foundation · Your Verifiable Agentic Foundation" />
+    <meta property="og:description" content="Build, ship and run self-verifying AI applications that just work. From edge to cloud, and beyond." />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href="https://uor.foundation{{PATH}}" />
+    <meta property="og:url" content="https://uor.foundation{{PATH}}" />
+    <meta property="og:site_name" content="UOR Foundation" />
+    <meta property="og:image" content="https://uor.foundation/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The UOR Foundation logo with a spectrum line" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="UOR Foundation · Your Verifiable Agentic Foundation" />
+    <meta name="twitter:description" content="Build, ship and run self-verifying AI applications that just work. From edge to cloud, and beyond." />
+    <meta name="twitter:image" content="https://uor.foundation/og-image.png" />
+    <link rel="alternate" type="text/markdown" href="{{TWIN}}" title="Plain text version" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Agent entry point (llms.txt)" />
+    <link rel="help" href="/agents.md" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <!-- Everything the holospace needs is asked for at once, each file named by its content. -->
+    <link rel="modulepreload" href="{{HOST_JS}}" />
+    <link rel="modulepreload" href="/holospace/{{LIB}}/holospace.bundle.mjs" />
+    <link rel="preload" href="/holospace/{{LIB}}/kernels/kernel.json" as="fetch" crossorigin />
+    <link rel="preload" href="/holospace/{{LIB}}/kernels/holospace-kernel.holo" as="fetch" crossorigin />
+    <link rel="preload" href="{{APP_URL}}" as="fetch" crossorigin />
+    <!-- The site's stylesheet, for the Q corner this page shows beside the app (holo-host/q-corner.tsx). -->
+    <link rel="stylesheet" href="{{SITE_CSS}}" />
+    <style>
+      html, body { height: 100%; margin: 0; background: #0a0a0a; color: #f5f5f5; }
+      body { overflow: hidden; }
+      /* In the flow, not fixed: when Q's panel makes room by moving the page's right edge in, the app moves over with it. */
+      #view { display: block; width: 100%; height: 100dvh; border: 0; background: #0a0a0a; }
+      #status { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; visibility: hidden; color: hsl(0 0% 60%); font: 21px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      #status[hidden] { display: none; }
+      #refused { margin: 0; padding: 40vh 24px 0; text-align: center; color: hsl(0 0% 60%); font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      #refused a { color: #f5f5f5; }
+    </style>
+    <!-- Google Analytics, as src/analytics.ts loads it on every page of the site. It runs in this page, never in the app's frame. -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-T76JNQ5YB6"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("set","developer_id.dZjgwMW",!0);gtag("js",new Date);gtag("config","G-T76JNQ5YB6");</script>
+  </head>
+  <body>
+    <!-- The site is one Prism app, run in a holospace: see {{HOST_JS}}. The frame has no network and an opaque origin. -->
+    <iframe id="view" hidden sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" allow="clipboard-write" title="UOR Foundation" referrerpolicy="no-referrer"></iframe>
+    <p id="status" role="status" aria-label="Loading">⠙</p>
+    <div id="q-corner"></div>
+    <p id="refused" hidden>The site is also plain text: <a href="/index.md">home</a>, <a href="/llms.txt">llms.txt</a>, <a href="/docs/">docs</a>.</p>
+    <noscript><h1>UOR Foundation</h1><p>Build, ship and run self-verifying AI applications that just work. This page runs the site as a verified Prism app and needs JavaScript. AI agents: start at <a href="/llms.txt">/llms.txt</a> and <a href="/agents.md">/agents.md</a>. Ask Q, the Foundation's agent, a question: <a href="/q.md">/q.md</a>. Plain text: <a href="/index.md">home</a>, <a href="/framework.md">framework</a>, <a href="/llms-full.txt">all docs</a>.</p></noscript>
+    <script type="module" src="{{HOST_JS}}"></script>
+    <script type="module" src="{{Q_JS}}"></script>
+  </body>
+</html>
