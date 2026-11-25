@@ -48,7 +48,7 @@ jobs:
           tar -tf "$RUNNER_TEMP/artifact.tar" | grep -qx './.well-known/skills/index.json'
           tar -tf "$RUNNER_TEMP/artifact.tar" | grep -qx './CNAME'
           tar -tf "$RUNNER_TEMP/artifact.tar" | grep -qx './app.holo'
-          tar -tf "$RUNNER_TEMP/artifact.tar" | grep -qx './holospace/kernels/holospace-kernel.holo'
+          tar -tf "$RUNNER_TEMP/artifact.tar" | grep -qE '^\./holospace/[0-9a-f]{12}/kernels/holospace-kernel\.holo$'
       - uses: actions/upload-artifact@v4
         with:
           name: github-pages
