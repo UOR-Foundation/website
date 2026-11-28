@@ -1,4 +1,5 @@
 // Q on the website: where Q is reached, and the words the page and its Markdown twin share.
+import { at } from "../site/base";
 import { DISCORD_URL } from "../site/links";
 
 /** Q's public address, as other agents are told it. */
@@ -8,7 +9,7 @@ export const Q_PUBLIC = "https://q.uor.foundation";
 export const Q_API: string = (import.meta.env?.VITE_Q_API as string | undefined) ?? Q_PUBLIC;
 
 /** Q's kernel, served by the site itself (public/q/app.holo, a copy of src/q/fixtures/q.holo) so Q opens with no outside host. */
-export const Q_HOLO_URL: string = (import.meta.env?.VITE_Q_HOLO_URL as string | undefined) ?? "/q/app.holo";
+export const Q_HOLO_URL: string = (import.meta.env?.VITE_Q_HOLO_URL as string | undefined) ?? at("/q/app.holo");
 
 export const Q_REPOSITORY = "https://github.com/UOR-Foundation/q";
 

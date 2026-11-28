@@ -14,10 +14,35 @@
 // it was pinned from (__LIB__ below, filled in by scripts/holospace-site.mjs), the app by its label. A returning
 // visit takes all of them from the service worker's cache with no request, and the View document, a function of
 // the app's bytes alone, is kept under the app's label once it has been built for a verified app.
-import { openHolospace, labelOf, viewDocument, viewFiles, serveIntents, VIEW_POLICY } from "/holospace/__LIB__/holospace.bundle.mjs";
+//
+// The site may be mounted under a prefix: an IPFS path gateway serves it at /ipfs/<cid>/ or /ipns/<name>/ (the
+// same rule as src/site/base.ts). Every file is named relative to this module, and addresses of the site are
+// paths below BASE. A path gateway's origin is shared by every site it serves, so there this page keeps nothing
+// in the origin's storage it would later trust: no service worker, no cached View, and the app's label is checked
+// on every copy, wherever it came from.
+import { openHolospace, labelOf, viewDocument, viewFiles, serveIntents, VIEW_POLICY } from "./holospace/__LIB__/holospace.bundle.mjs";
 
+const BASE = /^\/ip[fn]s\/[^/]+\//.exec(location.pathname)?.[0] ?? "/";
+const SHARED = BASE !== "/";
+/** The URL path for a site address ("/blog/" → "/ipfs/<cid>/blog/"). */
+const at = (address) => BASE + address.slice(1);
 const LABEL = document.documentElement.dataset.app;
-const HOLO = document.documentElement.dataset.holo ?? "/app.holo";
+const HOLO = document.documentElement.dataset.holo ?? "app.holo";
+// The app's IPFS content ID. The bytes are trusted for their BLAKE3 label alone, so where they come from does not
+// matter: this page's own copy first, then any IPFS gateway, the first that answers with the right bytes.
+const CID = document.documentElement.dataset.holoCid;
+const GATEWAYS = ["https://ipfs.filebase.io", "https://trustless-gateway.link", "https://dweb.link", "https://ipfs.io"];
+/** The app's bytes from `url`, or null if that source does not hold exactly the app this page names. */
+const take = async (url) => {
+  const response = await fetch(url);
+  if (!response.ok) return null;
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  return labelOf(bytes) === LABEL ? bytes : null;
+};
+const fromIpfs = () => {
+  if (!/^baf[a-z2-7]{50,}$/.test(CID ?? "")) return Promise.reject(new Error("no IPFS content ID"));
+  return Promise.any(GATEWAYS.map((gateway) => take(`${gateway}/ipfs/${CID}`).then((bytes) => bytes ?? Promise.reject(new Error(gateway)))));
+};
 // The app's file is asked for at once, beside the library and the kernel, not after them; the page preloads it.
 const fetching = fetch(HOLO).catch((error) => error);
 const DOCS = "uor-site-docs";
@@ -35,20 +60,25 @@ const turning = calm ? 0 : setInterval(() => { tick += 1; status.textContent = L
 setTimeout(() => { status.style.visibility = "visible"; }, 144);
 const stopWaiting = () => { clearInterval(turning); status.hidden = true; };
 
-const here = () => { const address = `${location.pathname}${location.search}${location.hash}`; return address.length <= 128 && ADDRESS.test(address) ? address : "/"; };
+const here = () => { const address = `${location.pathname.slice(BASE.length - 1)}${location.search}${location.hash}`; return address.length <= 128 && ADDRESS.test(address) ? address : "/"; };
 const sameSite = (address) => typeof address === "string" && address.length <= 256 && ADDRESS.test(address);
 
 async function begin() {
   if (!/^blake3:[0-9a-f]{64}$/.test(LABEL ?? "")) throw Object.assign(new Error("this page names no app"), { code: "app.address" });
-  const h = await openHolospace({ base: new URL("/holospace/__LIB__/", location.href) });
+  const h = await openHolospace({ base: new URL("./holospace/__LIB__/", import.meta.url) });
 
   // The app's bytes: this browser's copy if it holds one under the label, else the published file, once.
   let bytes = await h.store.getBlob(LABEL).catch(() => null);
+  if (bytes !== null && labelOf(bytes) !== LABEL) bytes = null;
   if (bytes === null) {
     const response = await fetching;
-    if (!(response instanceof Response) || !response.ok) throw Object.assign(new Error(`${HOLO} answered ${response?.status ?? String(response)}`), { code: "app.fetch" });
-    bytes = new Uint8Array(await response.arrayBuffer());
-    if (labelOf(bytes) !== LABEL) throw Object.assign(new Error(`the bytes at ${HOLO} are ${labelOf(bytes)}, not the app this page was built for`), { code: "app.altered" });
+    if (response instanceof Response && response.ok) {
+      bytes = new Uint8Array(await response.arrayBuffer());
+      if (labelOf(bytes) !== LABEL) bytes = null;
+    }
+    // Not here, or not the app: boot it from IPFS by its content ID, held to the same label.
+    if (bytes === null) bytes = await fromIpfs().catch(() => null);
+    if (bytes === null) throw Object.assign(new Error(`the app ${LABEL} is not at ${HOLO} and no IPFS gateway gave it`), { code: "app.fetch" });
     if (h.store.writable !== false) await h.store.putBlob(bytes).catch(() => {});
   }
 
@@ -73,9 +103,9 @@ async function begin() {
   addEventListener("message", (event) => {
     if (event.source !== frame.contentWindow || typeof event.data !== "object" || event.data === null) return;
     const { sitePath, siteTitle, siteGo, newTab } = event.data;
-    if (sameSite(sitePath) && sitePath !== shown) { shown = sitePath; history.pushState({ address: sitePath }, "", sitePath); page(); }
+    if (sameSite(sitePath) && sitePath !== shown) { shown = sitePath; history.pushState({ address: sitePath }, "", at(sitePath)); page(); }
     if (typeof siteTitle === "string" && siteTitle.length > 0 && siteTitle.length <= 200) document.title = siteTitle;
-    if (sameSite(siteGo)) { if (newTab === true) window.open(siteGo, "_blank", "noopener"); else location.assign(siteGo); }
+    if (sameSite(siteGo)) { if (newTab === true) window.open(at(siteGo), "_blank", "noopener"); else location.assign(at(siteGo)); }
   });
   addEventListener("popstate", () => { shown = here(); page(); frame.contentWindow?.postMessage({ sitePath: shown }, "*"); });
 
@@ -85,7 +115,7 @@ async function begin() {
   const policy = `${VIEW_POLICY.replace("script-src 'unsafe-inline' data:", "script-src 'unsafe-inline' 'unsafe-eval' data:")}; font-src data:`;
   if (!policy.includes("'unsafe-eval'")) throw Object.assign(new Error("the View policy is not the one this page was written for"), { code: "host.policy" });
   // The View document is a function of the app's bytes and this page's policy, so it is kept under the app's label.
-  const docs = typeof caches === "object" ? await caches.open(DOCS).catch(() => null) : null;
+  const docs = typeof caches === "object" && !SHARED ? await caches.open(DOCS).catch(() => null) : null;
   const key = `/__view/${LABEL.slice(7)}/${(await sha256Hex(policy)).slice(0, 16)}`;
   let built = await docs?.match(key).then((response) => response?.text()).catch(() => undefined);
   if (typeof built !== "string") {
@@ -100,7 +130,7 @@ async function begin() {
 const sha256Hex = async (text) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 // The service worker that keeps every file named by its content, registered once the page is up.
-const keep = () => { if ("serviceWorker" in navigator) navigator.serviceWorker.register("/holospace-sw.js").catch(() => {}); };
+const keep = () => { if ("serviceWorker" in navigator && !SHARED) navigator.serviceWorker.register(new URL("./holospace-sw.js", import.meta.url)).catch(() => {}); };
 
 begin().then(() => (window.requestIdleCallback ?? setTimeout)(keep)).catch((error) => {
   state.error = error?.code ?? "host.failed";

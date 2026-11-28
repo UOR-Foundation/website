@@ -38,10 +38,17 @@ jobs:
       # Includes src/test/npm-examples.test.ts, which runs the site's code against the prism-code release it states.
       - run: bun run test
       - run: bun run build
+      - name: Install kubo
+        run: |
+          curl -fsSL "https://dist.ipfs.tech/kubo/${KUBO_VERSION}/kubo_${KUBO_VERSION}_linux-amd64.tar.gz" | tar -xz
+          ./kubo/ipfs init --profile=server >/dev/null
       # The pages the Prism app in holo/ holds are served as that app, run in a holospace. prism-code proves
       # the model and replays its vectors here; a failure stops the deploy. The library is the committed copy
       # in holo-host/library, held to the hashes in holo-host/library.json.
+      # kubo gives the app's IPFS content ID, which each page carries so it can boot the app from any gateway.
       - run: node scripts/holospace-site.mjs --library holo-host/library
+        env:
+          IPFS: ${{ github.workspace }}/kubo/ipfs
       - id: skill
         run: echo "digest=$(node -p "require('./dist/.well-known/agent-skills/index.json').skills[0].digest")" >> "$GITHUB_OUTPUT"
       - name: Check the output
@@ -51,10 +58,7 @@ jobs:
           test -f dist/app.holo
           test -f dist/q/app.holo
           ls dist/holospace/*/kernels/holospace-kernel.holo
-      - name: Install kubo
-        run: |
-          curl -fsSL "https://dist.ipfs.tech/kubo/${KUBO_VERSION}/kubo_${KUBO_VERSION}_linux-amd64.tar.gz" | tar -xz
-          ./kubo/ipfs init --profile=server >/dev/null
+          grep -q 'data-holo-cid="baf' dist/index.html
       # Add to IPFS, pin on Filebase, point the Worker at the new CID. The same script runs on any machine.
       - name: Publish to IPFS
         id: ipfs

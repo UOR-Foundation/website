@@ -1,3 +1,4 @@
+import { at, sitePath } from "@/site/base";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, BookOpen, Check, ChevronRight, Clock, Code2, Copy, FileText, Home, Menu, Rocket, Compass, Search, Sparkles, X } from "lucide-react";
 import { DocsGPTWidget } from "docsgpt";
@@ -9,10 +10,10 @@ import askPrismIcon from "@/assets/uor-icon.svg";
 import { Decoded, Wait } from "@/motion/Braille";
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/ /g, "-");
-const current = () => window.location.pathname.replace(/^\/docs\/?/, "").replace(/\/$/, "");
+const current = () => sitePath().replace(/^\/docs\/?/, "").replace(/\/$/, "");
 
 function go(path: string) {
-  window.history.pushState(null, "", path);
+  window.history.pushState(null, "", at(path));
   window.dispatchEvent(new PopStateEvent("popstate"));
   window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
 }
@@ -193,7 +194,7 @@ function AskBox({ onAsk }: { onAsk: (q: string) => void }) {
 
 type Hit = { label: string; hint: string; to: string; excerpt?: string };
 let pfModule: Promise<any> | null = null;
-const PF_URL = "/pagefind/pagefind.js";
+const PF_URL = at("/pagefind/pagefind.js");
 const loadPagefind = () => (pfModule ??= import(/* @vite-ignore */ PF_URL).catch(() => null));
 
 function SearchPalette({ open, onClose, initial = "" }: { open: boolean; onClose: () => void; initial?: string }) {
