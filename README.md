@@ -87,7 +87,14 @@ the new content ID. The Worker serves
 It then checks the published agent-skill digest. The publish step is
 [`scripts/publish-ipfs.sh`](scripts/publish-ipfs.sh), which runs the same way
 from any machine with kubo, the AWS CLI and Node, so a deploy does not need
-GitHub. A workflow's existence alone is not proof
+GitHub.
+
+The site is also reachable without uor.foundation's servers or DNS, through
+any IPFS gateway or client, by its IPNS name:
+`/ipns/k51qzi5uqu5djc9o6rb3kwvh3dloxiezkiq5rni2cmqu06wv2dcf1y3ilel5p6`
+(for example `https://ipfs.filebase.io/ipns/k51qzi5uqu5djc9o6rb3kwvh3dloxiezkiq5rni2cmqu06wv2dcf1y3ilel5p6/`).
+IPFS-aware browsers also resolve `ipns://uor.foundation` through its DNSLink
+record. A workflow's existence alone is not proof
 that the latest deployment succeeded.
 
 The scheduled [Prism docs sync](.github/workflows/sync-prism-docs.yml)

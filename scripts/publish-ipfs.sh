@@ -29,6 +29,17 @@ if [ -z "${SKIP_PIN:-}" ]; then
   echo "publish-ipfs: pinned on Filebase ($bucket/$key)"
 fi
 
+# The site's IPNS name (k51qzi5uqu5djc9o6rb3kwvh3dloxiezkiq5rni2cmqu06wv2dcf1y3ilel5p6) is published only where its
+# key lives: one publisher, so two machines never overwrite each other. That node must keep running (or rerun this)
+# so the record is republished; DHT nodes drop it after about 48 hours. _dnslink.uor.foundation points at it.
+ipns_key="${IPNS_KEY_NAME:-uor-foundation}"
+if "$ipfs" key list | grep -qx "$ipns_key"; then
+  # MSYS_NO_PATHCONV: Git Bash on Windows would otherwise rewrite /ipfs/... into a file path.
+  MSYS_NO_PATHCONV=1 "$ipfs" name publish --key="$ipns_key" --lifetime=8760h --ttl=1h "/ipfs/$cid"
+else
+  echo "publish-ipfs: IPNS key '$ipns_key' is not on this machine; the IPNS name still points at the previous CID"
+fi
+
 if [ -z "${SKIP_WORKER:-}" ]; then
   (cd "$root/ipfs-host" && npx --yes wrangler@4 deploy --var "CID:$cid")
   echo "publish-ipfs: uor.foundation now serves /ipfs/$cid"
