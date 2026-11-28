@@ -4,7 +4,8 @@
 #   2. uploads the CAR to Filebase, which imports and pins it, and checks Filebase pinned the same CID;
 #   3. deploys the Cloudflare Worker in ipfs-host/ with that CID.
 # Needs: ipfs (kubo), aws (CLI v2), npx. Env: FILEBASE_KEY, FILEBASE_SECRET, CLOUDFLARE_API_TOKEN,
-# CLOUDFLARE_ACCOUNT_ID. Set SKIP_PIN=1 / SKIP_WORKER=1 to stop after the CID.
+# CLOUDFLARE_ACCOUNT_ID, and PUBLISHER_SSH (user@host of the always-on node that holds the IPNS key).
+# Set SKIP_PIN=1 / SKIP_WORKER=1 to skip those steps.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -29,15 +30,21 @@ if [ -z "${SKIP_PIN:-}" ]; then
   echo "publish-ipfs: pinned on Filebase ($bucket/$key)"
 fi
 
-# The site's IPNS name (k51qzi5uqu5djc9o6rb3kwvh3dloxiezkiq5rni2cmqu06wv2dcf1y3ilel5p6) is published only where its
-# key lives: one publisher, so two machines never overwrite each other. That node must keep running (or rerun this)
-# so the record is republished; DHT nodes drop it after about 48 hours. _dnslink.uor.foundation points at it.
+# The site's IPNS name (k51qzi5uqu5djc9o6rb3kwvh3dloxiezkiq5rni2cmqu06wv2dcf1y3ilel5p6) has one publisher: the
+# always-on kubo node that holds its key (PUBLISHER_SSH, a host running kubo in the PUBLISHER_CONTAINER container).
+# That node pins the site, serves it to browsers (AutoTLS, WebTransport) and republishes the name; one publisher means
+# two machines never overwrite each other. _dnslink.uor.foundation points at the name.
 ipns_key="${IPNS_KEY_NAME:-uor-foundation}"
-if "$ipfs" key list | grep -qx "$ipns_key"; then
+if [ -n "${PUBLISHER_SSH:-}" ]; then
+  container="${PUBLISHER_CONTAINER:-hub-ipfs}"
+  # The publisher fetches the new CID from the network (Filebase, this machine), pins it, then points the name at it.
+  ssh -o BatchMode=yes "$PUBLISHER_SSH" "docker exec $container ipfs pin add --progress=false /ipfs/$cid && \
+    docker exec $container ipfs name publish --key=$ipns_key --lifetime=8760h --ttl=1h /ipfs/$cid"
+elif "$ipfs" key list | grep -qx "$ipns_key"; then
   # MSYS_NO_PATHCONV: Git Bash on Windows would otherwise rewrite /ipfs/... into a file path.
   MSYS_NO_PATHCONV=1 "$ipfs" name publish --key="$ipns_key" --lifetime=8760h --ttl=1h "/ipfs/$cid"
 else
-  echo "publish-ipfs: IPNS key '$ipns_key' is not on this machine; the IPNS name still points at the previous CID"
+  echo "publish-ipfs: no PUBLISHER_SSH and no IPNS key here; the IPNS name still points at the previous CID"
 fi
 
 if [ -z "${SKIP_WORKER:-}" ]; then
