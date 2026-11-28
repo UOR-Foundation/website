@@ -7,8 +7,8 @@ export const Q_PUBLIC = "https://q.uor.foundation";
 /** Q's host, the web adapter of UOR-Foundation/q. Empty means Q is not offered. */
 export const Q_API: string = (import.meta.env?.VITE_Q_API as string | undefined) ?? Q_PUBLIC;
 
-/** Where Q's repository publishes its kernel, built and signed by its holo workflow. */
-export const Q_HOLO_URL: string = (import.meta.env?.VITE_Q_HOLO_URL as string | undefined) ?? "https://uor-foundation.github.io/q/app.holo";
+/** Q's kernel, served by the site itself (public/q/app.holo, a copy of src/q/fixtures/q.holo) so Q opens with no outside host. */
+export const Q_HOLO_URL: string = (import.meta.env?.VITE_Q_HOLO_URL as string | undefined) ?? "/q/app.holo";
 
 export const Q_REPOSITORY = "https://github.com/UOR-Foundation/q";
 

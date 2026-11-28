@@ -1,0 +1,9 @@
+name = "uor-site"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+routes = [
+  { pattern = "uor.foundation", custom_domain = true },
+  { pattern = "www.uor.foundation", custom_domain = true },
+]

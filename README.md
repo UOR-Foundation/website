@@ -4,7 +4,7 @@
 
 # UOR Foundation website
 
-[![Deploy to GitHub Pages](https://github.com/UOR-Foundation/website/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/UOR-Foundation/website/actions/workflows/deploy.yml)
+[![Deploy to IPFS](https://github.com/UOR-Foundation/website/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/UOR-Foundation/website/actions/workflows/deploy.yml)
 
 **Explore UOR, learn how its tools fit together, and find their source and evidence.**
 
@@ -80,9 +80,14 @@ route files. The current test runner is Vitest; linting uses ESLint. See
 
 The production publishing workflow is
 [`deploy.yml`](.github/workflows/deploy.yml). On pushes to `main`, it runs
-the site's tests, builds the static output, publishes to GitHub Pages at
-[uor.foundation](https://uor.foundation/), and performs a later check of
-the published agent-skill digest. A workflow's existence alone is not proof
+the site's tests, builds the static output, adds it to IPFS, pins it on
+Filebase, and points the Cloudflare Worker in [`ipfs-host/`](ipfs-host/) at
+the new content ID. The Worker serves
+[uor.foundation](https://uor.foundation/) and www.uor.foundation from IPFS.
+It then checks the published agent-skill digest. The publish step is
+[`scripts/publish-ipfs.sh`](scripts/publish-ipfs.sh), which runs the same way
+from any machine with kubo, the AWS CLI and Node, so a deploy does not need
+GitHub. A workflow's existence alone is not proof
 that the latest deployment succeeded.
 
 The scheduled [Prism docs sync](.github/workflows/sync-prism-docs.yml)

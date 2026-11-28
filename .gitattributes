@@ -3,3 +3,5 @@ src/q/fixtures/web-vectors.json -text
 *.holo binary
 src/q/voice/store.mjs -text
 src/q/voice/blake3.mjs -text
+holo-host/library/** -text
+public/q/app.holo binary
