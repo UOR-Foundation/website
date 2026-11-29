@@ -23,15 +23,46 @@ async function fromIpfs(path) {
   return last instanceof Response ? last : new Response("IPFS gateways unreachable", { status: 502 });
 }
 
-function serve(upstream, status) {
+// Files whose name is their content: the app by its BLAKE3 label, the holospace library by its release, and the
+// build's hashed scripts and styles. A name never names other bytes, so a browser keeps them for a year and never
+// asks again. Everything else (pages, unhashed files) is asked for every time, by its IPFS content ID as ETag, and
+// answered with 304 while it has not changed: one round trip, no bytes.
+const NAMED = /^\/(?:assets\/|k\/[0-9a-f]{64}\.holo$|holospace\/[0-9a-f]{12}\/|holospace-host\.[0-9a-f]{12}\.mjs$|holospace-q\/)/;
+
+function serve(upstream, path, status) {
   const headers = new Headers();
   for (const name of ["content-type", "content-length", "etag", "last-modified"]) {
     const value = upstream.headers.get(name);
     if (value) headers.set(name, value);
   }
-  headers.set("cache-control", "public, max-age=300");
+  // The ETag is the file's own content ID, the last of the gateway's X-Ipfs-Roots: strong, and the same whether or
+  // not anything along the way compresses the bytes (a compressing gateway or edge weakens or drops its own).
+  const cid = upstream.headers.get("x-ipfs-roots")?.split(",").pop()?.trim();
+  if (cid && /^baf[a-z2-7]+$/.test(cid)) headers.set("etag", `"${cid}"`);
   headers.set("x-ipfs-path", "/ipfs/" + CID);
-  return new Response(upstream.body, { status: status ?? upstream.status, headers });
+  return policy(new Response(upstream.body, { status: status ?? upstream.status, headers }), path);
+}
+
+/** The cache policy for `path`, set on every answer, a cache hit included, so nothing else's default stands. */
+function policy(response, path) {
+  const out = new Response(response.body, response);
+  const named = response.status === 200 && NAMED.test(path);
+  out.headers.set("cache-control", named ? "public, max-age=31536000, immutable" : "public, no-cache");
+  return out;
+}
+
+/** The response, or 304 when the browser already holds these bytes (its ETag is their IPFS content ID). */
+function answer(request, response) {
+  // A gateway that compresses a file weakens its ETag (W/"<cid>"); the content ID inside is the same either way.
+  const strong = (tag) => tag.trim().replace(/^W\//, "");
+  const etag = response.headers.get("etag");
+  const held = request.headers.get("if-none-match");
+  if (etag && held && held.split(",").some((tag) => strong(tag) === strong(etag))) {
+    const headers = new Headers(response.headers);
+    headers.delete("content-length");
+    return new Response(null, { status: 304, headers });
+  }
+  return response;
 }
 
 export default {
@@ -51,17 +82,18 @@ export default {
 
     const cache = globalThis.caches?.default;
     const key = new Request(url.origin + "/__ipfs/" + CID + path);
+    // The edge cache is keyed by the content ID: one lookup, and a key never names other bytes.
     const hit = cache && (await cache.match(key));
-    if (hit) return hit;
+    if (hit) return answer(request, policy(hit, path));
 
     let upstream = await fromIpfs(encodeURI(path));
     let response;
     if (upstream.status === 404) {
-      response = serve(await fromIpfs("/404.html"), 404);
+      response = serve(await fromIpfs("/404.html"), "/404.html", 404);
     } else {
-      response = serve(upstream);
+      response = serve(upstream, path);
     }
     if (cache && response.status === 200) ctx?.waitUntil?.(cache.put(key, response.clone()));
-    return response;
+    return answer(request, response);
   },
 };
