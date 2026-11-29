@@ -1,0 +1,12 @@
+{
+  "schema": "uor-website/prism-pins/1",
+  "note": "What prism-code needs to make, prove, run and share a Prism app with no GitHub and no npm, each an IPFS directory or file by its CID (CIDv1, raw leaves). scripts/prism-site.mjs puts each at dist/prism/<name>/ and refuses one that does not hash to its CID, so publishing the site pins them all. Inside, every file is held to its BLAKE3 label by prism-code and holospace.",
+  "prismCode": "0.11.8",
+  "pins": {
+    "init.mjs": { "cid": "bafkreiablm3ql4d5kegv4v6igsa2pugbte77qex7zxvhs73ktxeukbmwsa", "what": "the bootstrap: fetches prism-code as a CAR, checks every block against its CID and the npm integrity, then runs it with node" },
+    "release": { "cid": "bafybeidyb3ibj6fngyukkatrhetqjs2muolx7csdhoi6onfbqbeo3jwe4y", "what": "the prism-code tarball the bootstrap names" },
+    "objects": { "cid": "bafybeibnuijnquh62jtpfmquqmzpkglswt7s53nw7bz37z65gq2vz2bzxu", "what": "Lean's kernels, the base library and LexLean as WebAssembly, by BLAKE3 label" },
+    "holospace": { "cid": "bafybeidqxfdhs2jshww3iqxw7gia73aihbcktmkhmri7ucncoqjvl2dl3a", "what": "the holospace release prism-code run serves, holospace-shell 7eaf742, its IDE named at www.uor.foundation" },
+    "ide": { "cid": "bafybeiebrb53uttgzq6twewhebhs4r6yhiqi4knknnogsvqutnvcaiab5y", "what": "Prism IDE blake3:176dd86d…, its site and its by-label store" }
+  }
+}

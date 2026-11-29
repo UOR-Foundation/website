@@ -49,6 +49,11 @@ jobs:
       - run: node scripts/holospace-site.mjs --library holo-host/library
         env:
           IPFS: ${{ github.workspace }}/kubo/ipfs
+      # What prism-code needs with GitHub and npm unreachable, at dist/prism/, each held to the CID in
+      # holo-host/prism.json; publishing the site pins it.
+      - run: node scripts/prism-site.mjs
+        env:
+          IPFS: ${{ github.workspace }}/kubo/ipfs
       - id: skill
         run: echo "digest=$(node -p "require('./dist/.well-known/agent-skills/index.json').skills[0].digest")" >> "$GITHUB_OUTPUT"
       - name: Check the output
