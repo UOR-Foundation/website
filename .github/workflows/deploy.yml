@@ -18,6 +18,8 @@ concurrency:
 
 env:
   KUBO_VERSION: v0.32.1
+  # SHA-512 of kubo_${KUBO_VERSION}_linux-amd64.tar.gz, as kubo publishes it.
+  KUBO_SHA512: 36b2951de759710ad81f63f3ec3a75c72323be4c6599e737d7f27b437dce02ed0a1662d676137e98f2e88f0b96e41c4b46b2e1667d874f90e3a7ee437912fda4
   BUCKET: uor-foundation-website
 
 jobs:
@@ -40,7 +42,12 @@ jobs:
       - run: bun run build
       - name: Install kubo
         run: |
-          curl -fsSL "https://dist.ipfs.tech/kubo/${KUBO_VERSION}/kubo_${KUBO_VERSION}_linux-amd64.tar.gz" | tar -xz
+          # From dist.ipfs.tech, else kubo's own release; taken only if it is the pinned tarball.
+          file="kubo_${KUBO_VERSION}_linux-amd64.tar.gz"
+          curl -fsSL --retry 2 --connect-timeout 20 -o "$file" "https://dist.ipfs.tech/kubo/${KUBO_VERSION}/$file" ||
+            curl -fsSL --retry 2 -o "$file" "https://github.com/ipfs/kubo/releases/download/${KUBO_VERSION}/$file"
+          echo "${KUBO_SHA512}  $file" | sha512sum -c -
+          tar -xzf "$file"
           ./kubo/ipfs init --profile=server >/dev/null
       # The pages the Prism app in holo/ holds are served as that app, run in a holospace. prism-code proves
       # the model and replays its vectors here; a failure stops the deploy. The library is the committed copy
