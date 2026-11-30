@@ -49,11 +49,17 @@ jobs:
       - run: node scripts/holospace-site.mjs --library holo-host/library
         env:
           IPFS: ${{ github.workspace }}/kubo/ipfs
-      # What prism-code needs with GitHub and npm unreachable, at dist/prism/, each held to the CID in
-      # holo-host/prism.json; publishing the site pins it.
-      - run: node scripts/prism-site.mjs
+      # What prism-code needs with GitHub down, at dist/prism/, each held to its BLAKE3 CID in holo-host/prism.json;
+      # publishing the site pins it. The bootstrap is this repository's, the tarball npm's (held to its BLAKE3 label
+      # and integrity), and the rest comes over IPFS: a kubo daemon finds the Foundation node that pins it.
+      - name: Prism on IPFS
         env:
           IPFS: ${{ github.workspace }}/kubo/ipfs
+        run: |
+          "$IPFS" daemon --enable-gc=false > "$RUNNER_TEMP/kubo.log" 2>&1 &
+          for i in $(seq 1 60); do "$IPFS" id >/dev/null 2>&1 && break; sleep 1; done
+          node scripts/prism-site.mjs
+          "$IPFS" shutdown
       - id: skill
         run: echo "digest=$(node -p "require('./dist/.well-known/agent-skills/index.json').skills[0].digest")" >> "$GITHUB_OUTPUT"
       - name: Check the output
