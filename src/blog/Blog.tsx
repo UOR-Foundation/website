@@ -1,3 +1,4 @@
+import { sitePath } from "@/site/base";
 import { applyFigures } from "./figures";
 import { FEEDBACK_URL } from "@/agent/site";
 import { useEffect, useMemo, useState } from "react";
@@ -120,7 +121,7 @@ function Post({ slug }: { slug: string }) {
 }
 
 export default function Blog() {
-  const slug = window.location.pathname.replace(/^\/blog\/?/, "").replace(/\/$/, "");
+  const slug = sitePath().replace(/^\/blog\/?/, "").replace(/\/$/, "");
   const post = slug ? findPost(slug) : undefined;
   useEffect(() => {
     document.title = post ? `${post.title} | UOR Foundation Blog` : "Blog | UOR Foundation";

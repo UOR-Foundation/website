@@ -46,6 +46,13 @@ writeFileSync(join(out, "app.holo"), holo);
 const appUrl = `/k/${summary.address.slice("blake3:".length)}.holo`;
 mkdirSync(join(out, "k"), { recursive: true });
 writeFileSync(join(out, appUrl), holo);
+// The app's IPFS content ID (CIDv1, raw leaves: what scripts/publish-ipfs.sh adds), so the page can boot the app
+// from any IPFS gateway when its own copy is not there. Hashed with kubo when it is on PATH; without it the page
+// still runs, from its own copy only.
+const appCid = (() => {
+  try { return execFileSync(process.env.IPFS ?? "ipfs", ["add", "--only-hash", "-Q", "--cid-version=1", "--raw-leaves", join(root, "holo", summary.artifact)], { encoding: "utf8" }).trim(); }
+  catch { console.log("holospace-site: kubo (ipfs) not found; the page will not boot the app from IPFS"); return ""; }
+})();
 writeFileSync(join(out, "app.holo.json"), JSON.stringify({ schema: "uor-website/app/1", holo: summary.address, bytes: holo.length, theorems: summary.theoremsVerified, vectors: summary.vectorsTotal, built_with: PRISM_CODE }, null, 1) + "\n");
 
 // 2. The holospace library, each file held to its pin.
@@ -95,7 +102,10 @@ for (const path of candidates) {
   held.push(path);
   // The page's title is the one the app gives it, so the tab reads right before the app has started.
   const title = (/^title=(.*)$/m.exec(answer.split("\n\n")[0])?.[1] ?? "UOR Foundation").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  writeFileSync(join(out, path, "index.html"), template.replaceAll("{{APP_LABEL}}", summary.address).replaceAll("{{PATH}}", path).replaceAll("{{TWIN}}", twinOf(path) ?? "/llms.txt").replaceAll("{{TITLE}}", title).replaceAll("{{SITE_CSS}}", `/assets/${siteCss}`).replaceAll("{{APP_URL}}", appUrl).replaceAll("{{LIB}}", lib).replaceAll("{{HOST_JS}}", hostJs).replaceAll("{{Q_JS}}", qJs));
+  // Own-site URLs relative to the page's depth, so it runs at an origin root and under an IPFS gateway path alike.
+  const up = path === "/" ? "./" : "../".repeat(path.split("/").length - 2);
+  const relative_ = (html) => html.replace(/(\s(?:src|href|data-holo)=")\/(?!\/)/g, `$1${up}`);
+  writeFileSync(join(out, path, "index.html"), relative_(template.replaceAll("{{APP_CID}}", appCid).replaceAll("{{APP_LABEL}}", summary.address).replaceAll("{{PATH}}", path).replaceAll("{{TWIN}}", twinOf(path) ?? "/llms.txt").replaceAll("{{TITLE}}", title).replaceAll("{{SITE_CSS}}", `/assets/${siteCss}`).replaceAll("{{APP_URL}}", appUrl).replaceAll("{{LIB}}", lib).replaceAll("{{HOST_JS}}", hostJs).replaceAll("{{Q_JS}}", qJs)));
 }
 if (!held.includes("/")) fail("the app does not hold the home page");
 

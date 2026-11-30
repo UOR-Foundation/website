@@ -159,7 +159,10 @@ function prismCodeForBrowsers(): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ mode, command }) => ({
+  // Relative asset URLs in the build, so the site runs at an origin root (uor.foundation) and under an IPFS
+  // gateway path (/ipfs/<cid>/) alike; scripts/emit-pages.mjs fixes them for each page's depth.
+  base: command === "build" ? "./" : "/",
   server: { host: "::", port: 8080, hmr: { overlay: false } },
   plugins: [localAssetPointers(), prismCodeForBrowsers(), react(), agentDocs(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },

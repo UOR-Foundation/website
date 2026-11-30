@@ -5,6 +5,7 @@
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
 import QCorner from "@/q/QCorner";
+import { mountLinks } from "@/site/base";
 
 function Corner() {
   const [home, setHome] = useState(false);
@@ -26,4 +27,6 @@ function Corner() {
 }
 
 const mount = document.getElementById("q-corner");
+// Links the corner shows ("/q/", docs) are site paths; on an IPFS path gateway they get its prefix.
+mountLinks();
 if (mount) createRoot(mount).render(<Corner />);
