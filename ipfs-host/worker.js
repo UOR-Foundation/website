@@ -9,6 +9,9 @@ const GATEWAYS = [
   "https://ipfs.io/ipfs/",
 ];
 
+// Sites inside this one that answer a missing path with their own 404.html (scripts/prism-site.mjs puts them there).
+const SUBSITES = ["/prism/ide/"];
+
 async function fromIpfs(path) {
   let last = null;
   for (const gateway of GATEWAYS) {
@@ -27,7 +30,8 @@ async function fromIpfs(path) {
 // build's hashed scripts and styles. A name never names other bytes, so a browser keeps them for a year and never
 // asks again. Everything else (pages, unhashed files) is asked for every time, by its IPFS content ID as ETag, and
 // answered with 304 while it has not changed: one round trip, no bytes.
-const NAMED = /^\/(?:assets\/|k\/[0-9a-f]{64}\.holo$|holospace\/[0-9a-f]{12}\/|holospace-host\.[0-9a-f]{12}\.mjs$|holospace-q\/)/;
+// Prism's kernels (prism/objects/<2>/<62>) and Prism IDE's builds (prism/ide/kappa/<64>) are named by their BLAKE3.
+const NAMED = /^\/(?:assets\/|k\/[0-9a-f]{64}\.holo$|holospace\/[0-9a-f]{12}\/|holospace-host\.[0-9a-f]{12}\.mjs$|holospace-q\/|prism\/objects\/[0-9a-f]{2}\/[0-9a-f]{62}$|prism\/ide\/kappa\/[0-9a-f]{64}$)/;
 
 function serve(upstream, path, status) {
   const headers = new Headers();
@@ -72,9 +76,10 @@ export default {
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
 
     let path = decodeURIComponent(url.pathname);
-    // Folders are served by their index.html; send /about to /about/ as GitHub Pages did.
+    // Folders are served by their index.html; send /about to /about/ as GitHub Pages did. A site carried inside this
+    // one keeps files with no extension (Prism IDE's builds by label, kappa/<hex>), so its paths are taken as they are.
     const last = path.split("/").pop();
-    if (last && !last.includes(".")) {
+    if (last && !last.includes(".") && !SUBSITES.some((prefix) => path.startsWith(prefix))) {
       url.pathname += "/";
       return Response.redirect(url.toString(), 301);
     }
@@ -89,7 +94,11 @@ export default {
     let upstream = await fromIpfs(encodeURI(path));
     let response;
     if (upstream.status === 404) {
-      response = serve(await fromIpfs("/404.html"), "/404.html", 404);
+      // A site carried inside this one answers its own misses: Prism IDE's 404 page starts the service worker that
+      // serves its builds by label (/prism/ide/b/<label>/...), as its own site did on GitHub Pages.
+      const own = SUBSITES.find((prefix) => path.startsWith(prefix));
+      const missing = own ? `${own}404.html` : "/404.html";
+      response = serve(await fromIpfs(missing), missing, 404);
     } else {
       response = serve(upstream, path);
     }
