@@ -42,8 +42,12 @@ mkdirSync(target, { recursive: true });
 /** The CID into this machine's IPFS repo: held already, or found on the network, or imported from a gateway's CAR. */
 async function bring(name, cid) {
   if (tryRun(["block", "stat", "--offline", cid])) return "this IPFS repo";
-  // A running daemon finds the providers and fetches over bitswap, every block checked against its CID.
-  if (tryRun(["dag", "stat", "--progress=false", "--timeout=900s", cid])) return "the IPFS network";
+  // A running daemon finds the providers and fetches over bitswap, every block checked against its CID. A fetch that
+  // runs out of time keeps the blocks it has, so asking again goes on from there.
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    if (tryRun(["dag", "stat", "--progress=false", "--timeout=900s", cid])) return "the IPFS network";
+    console.log(`prism-site: ${name} (${cid}) not whole yet from the network, attempt ${attempt} of 3`);
+  }
   for (const gateway of gateways) {
     try {
       const response = await fetch(`${gateway.replace(/\/$/, "")}/ipfs/${cid}?format=car`, { headers: { accept: "application/vnd.ipld.car" }, signal: AbortSignal.timeout(600000) });
