@@ -25,12 +25,13 @@ if [ -z "${SKIP_PIN:-}" ]; then
   key="site-${cid: -12}.car"
   export AWS_ACCESS_KEY_ID="$FILEBASE_KEY" AWS_SECRET_ACCESS_KEY="$FILEBASE_SECRET" AWS_DEFAULT_REGION=us-east-1
   aws --endpoint-url https://s3.filebase.io s3 cp "$car" "s3://$bucket/$key" --metadata import=car --only-show-errors
-  # Filebase sets the CID once its import finishes, so the first look can come too early.
+  # Filebase sets the CID once its import finishes: a site CAR of over 100 MB took more than a minute, so look every
+  # 10 s for up to 10 minutes.
   pinned=""
-  for wait in 2 4 8 16 32; do
+  for _ in $(seq 60); do
     pinned=$(aws --endpoint-url https://s3.filebase.io s3api head-object --bucket "$bucket" --key "$key" --query Metadata.cid --output text 2>/dev/null || true)
     [ -n "$pinned" ] && [ "$pinned" != "None" ] && break
-    sleep "$wait"
+    sleep 10
   done
   [ "$pinned" = "$cid" ] || { echo "publish-ipfs: Filebase pinned $pinned, expected $cid" >&2; exit 1; }
   echo "publish-ipfs: pinned on Filebase ($bucket/$key)"
