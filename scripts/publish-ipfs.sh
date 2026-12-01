@@ -33,7 +33,11 @@ if [ -z "${SKIP_PIN:-}" ]; then
     [ -n "$pinned" ] && [ "$pinned" != "None" ] && break
     sleep 10
   done
-  [ "$pinned" = "$cid" ] || { echo "publish-ipfs: Filebase pinned $pinned, expected $cid" >&2; exit 1; }
+  if [ "$pinned" != "$cid" ]; then
+    echo "publish-ipfs: Filebase pinned $pinned, expected $cid; it answers for $bucket/$key:" >&2
+    aws --endpoint-url https://s3.filebase.io s3api head-object --bucket "$bucket" --key "$key" >&2 || true
+    exit 1
+  fi
   echo "publish-ipfs: pinned on Filebase ($bucket/$key)"
 fi
 
