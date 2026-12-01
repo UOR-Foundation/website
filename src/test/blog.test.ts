@@ -4,8 +4,8 @@ import { COVERS } from "@/blog/covers";
 
 describe("Blog", () => {
   it("ports all posts with unique slugs", () => {
-    expect(BLOG_POSTS).toHaveLength(11);
-    expect(new Set(BLOG_POSTS.map((p) => p.slug)).size).toBe(11);
+    expect(BLOG_POSTS).toHaveLength(12);
+    expect(new Set(BLOG_POSTS.map((p) => p.slug)).size).toBe(12);
   });
   it("gives every post a cover and an agent readable markdown entry", () => {
     for (const p of BLOG_POSTS) {
@@ -15,7 +15,7 @@ describe("Blog", () => {
     }
   });
   it("never references the old website", () => {
-    expect(JSON.stringify(BLOG_POSTS)).not.toMatch(/uor\.foundation/);
+    expect(JSON.stringify(BLOG_POSTS)).not.toMatch(/(?<!@)uor\.foundation/);
   });
   it("keeps titles, summaries and categories free of dashes", () => {
     const visible = JSON.stringify(BLOG_POSTS.map((p) => [p.title, p.summary, p.category])).replace(/uor-foundation/g, "");

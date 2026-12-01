@@ -7,10 +7,12 @@ import f from "@/assets/blog/uor-framework-launch.png.asset.json";
 import g from "@/assets/blog/universal-mathematical-language.png.asset.json";
 import h from "@/assets/blog/building-the-internets-knowledge-graph.png.asset.json";
 import i from "@/assets/blog/uor-framework-origin.jpg.asset.json";
+import l from "@/assets/blog/github-removal-statement.webp";
 import k from "@/assets/blog/prism-sdk-v0-4-cover.jpg";
 import j from "@/assets/blog/lexlean-v0-4.jpg.asset.json";
 
 export const COVERS: Record<string, string> = {
+  "github-removal-statement": l,
   "prism-sdk-v0-4": k,
   "lexlean-v0-4": j.url,
   "serialization-invariant-integrity": a.url,

@@ -1,3 +1,4 @@
+import coverStatement from "@/assets/blog/github-removal-statement.webp";
 import coverPrism from "@/assets/blog/prism-sdk-v0-4-cover.jpg";
 import coverSerialization from "@/assets/blog/serialization-invariant-integrity.jpg.asset.json";
 import coverObjectInternet from "@/assets/blog/object-internet-nanda.jpg.asset.json";
@@ -10,6 +11,13 @@ export const POSTS = {
   title: "Highlights.",
   all: "All posts",
   items: [
+    {
+      category: "Statement",
+      title: "Statement on the Removal of the UOR Foundation from GitHub",
+      href: "/blog/github-removal-statement/?from=highlights",
+      date: "December 1, 2026",
+      cover: coverStatement,
+    },
     {
       category: "Engineering",
       title: "Prism SDK v0.4: Describe It Once. Run It Anywhere.",
