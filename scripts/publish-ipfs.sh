@@ -29,11 +29,15 @@ if [ -z "${SKIP_PIN:-}" ]; then
   # 10 s for up to 10 minutes.
   pinned=""
   for _ in $(seq 60); do
-    pinned=$(aws --endpoint-url https://s3.filebase.io s3api head-object --bucket "$bucket" --key "$key" --query Metadata.cid --output text 2>/dev/null || true)
+    pinned=$(aws --endpoint-url https://s3.filebase.io s3api head-object --bucket "$bucket" --key "$key" --query "Metadata.Cid || Metadata.cid" --output text 2>/dev/null || true)
     [ -n "$pinned" ] && [ "$pinned" != "None" ] && break
     sleep 10
   done
-  [ "$pinned" = "$cid" ] || { echo "publish-ipfs: Filebase pinned $pinned, expected $cid" >&2; exit 1; }
+  if [ "$pinned" != "$cid" ]; then
+    echo "publish-ipfs: Filebase pinned $pinned, expected $cid; it answers for $bucket/$key:" >&2
+    aws --endpoint-url https://s3.filebase.io s3api head-object --bucket "$bucket" --key "$key" >&2 || true
+    exit 1
+  fi
   echo "publish-ipfs: pinned on Filebase ($bucket/$key)"
 fi
 
