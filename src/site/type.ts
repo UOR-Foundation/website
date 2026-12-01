@@ -39,6 +39,6 @@ export const FD_EYEBROW =
 export const FD_CATEGORY =
   "fd-mono text-fd-label uppercase tracking-[0.2em] text-[hsl(var(--fd-accent))]";
 
-/** Small mono label in the muted colour, such as "In production at". */
+/** Small mono label in the muted colour, such as "Member of". */
 export const FD_LABEL =
   "fd-mono text-fd-label uppercase tracking-[0.2em] text-[hsl(var(--fd-dim))]";

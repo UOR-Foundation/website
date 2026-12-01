@@ -31,7 +31,7 @@ export const HERO = {
 
 export const ABOUT = {
   label: "EXPLORE UOR Framework",
-  orgLabel: "In production at",
+  orgLabel: "Member of",
   cta: { label: "Learn more", href: "/framework/" },
   title: "Unified virtual\naddressing standard\nfor all digital objects.",
   body: "Universal Object Reference (UOR) is an open standard for content–addressed decentralized identity of digital objects. Based on formal verification.",
