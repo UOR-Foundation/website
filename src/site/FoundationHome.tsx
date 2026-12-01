@@ -236,7 +236,6 @@ export default function FoundationHome() {
                 {p.cover && (
                   <div className="relative h-52 shrink-0 overflow-hidden">
                     <img src={p.cover} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[hsl(var(--fd-panel))] to-transparent" />
                   </div>
                 )}
                 <div className="flex flex-1 flex-col p-8">
