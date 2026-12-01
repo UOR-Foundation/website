@@ -38,7 +38,7 @@ function Card({ slug, big = false }: { slug: string; big?: boolean }) {
   return (
     <a href={`/blog/${p.slug}/`} className={`group flex overflow-hidden rounded-2xl border border-[hsl(var(--fd-line))] bg-[hsl(var(--fd-panel))] transition-all duration-300 hover:-translate-y-1 hover:border-[hsl(var(--fd-accent)/0.5)] ${big ? "flex-col md:flex-row" : "flex-col"}`}>
       <div className={`relative shrink-0 overflow-hidden ${big ? "h-64 md:h-auto md:w-[58%]" : "h-52"}`}>
-        <img src={COVERS[p.slug]} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        <img src={COVERS[p.slug]} alt="" loading="lazy" style={big ? { objectPosition: "18% center" } : undefined} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
       </div>
       <div className={`flex flex-1 flex-col ${big ? "p-8 md:p-12" : "p-8"}`}>
         <p className={FD_CATEGORY}>{p.category}</p>
