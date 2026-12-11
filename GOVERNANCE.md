@@ -13,3 +13,8 @@ Changes use pull requests and applicable CI, with **zero mandatory approving rev
 Private vulnerability reporting follows [SECURITY.md](SECURITY.md). Qortara Logic evaluates governance applicability, evidence, and accepted authority where actually invoked; this document does not claim that Qortara has run or conferred approval.
 
 Any change to decision authority or an exception must be accepted and recorded through the Foundation's governance process, not inferred from this file.
+
+
+## Common governance alignment
+
+Apply the Foundation Framework v2.3 common baseline. Read [AGENTS.md](AGENTS.md), [ARCHITECTURE_INDEX.md](ARCHITECTURE_INDEX.md), and [VERIFICATION.md](VERIFICATION.md) alongside existing website-specific authority and security rules. Preserve the existing product and release boundaries. Structural CI is not proof of semantic compliance, authorization or deployment.
