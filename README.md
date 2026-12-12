@@ -1,6 +1,6 @@
-![UOR Foundation website provisional banner: open systems, research and stewardship; placeholder not approved](assets/readme-banner-PLACEHOLDER.png)
+![UOR Foundation website: Foundation information](assets/readme-banner.webp)
 
-*Illustrative placeholder artwork, pending UOR Foundation brand approval.*
+[PNG banner fallback](assets/readme-banner.png)
 
 # UOR Foundation website
 
@@ -52,12 +52,13 @@ that a product is production-ready.
 ## Develop locally
 
 This is a React, Vite, and Tailwind project. The repository uses Bun for
-development tasks. From a source checkout with Bun installed:
+development tasks. Use Git and Bun 1.3.3, the version selected by the
+repository's PR verification workflow. From a source checkout:
 
 ```sh
 git clone https://github.com/UOR-Foundation/website.git
 cd website
-bun install
+bun install --frozen-lockfile
 bun run dev
 ```
 
@@ -77,6 +78,10 @@ route files. The current test runner is Vitest; linting uses ESLint. See
 [`package.json`](package.json) for the exact scripts and dependency versions.
 
 ## Deployment and documentation updates
+
+A pull request runs the read-only [site verification workflow](.github/workflows/ci.yml),
+including locked installation, tests and build. It does not publish the site.
+A merge to `main` triggers production publication even for a README-only change.
 
 The production publishing workflow is
 [`deploy.yml`](.github/workflows/deploy.yml). On pushes to `main`, it runs
