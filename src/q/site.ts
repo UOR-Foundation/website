@@ -11,7 +11,7 @@ export const Q_API: string = (import.meta.env?.VITE_Q_API as string | undefined)
 /** Q's kernel, served by the site itself (public/q/app.holo, a copy of src/q/fixtures/q.holo) so Q opens with no outside host. */
 export const Q_HOLO_URL: string = (import.meta.env?.VITE_Q_HOLO_URL as string | undefined) ?? at("/q/app.holo");
 
-export const Q_REPOSITORY = "https://github.com/UOR-Foundation/q";
+export const Q_REPOSITORY = "https://github.com/UOR-Foundation/community/tree/main/q";
 
 /** The orb is Hologram OS's, copied byte for byte from apps/q/core/holo-orb.js (MIT). A test holds the copy to this label. */
 export const ORB_SOURCE = "https://github.com/Hologram-Technologies/hologram-os/blob/main/apps/q/core/holo-orb.js";
