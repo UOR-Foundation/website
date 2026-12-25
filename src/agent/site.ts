@@ -54,9 +54,8 @@ export const PAGES = [
 export const HOSTED = {
   url: "https://mcp.uor.foundation/",
   registered_by: "nothing by default: npx prism-code@latest init writes only inside the new project folder and sends nothing. A user or agent opts in by adding this URL as an MCP server (lexlean)",
-  uploads: "The files under src/ (prism/src/ in the guided build) whenever a check or proof runs without the SDK image on this machine: prism_prove and prism_build from the prism MCP server, prism-code build --check and prism-code verify --lean. Agents calling the lexlean tools directly send the drafts they write.",
+  uploads: "Only the drafts an agent sends when it calls the lexlean tools at this URL itself. In prism-code 0.11.19, check, build and verify run on your own machine and upload nothing.",
   readable_by: "Anyone with the draft ID. Drafts are stored unlisted: not searchable, but not private. Put no secrets in source sent there.",
-  stay_local: "--local runs checks and proofs in the SDK image on this machine instead (Docker, about 5.5 GB).",
   github: "Builds can also run on the user's own GitHub Actions with their GitHub sign in; a new app's public repository is created only after the user approves its name.",
 };
 const hostedSection = () => [
@@ -65,7 +64,6 @@ const hostedSection = () => [
   `- URL: ${HOSTED.url}`,
   `- What is uploaded: ${HOSTED.uploads}`,
   `- Who can read it: ${HOSTED.readable_by}`,
-  `- To keep source on this machine: ${HOSTED.stay_local}`,
   `- GitHub: ${HOSTED.github}`, "",
 ].join("\n");
 
