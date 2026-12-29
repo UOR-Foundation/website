@@ -20,7 +20,7 @@ It does not grant GitHub or Discord roles.
 The following GitHub accounts authored merged PRs in the bounded public audit:
 
 - [@Knapp-Kevin](https://github.com/Knapp-Kevin) (observed merged-PR author; accepted role evidence limited to PR history)
-- [@humuhumu33](https://github.com/humuhumu33) (observed merged-PR author; accepted role evidence limited to PR history)
+- [@trinityinvestor](https://github.com/trinityinvestor) (observed merged-PR author; accepted role evidence limited to PR history)
 - [@afflom](https://github.com/afflom) (observed merged-PR author; accepted role evidence limited to PR history)
 
 Source: [Foundation public maintainer-role evidence](https://github.com/UOR-Foundation/.github/blob/main/governance/reports/2026-11-23-public-maintainer-role-evidence.json).
