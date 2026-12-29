@@ -103,8 +103,9 @@ record. A workflow's existence alone is not proof
 that the latest deployment succeeded.
 
 The scheduled [Prism docs sync](.github/workflows/sync-prism-docs.yml)
-checks the PrismPM docs-site branch every six hours, updating generated
-documentation and triggering a deployment only when changes are detected.
+checks the PrismPM docs-site branch every six hours. When the generated
+documentation changes, it opens or updates a pull request for review. It never
+pushes to `main`, so nothing deploys until that pull request is merged.
 
 Deep links use route-specific `index.html` files plus a `404.html` fallback
 emitted by [`scripts/emit-pages.mjs`](scripts/emit-pages.mjs).

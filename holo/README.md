@@ -15,7 +15,7 @@ npx prism-code build
 admitted by its BLAKE3 label, so it reads nothing from the network. `check` and
 `build` need no container, toolchain, workflow or server.
 
-A Prism application is modeled in [LexLean](https://github.com/UOR-Foundation/LexLean),
+A Prism application is modeled in [LexLean](https://github.com/UOR-Foundation/lexlean),
 proved by Lean's kernel, and built by [`prism-code`](https://www.npmjs.com/package/prism-code)
 into a holo: one content-addressed archive that holds the model, the
 WebAssembly guest, its view and its acceptance vectors. Anyone can check a holo
