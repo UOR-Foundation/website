@@ -7,12 +7,17 @@ It does not grant GitHub or Discord roles.
 
 - Authority source: [UOR Foundation governance](https://github.com/UOR-Foundation/.github/blob/main/governance/GOVERNANCE.md).
 - The identity of the authenticated accountable Organization Owner is **NOT_VERIFIED** for this repository.
+- Default owner: @afflom, under
+  [D16](https://github.com/UOR-Foundation/.github/blob/main/toc/decisions.md) of
+  the Foundation's decision log (2026-12-17). This is a default, not an accepted
+  appointment.
 - No owner appointment is asserted here.
 
 ## Repository maintainers
 
 - **NOT_ESTABLISHED:** No authenticated scoped maintainer appointment was located in the available evidence.
-- No local `.github/CODEOWNERS` was found in the scoped check.
+- [.github/CODEOWNERS](.github/CODEOWNERS), added on 2026-12-29, requests review
+  from @afflom.
 - Owner appointments must be accepted independently.
 
 ## Accepted public contribution evidence
