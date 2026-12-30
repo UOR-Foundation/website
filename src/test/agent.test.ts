@@ -66,7 +66,8 @@ describe("hosted verifier disclosure", () => {
     const files = [frontDoor("# D\n", "- x"), agentsMarkdown(), wellKnownJson()];
     for (const t of files) {
       expect(t).toContain(HOSTED.url);
-      expect(t).toMatch(/files under src\//);
+      expect(t).toMatch(/Only the drafts an agent sends/);
+      expect(t).toMatch(/check, build and verify run on your own machine and upload nothing/);
       expect(t).toMatch(/readable|Anyone with the draft ID/);
       expect(t).not.toMatch(/no account, remote API or hosted MCP server|no remote API/i);
     }
