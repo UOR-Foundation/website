@@ -1,0 +1,12 @@
+# Docs notes
+
+* The only start action anywhere is START.command in src/site/copy.ts; startCommand() in vocabulary.ts rewrites upstream npm install lines on display, so synced docs never reintroduce a second install path.
+* Docs live at /docs/ and render from src/docs/content.ts, whose page text is hand-written in src/docs/pages.ts from the Prism SDK documentation report and lists only verified behaviour; prism.generated.ts still syncs the skill, milestones and npm release but its page text is no longer shown, so untested upstream features cannot reappear. A Vite plugin emits llms.txt, llms-full.txt and per page .md files from the same source.
+* The DocsGPT assistant loads on Docs pages only when src/docsgpt.ts has an API host and agent key; the ask box and Ask AI button drive the widget, and .dc-dgpt hides its launcher so no duplicate button shows.
+* Docs have three tabs (Get started, Guides, Reference) with groups set in TAB_DEFS; nothing unshipped is listed, and src/test/docs.test.ts fails if a page suggests the prism command or an unverified capability.
+* Visible docs copy is reworded from upstream prose by siteTerms and implicitTerms in src/docs/vocabulary.ts, which never name Docker and call the artifact an app, while leaving code spans, file names, slugs and schema paths untouched, so readable text and real identifiers never have to agree.
+* Get started opens with an Overview group (Why Prism, How it works, What you can build), then the five step pages Set up, Build, Run, Verify, Share; the home golden path is derived from those pages.
+* Docs search is a zero cost Pagefind full text index built from the same docs source in vite.config.ts (memory served at /pagefind/ in dev, static assets in the build); the palette merges Pagefind hits with instant title matches, so no search service or account exists anywhere.
+* Generated Markdown aliases are emitted only while their source page exists, preventing undefined assets from blocking Rollup output after a page is removed.
+* The Docs home page uses the dc-home-fit flex column in src/index.css with viewport-height clamps for padding, gaps, card heights and step text, so the ask box, five steps and roadmap always fit the first screen; a new section there must fit the same budget, not extend the page.
+* PrismPM feature requests sync every 6 hours via scripts/sync-prism-requests.mjs into src/docs/requests.generated.ts and publish as /docs/requests.md and .json, so agents dedupe, vote and see shipped requests without a backend.

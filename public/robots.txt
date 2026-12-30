@@ -4,5 +4,6 @@ Allow: /
 # AI agents are welcome. Start here:
 # Entry point: https://uor.foundation/llms.txt
 # Agent manual: https://uor.foundation/agents.md
+# Ask Q, the Foundation's agent: https://q.uor.foundation/
 
 Sitemap: https://uor.foundation/sitemap.xml

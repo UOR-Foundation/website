@@ -1,6 +1,13 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
+import CrashScreen from "./site/CrashScreen";
 import "./index.css";
-import "./analytics";
+import { mountLinks } from "./site/base";
 
-createRoot(document.getElementById("root")!).render(<App />);
+mountLinks();
+
+createRoot(document.getElementById("root")!).render(
+  <CrashScreen>
+    <App />
+  </CrashScreen>,
+);

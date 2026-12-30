@@ -1,0 +1,14 @@
+{
+  "schema": "uor-website/holospace-library-pin/1",
+  "repository": "https://github.com/Hologram-Technologies/holospace-shell",
+  "commit": "d92bc5908c872ea249578247b93f27d339f1c2cb",
+  "release": "library-d92bc5908c872ea249578247b93f27d339f1c2cb",
+  "note": "The holospace library the live site carries. Each file is the release asset named `asset`, served at `path` under /holospace/. The BLAKE3 labels are the release's own library.json; the SHA-256 and size are what scripts/holospace-site.mjs holds each download to.",
+  "files": [
+    { "path": "holospace.bundle.mjs", "asset": "holospace.bundle.mjs", "size": 938080, "sha256": "4c23c295cfeb2e55e318229004625ff3e4ea1ecde40caaec88b3347c7ef092f7", "blake3": "blake3:2d631b379470f1b50d99ef976cad86ef46625cd9ed209b4e767e506b5cea9529" },
+    { "path": "store-worker.bundle.mjs", "asset": "store-worker.bundle.mjs", "size": 72846, "sha256": "bea5468cf2053d2a641c29cd2bc01b410d522fdc53d361e1ccc8e6d42655c385", "blake3": "blake3:a8d9725215bb7ff951ae3da7113fce1f2a3166c5f47ca364d9c2f445c8a6389b" },
+    { "path": "session-worker.bundle.mjs", "asset": "session-worker.bundle.mjs", "size": 641623, "sha256": "8b6322530cbc2762d824505bbc7f43ce0b15ef8cee0a104c131c9aa4fd9e7be9", "blake3": "blake3:de2ad907e1f4b21439406b91f141564cf4d355c0cd9d6e9d2f55674233b60b64" },
+    { "path": "kernels/kernel.json", "asset": "kernel.json", "size": 387, "sha256": "43cf5b5f7286fd01fc3f3795af38ace214f2a17398e0ca9fcac673de31175273", "blake3": "blake3:800a5ee36343fc35e96649138e549ab28672c2deb98bad4130ee1d582e01f8f9" },
+    { "path": "kernels/holospace-kernel.holo", "asset": "holospace-kernel.holo", "size": 35782, "sha256": "6b793b15d606b79d2bd073ff9149c6859bd261800677ba7164cc148f8c5d135b", "blake3": "blake3:4852752961dbf141aa0e142b0efc5c15c83f2f504f5a3adb15e85c55a0d00ef2" }
+  ]
+}

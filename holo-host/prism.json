@@ -1,0 +1,18 @@
+{
+  "schema": "uor-website/prism-pins/2",
+  "note": "What prism-code needs to make, prove, run and share a Prism app with GitHub down, each named by a BLAKE3 CID (CIDv1, raw leaves, `ipfs add --hash=blake3`). scripts/prism-site.mjs puts each at dist/prism/<name> and refuses one that does not hash to its CID, so publishing the site carries them. Inside, prism-code and holospace hold every file to its BLAKE3 label.",
+  "prismCode": {
+    "version": "0.11.12",
+    "package": "blake3:de54ec69072842f139b37e8ee9e83e6f301e8e3918d9bd9d7fd78720581aa6b5",
+    "tarball": "blake3:d8430a7a9ca217a48e3908dff07ad4a45a34e439613a7113e3d9c352ac011342",
+    "integrity": "sha512-iqn2chLP4VKZ302J/y4/yXBL9QvtRUWcU0jYqytcNo2lYALi5HVuCiy6YPLusbx+l+2iGw781vjFZqhySgS8RA==",
+    "about": "`package` is what `prism-code version --json` and `init` print for this release, wherever it was installed from; `tarball` is the BLAKE3 of the file npm serves. Both are published here, away from npm."
+  },
+  "pins": {
+    "init.mjs": { "cid": "bafkr4idmbhvlmxf72a2im6iur55x6ljg7hm7hsrsn6j4utaagizzyev5am", "from": "holo-host/prism-init.mjs", "what": "the bootstrap: fetches prism-code by BLAKE3 CID as a CAR, checks every block and the tarball's BLAKE3 label and npm integrity, then runs it with node. One raw block: its CID's digest is the BLAKE3 of the file (b3sum)." },
+    "release": { "cid": "bafyb4ibcwg4v4tk674x372eq2rzazw4yrewpswnxdi5atcupgl3cmy22hi", "npm": "https://registry.npmjs.org/prism-code/-/prism-code-0.11.12.tgz", "what": "prism-code-0.11.12.tgz, the tarball the bootstrap names, byte for byte what npm serves" },
+    "objects": { "cid": "bafyb4ia2hkj6ku6a5tzwpxi3spuibxrg6otoe7fjkwff3zefc5af2ntqr4", "what": "Lean's kernels, the base library and LexLean as WebAssembly, by BLAKE3 label" },
+    "holospace": { "cid": "bafyb4ifrxhfi7d67hltfbkkyftnw5iahahano62qrp2gvw4ksuluuafzpq", "what": "the holospace release prism-code run serves, holospace-shell 7eaf742, its IDE named at www.uor.foundation" },
+    "ide": { "cid": "bafyb4icdbxpbbx54gbgvapvwnvyxsmtpgt6bvvwjjkknnu7znmx5fxofha", "what": "Prism IDE blake3:176dd86d…, its site and its by-label store" }
+  }
+}

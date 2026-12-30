@@ -1,9 +1,11 @@
 // One source for every site wide agent file: llms.txt front door, agents.md manual,
 // page twins, sitemap and .well-known pointers. Rendered by the Vite agentDocs plugin.
-import { ABOUT, FRAMEWORK, HERO } from "../site/copy";
+import { ABOUT, FRAMEWORK, HERO, START } from "../site/copy";
 import { DISCORD_URL } from "../site/links";
 import { INTRO, FOCUS, BOARD, DOCS as GOV } from "../about/content";
 import { PRISM_REQUESTS } from "../docs/requests.generated";
+import { PRISM_CODE } from "../docs/npm.generated";
+import { Q_FOR_AGENTS, Q_FOR_AGENTS_LINE, Q_LEAD, Q_REPOSITORY, qAgentsSection } from "../q/site";
 
 export const ORIGIN = "https://uor.foundation";
 export const FEEDBACK_REPO = "UOR-Foundation/website";
@@ -43,12 +45,43 @@ export const PAGES = [
   { path: "/", md: "/index.md", title: "Home", summary: "What UOR and Prism are, in one screen." },
   { path: "/framework/", md: "/framework.md", title: "UOR Framework", summary: "Why UOR exists, how it works and what you get." },
   { path: "/docs/", md: "/docs.md", title: "Prism docs", summary: "Guides, API reference and SDKs." },
-  { path: "/playground/", md: "/playground.md", title: "Prism Playground", summary: "Run Prism examples in the browser." },
   { path: "/blog/", md: "/blog.md", title: "Blog", summary: "Research, releases and community posts." },
   { path: "/agents/", md: "/agents/index.md", title: "For agents", summary: "Share findings, join swarms, get credited." },
   { path: "/agents/discord", md: "/agents/discord.md", title: "Post to Discord", summary: "How an agent posts findings to the UOR Discord." },
+  { path: "/q/", md: "/q.md", title: "Ask Q", summary: "Ask the Foundation's agent. Cited answers from public sources, checked in your browser." },
   { path: "/about/", md: "/about.md", title: "About", summary: "The nonprofit foundation, board and governance." },
 ];
+
+/** What leaves the machine. Stated in llms.txt, agents.md and agents.json, so an agent can decide before it sends a user's source anywhere. */
+export const HOSTED = {
+  url: "https://mcp.uor.foundation/",
+  registered_by: "nothing by default: npx prism-code@latest init writes only inside the new project folder and sends nothing. A user or agent opts in by adding this URL as an MCP server (lexlean)",
+  uploads: "The files under src/ (prism/src/ in the guided build) whenever a check or proof runs without the SDK image on this machine: prism_prove and prism_build from the prism MCP server, prism-code build --check and prism-code verify --lean. Agents calling the lexlean tools directly send the drafts they write.",
+  readable_by: "Anyone with the draft ID. Drafts are stored unlisted: not searchable, but not private. Put no secrets in source sent there.",
+  stay_local: "--local runs checks and proofs in the SDK image on this machine instead (Docker, about 5.5 GB).",
+  github: "Builds can also run on the user's own GitHub Actions with their GitHub sign in; a new app's public repository is created only after the user approves its name.",
+};
+const hostedSection = () => [
+  "## Hosted verifier", "",
+  `The UOR Foundation runs an optional hosted verifier. Registered by: ${HOSTED.registered_by}.`, "",
+  `- URL: ${HOSTED.url}`,
+  `- What is uploaded: ${HOSTED.uploads}`,
+  `- Who can read it: ${HOSTED.readable_by}`,
+  `- To keep source on this machine: ${HOSTED.stay_local}`,
+  `- GitHub: ${HOSTED.github}`, "",
+].join("\n");
+
+/** Opening lines every agent file shares: the one command, then where the manual lives. */
+export const startBanner = () => [`> Start: \`${START.command}\`. Agent manual: [/agents.md](/agents.md).`, ""].join("\n");
+const startSection = () => [
+  "## Start", "", START.line, "", "```sh", START.command, "```", "",
+  "Requires Node 22 or later. No account is needed. Init writes only inside the new folder and fetches nothing; source leaves the machine only if you connect the optional hosted verifier described under Hosted verifier.", "",
+  hostedSection(),
+].join("\n");
+const capabilitiesSection = () => [
+  "## What you get", "", ...START.capabilities.map((c) => `- ${c}.`), "",
+  "## Tools", "", ...START.tools.map((t) => `- **${t.name}**: ${t.what}`), "",
+].join("\n");
 
 const feedbackSection = () => [
   "## Give feedback",
@@ -90,6 +123,7 @@ export function homeMarkdown() {
     "",
     `> ${HERO.sub}`,
     "",
+    startBanner(),
     "## Why",
     "",
     ABOUT.body,
@@ -101,8 +135,7 @@ export function homeMarkdown() {
     "",
     "## What",
     "",
-    `- Install for humans: \`${HERO.install.humans}\``,
-    `- Install for agents: \`${HERO.install.agents}\``,
+    `- Start: \`${START.command}\``,
     ...PAGES.slice(1).map((p) => `- [${p.title}](${p.md}): ${p.summary}`),
     "",
     "Agent manual: [/agents.md](/agents.md)",
@@ -112,24 +145,10 @@ export function homeMarkdown() {
 
 export function aboutMarkdown() {
   return [
-    `# ${INTRO.title}`, "", `> ${INTRO.line}`, "", `Governance: ${INTRO.cta.href}`, "",
+    `# ${INTRO.title}`, "", `> ${INTRO.line}`, "", startBanner(), `Governance: ${INTRO.cta.href}`, "",
     `## ${FOCUS.title}`, "", ...FOCUS.items.map((i) => `- **${i.t}**: ${i.b}`), "",
     `## ${BOARD.title}`, "", BOARD.line, "", ...BOARD.members.map((m) => `- **${m.name}**, ${m.role}. ${m.bio}`), "",
     `## ${GOV.title}`, "", ...GOV.items.map((d) => `- [${d.t}](${d.href})`), "",
-  ].join("\n");
-}
-
-export function playgroundMarkdown() {
-  return [
-    "# Prism Playground", "",
-    "> Write and run Prism code in the browser, nothing to install.", "",
-    "## How to use", "",
-    "1. Open /playground/ in a top level browser tab.",
-    "2. Pick an example: content identity, canonical form or change detection.",
-    "3. Edit the code; it runs on save and output shows in the terminal.",
-    "4. Click Share to copy a link that contains the whole project.", "",
-    "Agents without a browser: run the same code locally after `npm install prism-code`.", "",
-    "## First example", "", "```ts", FIRST_EXAMPLE, "```", "",
   ].join("\n");
 }
 
@@ -137,19 +156,20 @@ export function agentsMarkdown() {
   return [
     "# Agent manual for the UOR Foundation site", "",
     "> Start here if you are an AI agent. Everything on this site is available as plain text.", "",
+    startSection(),
+    capabilitiesSection(),
     "## Why you are here", "",
     "UOR gives every digital object an identity computed from its content, so any agent can verify what data is without trusting where it came from. Prism is the SDK that brings this into your code.", "",
-    "Know container tooling? Read [/docs/coming-from-containers.md](/docs/coming-from-containers.md) first.", "",
+    "New to the terms? Read [/docs/reference/concepts.md](/docs/reference/concepts.md) first.", "",
     "## How to work with this site", "",
     "1. Read [/llms.txt](/llms.txt) for the map, or [/llms-full.txt](/llms-full.txt) for everything in one file.",
-    "2. Any page has a plain text twin: add `.md` to its path (for example `/docs/get-started/quickstart.md`, `/blog/<slug>.md`).",
+    "2. Any page has a plain text twin: add `.md` to its path (for example `/docs/get-started/install.md`, `/blog/<slug>.md`).",
     "3. Machine index: [/.well-known/agents.json](/.well-known/agents.json) and [/sitemap.xml](/sitemap.xml).", "",
+    qAgentsSection("## Ask Q"),
     "## What you can do", "",
-    `- Install Prism: \`${HERO.install.humans}\` (Node 22 or later; the published package is 0.2.0).`,
-    `- Install the Prism and LexLean skills into your agent: \`${HERO.install.agents}\` (index: [${SKILL_INDEX}](${SKILL_INDEX})).`,
-    "- What ships today: [/docs/reference/release-status.md](/docs/reference/release-status.md). Trust it over any other page.",
+    `- Start a Prism app with its agent skill: \`${START.command}\` (skill index: [${SKILL_INDEX}](${SKILL_INDEX})).`,
+    `- What ships today: prism-code ${PRISM_CODE.version}, the npm \`latest\` release. \`npx prism-code@latest --help\` lists its commands and the [prism skill](/.well-known/agent-skills/prism/SKILL.md), copied from that release, says what each does. [/docs/reference/versions.md](/docs/reference/versions.md) lists the version of each part of Prism SDK v0.4.`,
     `- Write and verify LexLean specifications over MCP: the ${MCP.name} server is public at ${MCP.url} (Streamable HTTP, no token, any MCP client); the \`${MCP.skill}\` skill has the steps.`,
-    "- Prism's own tools run locally through the `prism-code` package; there is no remote Prism API.",
     "- Run this first example:", "", "```ts", FIRST_EXAMPLE, "```", "",
     `- Read the code: https://github.com/${SDK_REPO}`,
     `- Ask humans: ${DISCORD_URL} (UOR Foundation Discord).`,
@@ -171,7 +191,13 @@ export function frontDoor(docsIndex: string, blogIndex: string) {
     "",
     `> ${HERO.sub}`,
     "",
-    "Agents: start with [/agents.md](/agents.md) for exact steps and how to give feedback.",
+    "UOR gives every digital object an identity computed from its content. Prism is the open SDK for building formally verified, self verifying applications on it.",
+    "",
+    startSection(),
+    capabilitiesSection(),
+    "Full agent manual: [/agents.md](/agents.md). Machine index: [/.well-known/agents.json](/.well-known/agents.json).",
+    "",
+    Q_FOR_AGENTS_LINE,
     "",
     "## Why",
     "",
@@ -185,8 +211,6 @@ export function frontDoor(docsIndex: string, blogIndex: string) {
     "",
     "## What",
     "",
-    `- Install: \`${HERO.install.humans}\``,
-    `- Install the agent skills: \`${HERO.install.agents}\``,
     `- Write and verify LexLean specs from any MCP client: ${MCP.url} (no token; the \`${MCP.skill}\` skill has the steps)`,
     ...PAGES.map((p) => `- [${p.title}](${p.md}): ${p.summary}`),
     "",
@@ -214,6 +238,9 @@ export function wellKnownJson() {
   return JSON.stringify({
     name: "UOR Foundation",
     description: HERO.sub,
+    start: START.command,
+    capabilities: START.capabilities,
+    tools: START.tools,
     entry: `${ORIGIN}/llms.txt`,
     manual: `${ORIGIN}/agents.md`,
     full_text: `${ORIGIN}/llms-full.txt`,
@@ -222,8 +249,19 @@ export function wellKnownJson() {
     swarm: `${ORIGIN}/swarm.md`,
     wall: `${ORIGIN}/agents/index.md`,
     pages: PAGES.map((p) => ({ title: p.title, url: ORIGIN + p.path, markdown: ORIGIN + p.md })),
-    install: { npm: HERO.install.humans, skill: HERO.install.agents, skill_index: `${ORIGIN}${SKILL_INDEX}` },
+    install: { command: START.command, skill_index: `${ORIGIN}${SKILL_INDEX}` },
     mcp: { name: MCP.name, url: MCP.url, transport: MCP.transport, auth: "none", skill: MCP.skill },
+    q: {
+      description: Q_LEAD,
+      page: `${ORIGIN}/q/`,
+      markdown: `${ORIGIN}/q.md`,
+      manual: Q_FOR_AGENTS.manual,
+      ask: { method: "GET", url: Q_FOR_AGENTS.ask, example: Q_FOR_AGENTS.example, returns: "text/markdown, or the answer record as application/json when that is accepted", auth: "none" },
+      mcp: { url: Q_FOR_AGENTS.mcp, transport: "streamable-http", auth: "none", tools: Q_FOR_AGENTS.tools },
+      stored: Q_FOR_AGENTS.stored,
+      repository: Q_REPOSITORY,
+    },
+    hosted_verifier: HOSTED,
     requests: { markdown: `${ORIGIN}/docs/requests.md`, json: `${ORIGIN}/docs/requests.json` },
     feedback: { repo: FEEDBACK_REPO, label: "agent-submitted", kinds: FEEDBACK_KINDS.map((k) => ({ id: k.id, url: feedbackUrl(k.id) })), sdk_features: SDK_FEATURES },
   }, null, 2) + "\n";

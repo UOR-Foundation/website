@@ -1,3 +1,5 @@
+import { sitePath } from "@/site/base";
+import { applyFigures } from "./figures";
 import { FEEDBACK_URL } from "@/agent/site";
 import { useEffect, useMemo, useState } from "react";
 import { marked } from "marked";
@@ -6,6 +8,7 @@ import SiteHeader from "@/site/SiteHeader";
 import { BLOG_CATEGORIES, BLOG_POSTS, findPost, postMarkdown, readingMinutes } from "./agent";
 import { COVERS } from "./covers";
 import { FD_ARTICLE, FD_BODY, FD_CARD, FD_CARD_LG, FD_CATEGORY, FD_EYEBROW, FD_SECTION } from "@/site/type";
+import { Decoded } from "@/motion/Braille";
 
 const DEMO_URL = "/blog/lexlean-v0-4/mnist-demo.html";
 const slugify = (s: string) => s.toLowerCase().replace(/<[^>]+>/g, "").replace(/[^a-z0-9]+/g, " ").trim().replace(/ /g, "_");
@@ -23,7 +26,7 @@ function render(md: string) {
     const ext = /^https?:/.test(href);
     return `<a href="${href}"${ext ? ' target="_blank" rel="noreferrer"' : ""}>${marked.Parser.parseInline(tokens)}</a>`;
   };
-  const html = (marked.parse(md, { renderer, gfm: true, async: false }) as string).replace(/<!-- demo:mnist -->/g,
+  const html = applyFigures(marked.parse(md, { renderer, gfm: true, async: false }) as string, "html").replace(/<!-- demo:mnist -->/g,
     `<figure class="bl-demo"><iframe src="${DEMO_URL}" title="Certified handwritten digit reader" sandbox="allow-scripts" loading="lazy"></iframe><figcaption><span>Draw a digit from 0 to 9</span><a href="${DEMO_URL}" target="_blank" rel="noreferrer">Open full screen</a></figcaption></figure>`);
   return { html, toc };
 }
@@ -35,7 +38,7 @@ function Card({ slug, big = false }: { slug: string; big?: boolean }) {
   return (
     <a href={`/blog/${p.slug}/`} className={`group flex overflow-hidden rounded-2xl border border-[hsl(var(--fd-line))] bg-[hsl(var(--fd-panel))] transition-all duration-300 hover:-translate-y-1 hover:border-[hsl(var(--fd-accent)/0.5)] ${big ? "flex-col md:flex-row" : "flex-col"}`}>
       <div className={`relative shrink-0 overflow-hidden ${big ? "h-64 md:h-auto md:w-[58%]" : "h-52"}`}>
-        <img src={COVERS[p.slug]} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        <img src={COVERS[p.slug]} alt="" loading="lazy" style={big ? { objectPosition: "18% center" } : undefined} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
       </div>
       <div className={`flex flex-1 flex-col ${big ? "p-8 md:p-12" : "p-8"}`}>
         <p className={FD_CATEGORY}>{p.category}</p>
@@ -54,7 +57,7 @@ function Index() {
   return (
     <main className="mx-auto max-w-7xl px-6 pb-32 pt-24">
       <p className={`${FD_EYEBROW} mb-5`}>// Blog</p>
-      <h1 className={FD_SECTION}>Writing.</h1>
+      <h1 className={FD_SECTION}><Decoded text="Writing." /></h1>
       <div className="mt-12 flex flex-wrap gap-2" role="tablist" aria-label="Categories">
         {["All", ...BLOG_CATEGORIES].map((c) => <button key={c} role="tab" aria-selected={cat === c} onClick={() => setCat(c)} className={chip(c)}>{c}</button>)}
       </div>
@@ -85,10 +88,10 @@ function Post({ slug }: { slug: string }) {
       <a href={fromHome ? "/#posts" : "/blog/"} className="inline-flex items-center gap-2 text-[hsl(var(--fd-dim))] hover:text-[hsl(var(--fd-fg))]"><ArrowLeft className="h-4 w-4" /> {fromHome ? "Back to highlights" : "All posts"}</a>
       <article className="mx-auto mt-12 max-w-[760px]">
         <p className={FD_CATEGORY}>{p.category}<span className="mx-3 text-[hsl(var(--fd-dim))]">·</span><span className="text-[hsl(var(--fd-dim))]">{p.date}</span><span className="mx-3 text-[hsl(var(--fd-dim))]">·</span><span className="text-[hsl(var(--fd-dim))]">{readingMinutes(p)} min read</span></p>
-        <h1 className={`${FD_ARTICLE} mt-6 text-balance`}>{p.title}</h1>
+        <h1 className={`${FD_ARTICLE} mt-6 text-balance`}><Decoded text={p.title} /></h1>
         <p className={`${FD_BODY} mt-6`}>{p.summary}</p>
         <div className="mt-8 flex gap-2">
-          <button onClick={copy} className={btn}>{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied ? "Copied" : "Copy page"}</button>
+          <button onClick={copy} className={btn}>{copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}Copy page</button>
           <a href={`/blog/${p.slug}.md`} className={btn}><FileText className="h-4 w-4" />Markdown</a>
         </div>
       </article>
@@ -118,7 +121,7 @@ function Post({ slug }: { slug: string }) {
 }
 
 export default function Blog() {
-  const slug = window.location.pathname.replace(/^\/blog\/?/, "").replace(/\/$/, "");
+  const slug = sitePath().replace(/^\/blog\/?/, "").replace(/\/$/, "");
   const post = slug ? findPost(slug) : undefined;
   useEffect(() => {
     document.title = post ? `${post.title} | UOR Foundation Blog` : "Blog | UOR Foundation";
@@ -129,7 +132,7 @@ export default function Blog() {
     <div className="foundation min-h-screen bg-[hsl(var(--fd-bg))] text-[hsl(var(--fd-fg))]">
       <Header />
       {slug && !post ? (
-        <main className="mx-auto max-w-7xl px-6 py-32"><h1 className={FD_SECTION}>Post not found.</h1><a href="/blog/" className="mt-8 inline-block underline underline-offset-4">All posts</a></main>
+        <main className="mx-auto max-w-7xl px-6 py-32"><h1 className={FD_SECTION}><Decoded text="Post not found." /></h1><a href="/blog/" className="mt-8 inline-block underline underline-offset-4">All posts</a></main>
       ) : post ? <Post slug={post.slug} /> : <Index />}
       <footer className="border-t border-[hsl(var(--fd-line))] text-sm text-[hsl(var(--fd-dim))]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-8 gap-y-3 px-6 py-10 sm:justify-between">

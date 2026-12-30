@@ -3,14 +3,14 @@ import fs from "fs";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
-import tailwindcss from "tailwindcss";
-import autoprefixer from "autoprefixer";
+import { startCommand } from "./src/docs/vocabulary";
 import { ALL_PAGES, UPSTREAM_CHANGELOG, UPSTREAM_LLMS, UPSTREAM_LLMS_FULL, llmsTxt, llmsFullTxt, pageMarkdown } from "./src/docs/content";
-import { dockerMarkdown, roadmapJson } from "./src/docs/vocabulary";
+import { roadmapJson } from "./src/docs/vocabulary";
 import { frameworkMarkdown } from "./src/framework/content";
-import { aboutMarkdown, agentsMarkdown, frontDoor, homeMarkdown, playgroundMarkdown, requestsJson, requestsMarkdown, RETIRED_PATHS, retiredFile, sitemapXml, wellKnownJson } from "./src/agent/site";
+import { aboutMarkdown, agentsMarkdown, frontDoor, homeMarkdown, requestsJson, requestsMarkdown, RETIRED_PATHS, retiredFile, sitemapXml, wellKnownJson } from "./src/agent/site";
 import { shareMarkdown, swarmMarkdown, wallMarkdown } from "./src/agent/share";
 import { discordMarkdown } from "./src/agent/discord";
+import { qMarkdown } from "./src/q/site";
 import { skillFiles } from "./src/agent/skill";
 import { BLOG_POSTS, blogFullTxt, blogLlmsTxt, blogRss, postMarkdown } from "./src/blog/agent";
 
@@ -49,7 +49,7 @@ async function pagefindAssets(): Promise<Record<string, Uint8Array>> {
 }
 
 // Serves and emits agent readable docs (llms.txt, llms-full.txt, /docs/<slug>.md) from the docs source.
-function agentDocs(): Plugin {
+export function agentDocs(): Plugin {
   const files = (): Record<string, string> => {
     const blogIndex = blogLlmsTxt().split("## Posts")[1];
     const out: Record<string, string> = {
@@ -64,17 +64,16 @@ function agentDocs(): Plugin {
       "agents/discord.md": discordMarkdown(),
       "index.md": homeMarkdown(),
       "about.md": aboutMarkdown(),
-      "playground.md": playgroundMarkdown(),
+      "q.md": qMarkdown(),
       "sitemap.xml": sitemapXml([...BLOG_POSTS.map((p) => `/blog/${p.slug}/`), ...ALL_PAGES.map((p) => `/docs/${p.slug}/`)]),
       "framework.md": frameworkMarkdown(),
-       "llms-full.txt": `${agentsMarkdown()}\n\n---\n\n${discordMarkdown()}\n\n---\n\n${shareMarkdown()}\n\n---\n\n${swarmMarkdown()}\n\n---\n\n${homeMarkdown()}\n\n---\n\n${frameworkMarkdown()}\n\n---\n\n${llmsFullTxt()}\n\n---\n\n${blogFullTxt()}`,
+       "llms-full.txt": startCommand(`${agentsMarkdown()}\n\n---\n\n${discordMarkdown()}\n\n---\n\n${shareMarkdown()}\n\n---\n\n${swarmMarkdown()}\n\n---\n\n${homeMarkdown()}\n\n---\n\n${frameworkMarkdown()}\n\n---\n\n${llmsFullTxt()}\n\n---\n\n${blogFullTxt()}`),
       "docs/llms.txt": llmsTxt(),
-      "docs/upstream/llms.txt": UPSTREAM_LLMS,
-      "docs/coming-from-containers.md": dockerMarkdown(),
+      "docs/upstream/llms.txt": startCommand(UPSTREAM_LLMS),
       "docs/roadmap.json": roadmapJson(),
       "docs/requests.md": requestsMarkdown(),
       "docs/requests.json": requestsJson(),
-      "docs/llms-full.md": UPSTREAM_LLMS_FULL,
+      "docs/llms-full.md": startCommand(UPSTREAM_LLMS_FULL),
       "docs.md": llmsTxt(),
       "blog.md": blogLlmsTxt(),
       ".well-known/security.txt": `Contact: https://github.com/UOR-Foundation/website/security/advisories/new\nExpires: 2027-11-01T00:00:00.000Z\nCanonical: https://uor.foundation/.well-known/security.txt\n`,
@@ -84,6 +83,9 @@ function agentDocs(): Plugin {
     for (const r of RETIRED_PATHS) out[r] = retiredFile(r);
     for (const p of BLOG_POSTS) out[`blog/${p.slug}.md`] = postMarkdown(p);
     for (const p of ALL_PAGES) out[`docs/${p.slug}.md`] = pageMarkdown(p);
+    // Emit the old alias only while its source page exists.
+    const containersPage = out["docs/get-started/coming-from-containers.md"];
+    if (containersPage !== undefined) out["docs/coming-from-containers.md"] = containersPage;
     if (UPSTREAM_CHANGELOG) out["docs/changelog.md"] = pageMarkdown(UPSTREAM_CHANGELOG);
     return out;
   };
@@ -139,9 +141,35 @@ function localAssetPointers(): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => ({
+// prism-code runs in a browser, and reaches its Node-only verifier by a dynamic import that never runs
+// there. A bundler still follows that import, into modules the package blanks for browsers, and the build
+// stops on their missing exports. Blank the one entry to that path, as the package does for the rest.
+function prismCodeForBrowsers(): Plugin {
+  const blank = "\0prism-code-node-only";
+  return {
+    name: "prism-code-for-browsers",
+    enforce: "pre",
+    resolveId(source, importer) {
+      if (source !== "./verify-closure.mjs" || !importer?.split("\\").join("/").includes("/node_modules/prism-code/src/")) return null;
+      return { id: blank, syntheticNamedExports: true };
+    },
+    load(id) {
+      return id === blank ? "export default {};" : null;
+    },
+  };
+}
+
+export default defineConfig(({ mode, command }) => ({
+  // Relative asset URLs in the build, so the site runs at an origin root (uor.foundation) and under an IPFS
+  // gateway path (/ipfs/<cid>/) alike; scripts/emit-pages.mjs fixes them for each page's depth.
+  base: command === "build" ? "./" : "/",
   server: { host: "::", port: 8080, hmr: { overlay: false } },
-  plugins: [localAssetPointers(), react(), agentDocs(), mode === "development" && componentTagger()].filter(Boolean),
-  css: { postcss: { plugins: [tailwindcss(), autoprefixer()] } },
+  plugins: [localAssetPointers(), prismCodeForBrowsers(), react(), agentDocs(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
+  // Q's voice runs in module workers that load their own parts as they need them. Phonon finds its
+  // worker and its WebAssembly beside its own module, so the dev server serves it as it is published.
+  // The recognizer's library is first imported by a worker, long after the page; naming it here has
+  // the dev server prepare it at start, not reload the page the first time voice is used.
+  worker: { format: "es" },
+  optimizeDeps: { exclude: ["phonon-tts"], include: ["@huggingface/transformers"] },
 }));

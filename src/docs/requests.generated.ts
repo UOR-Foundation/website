@@ -3,27 +3,9 @@ export type PrismRequest = { number: number; title: string; url: string; state: 
 export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } = {
   "open": [
     {
-      "number": 268,
-      "title": "Provenance on by default at `prism build`",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/268",
-      "state": "open",
-      "votes": 0,
-      "labels": [
-        "kind/feature",
-        "priority/critical-urgent",
-        "area/verify",
-        "stability/experimental",
-        "module/images"
-      ],
-      "agent": false,
-      "created": "2026-10-23T12:37:42Z",
-      "closed": null,
-      "milestone": "M2 v0.5 Lock, check, proof"
-    },
-    {
       "number": 281,
       "title": "`prism init` / `npm create prism-code`",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/281",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/281",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -37,74 +19,9 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
       "milestone": "M3 v0.6 Replay, capabilities, conformance"
     },
     {
-      "number": 285,
-      "title": "Policy file for `prism check`",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/285",
-      "state": "open",
-      "votes": 0,
-      "labels": [
-        "kind/feature",
-        "priority/important-soon",
-        "area/verify",
-        "stability/experimental"
-      ],
-      "agent": false,
-      "created": "2026-10-23T12:39:03Z",
-      "closed": null,
-      "milestone": "M3 v0.6 Replay, capabilities, conformance"
-    },
-    {
-      "number": 286,
-      "title": "`@prism-code/testing`",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/286",
-      "state": "open",
-      "votes": 0,
-      "labels": [
-        "kind/feature",
-        "priority/important-soon",
-        "area/runtime-js"
-      ],
-      "agent": false,
-      "created": "2026-10-23T12:39:07Z",
-      "closed": null,
-      "milestone": "M3 v0.6 Replay, capabilities, conformance"
-    },
-    {
-      "number": 287,
-      "title": "`@prism-code/conformance` and `COMPLIANCE.md`",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/287",
-      "state": "open",
-      "votes": 0,
-      "labels": [
-        "kind/feature",
-        "priority/critical-urgent",
-        "area/spec"
-      ],
-      "agent": false,
-      "created": "2026-10-23T12:39:12Z",
-      "closed": null,
-      "milestone": "M3 v0.6 Replay, capabilities, conformance"
-    },
-    {
-      "number": 289,
-      "title": "`prism generate`: bindings from the world",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/289",
-      "state": "open",
-      "votes": 0,
-      "labels": [
-        "kind/feature",
-        "priority/important-soon",
-        "area/cli"
-      ],
-      "agent": false,
-      "created": "2026-10-23T12:39:21Z",
-      "closed": null,
-      "milestone": "M3 v0.6 Replay, capabilities, conformance"
-    },
-    {
       "number": 296,
       "title": "Prism SDK MCP server: Docker-verb tools on the UOR MCP core",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/296",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/296",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -122,7 +39,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 297,
       "title": "Streaming dispatch on WASI 0.3 streams",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/297",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/297",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -139,7 +56,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 298,
       "title": "Rust runtime crate `prism-code`",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/298",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/298",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -156,7 +73,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 307,
       "title": "Python runtime `prism-code`",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/307",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/307",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -173,7 +90,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 308,
       "title": "Verifier plugins",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/308",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/308",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -190,7 +107,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 309,
       "title": "Host plugins",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/309",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/309",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -207,7 +124,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 310,
       "title": "ML-BOM for model inputs",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/310",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/310",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -223,7 +140,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 312,
       "title": "SDK contracts described in LexLean",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/312",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/312",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -240,7 +157,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 313,
       "title": "`prism deploy` to GitHub and GitHub Pages",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/313",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/313",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -257,7 +174,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 314,
       "title": "Runnable OCI image export (`prism export --oci`)",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/314",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/314",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -274,7 +191,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 315,
       "title": "Audit output for security officers",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/315",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/315",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -291,7 +208,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 316,
       "title": "prism-stdlib in the kappa-registry, viewed through UOR-Foundation/prism",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/316",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/316",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -308,7 +225,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 327,
       "title": "Docs claims bound to conformance checks, with a vocabulary lint",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/327",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/327",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -326,7 +243,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 328,
       "title": "Docs as a Prism application: pages as rendered, attested modules",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/328",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/328",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -342,26 +259,9 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
       "milestone": "M7 v1.1 Runtimes and plugins"
     },
     {
-      "number": 349,
-      "title": "Local image store: prism images, tag and rmi",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/349",
-      "state": "open",
-      "votes": 0,
-      "labels": [
-        "kind/feature",
-        "priority/important-soon",
-        "area/cli",
-        "stability/experimental"
-      ],
-      "agent": false,
-      "created": "2026-10-24T13:50:51Z",
-      "closed": null,
-      "milestone": "M4 v1.0-beta.1 Freeze, ship, docs"
-    },
-    {
       "number": 350,
       "title": "Long-running holos as containers: run -d, ps, stop, rm, logs and exec",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/350",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/350",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -379,7 +279,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 387,
       "title": "Text V3 workbench: SDK checks for keyboard-only, focus and contrast (WCAG 2.1.1, 2.4.3/3.2.2, 1.4.3; the rest of prism-code#16)",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/387",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/387",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -396,7 +296,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 391,
       "title": "Architecture projection independence and canonical model digest (from #228 items 3 and 5c)",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/391",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/391",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -411,7 +311,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 432,
       "title": "Rust `attest`: keyless signing, TUF trusted root and RSA keys",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/432",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/432",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -430,7 +330,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 439,
       "title": "Try Prism build tier: a codespace that builds a holo, with an SDK image that fits",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/439",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/439",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -447,7 +347,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 503,
       "title": "Sovereign Proxy & Linker Architecture",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/503",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/503",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -462,7 +362,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 506,
       "title": "Unifying LexLean and PrismPM into a Standardized Rust Compiler Toolchain",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/506",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/506",
       "state": "open",
       "votes": 0,
       "labels": [
@@ -473,13 +373,175 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
       "created": "2026-11-03T21:44:31Z",
       "closed": null,
       "milestone": null
+    },
+    {
+      "number": 603,
+      "title": "LexLean: content address per declaration, not only per project",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/603",
+      "state": "open",
+      "votes": 0,
+      "labels": [
+        "kind/feature",
+        "triage/needs-information",
+        "area/spec"
+      ],
+      "agent": false,
+      "created": "2026-11-11T13:36:18Z",
+      "closed": null,
+      "milestone": null
+    },
+    {
+      "number": 604,
+      "title": "Prove the delta box cover and rule diff in the checker kernel instead of trusting JavaScript",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/604",
+      "state": "open",
+      "votes": 0,
+      "labels": [
+        "kind/feature",
+        "triage/needs-information",
+        "area/verify"
+      ],
+      "agent": false,
+      "created": "2026-11-11T13:36:19Z",
+      "closed": null,
+      "milestone": null
+    },
+    {
+      "number": 668,
+      "title": "Bring PrismPM up to the repository standards",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/668",
+      "state": "open",
+      "votes": 0,
+      "labels": [
+        "enhancement"
+      ],
+      "agent": false,
+      "created": "2026-11-14T02:24:05Z",
+      "closed": null,
+      "milestone": null
+    },
+    {
+      "number": 750,
+      "title": "[feature] verifyTransparency: place a certificate in time by Rekor v1's signed entry timestamp, so GitHub attestations verify",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/750",
+      "state": "open",
+      "votes": 0,
+      "labels": [
+        "kind/feature",
+        "area/verify",
+        "agent-submitted"
+      ],
+      "agent": true,
+      "created": "2026-11-20T17:33:09Z",
+      "closed": null,
+      "milestone": null
     }
   ],
   "shipped": [
     {
+      "number": 349,
+      "title": "Local image store: prism images, tag and rmi",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/349",
+      "state": "closed",
+      "votes": 0,
+      "labels": [
+        "kind/feature",
+        "priority/important-soon",
+        "area/cli",
+        "stability/experimental"
+      ],
+      "agent": false,
+      "created": "2026-10-24T13:50:51Z",
+      "closed": "2026-11-12T11:32:06Z",
+      "milestone": "M4 v1.0-beta.1 Freeze, ship, docs"
+    },
+    {
+      "number": 289,
+      "title": "`prism generate`: bindings from the world",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/289",
+      "state": "closed",
+      "votes": 0,
+      "labels": [
+        "kind/feature",
+        "priority/important-soon",
+        "area/cli"
+      ],
+      "agent": false,
+      "created": "2026-10-23T12:39:21Z",
+      "closed": "2026-11-11T19:30:22Z",
+      "milestone": "M3 v0.6 Replay, capabilities, conformance"
+    },
+    {
+      "number": 287,
+      "title": "`@prism-code/conformance` and `COMPLIANCE.md`",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/287",
+      "state": "closed",
+      "votes": 0,
+      "labels": [
+        "kind/feature",
+        "priority/critical-urgent",
+        "area/spec"
+      ],
+      "agent": false,
+      "created": "2026-10-23T12:39:12Z",
+      "closed": "2026-11-11T08:04:41Z",
+      "milestone": "M3 v0.6 Replay, capabilities, conformance"
+    },
+    {
+      "number": 286,
+      "title": "`@prism-code/testing`",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/286",
+      "state": "closed",
+      "votes": 0,
+      "labels": [
+        "kind/feature",
+        "priority/important-soon",
+        "area/runtime-js"
+      ],
+      "agent": false,
+      "created": "2026-10-23T12:39:07Z",
+      "closed": "2026-11-11T00:07:20Z",
+      "milestone": "M3 v0.6 Replay, capabilities, conformance"
+    },
+    {
+      "number": 285,
+      "title": "Policy file for `prism check`",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/285",
+      "state": "closed",
+      "votes": 0,
+      "labels": [
+        "kind/feature",
+        "priority/important-soon",
+        "area/verify",
+        "stability/experimental"
+      ],
+      "agent": false,
+      "created": "2026-10-23T12:39:03Z",
+      "closed": "2026-11-11T00:07:15Z",
+      "milestone": "M3 v0.6 Replay, capabilities, conformance"
+    },
+    {
+      "number": 268,
+      "title": "Provenance on by default at `prism build`",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/268",
+      "state": "closed",
+      "votes": 0,
+      "labels": [
+        "kind/feature",
+        "priority/critical-urgent",
+        "area/verify",
+        "stability/experimental",
+        "module/images"
+      ],
+      "agent": false,
+      "created": "2026-10-23T12:37:42Z",
+      "closed": "2026-11-10T23:47:14Z",
+      "milestone": "M2 v0.5 Lock, check, proof"
+    },
+    {
       "number": 358,
       "title": "Try Prism in seconds: browser try page, then Codespaces",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/358",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/358",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -495,7 +557,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 385,
       "title": "Text V3 workbench page: forced-colors palette and journey (WCAG 1.4.11; #208 covered only the semantic renderer)",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/385",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/385",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -512,7 +574,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 270,
       "title": "`prism check`: typed verdict and CI exit codes",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/270",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/270",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -530,7 +592,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 288,
       "title": "`prism dev` with a local studio",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/288",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/288",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -546,7 +608,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 295,
       "title": "Runtime middleware on dispatch",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/295",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/295",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -563,7 +625,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 290,
       "title": "`prism export`",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/290",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/290",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -579,7 +641,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 292,
       "title": "`prism push` / `prism pull` with OCI referrers",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/292",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/292",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -596,7 +658,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 272,
       "title": "`prism attest` / `prism verify` (keyless)",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/272",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/272",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -614,7 +676,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 348,
       "title": "Container lifecycle in the runtime: created, running, exited and exit code",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/348",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/348",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -631,7 +693,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 294,
       "title": "Provider services in `prism.toml`",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/294",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/294",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -648,7 +710,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 293,
       "title": "CLI plugins (`prism-<name>` on PATH)",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/293",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/293",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -665,7 +727,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 386,
       "title": "prismpm verify: record browser-view timing per acceptance vector in application-acceptance.json",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/386",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/386",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -682,7 +744,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 271,
       "title": "`prism inspect`",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/271",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/271",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -699,7 +761,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 282,
       "title": "`prism run` gated on `check`",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/282",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/282",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -716,7 +778,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 283,
       "title": "Static world-within-policy check",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/283",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/283",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -733,7 +795,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 275,
       "title": "Transparency log entries and signed timestamps",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/275",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/275",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -751,7 +813,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 265,
       "title": "`prism lock` / `prism update`",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/265",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/265",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -768,7 +830,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 276,
       "title": "`holo.verify()` and typed errors in `prism-code`",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/276",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/276",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -786,7 +848,7 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
     {
       "number": 273,
       "title": "`@prism-code/verify`: offline verification in the browser",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/273",
+      "url": "https://github.com/UOR-Foundation/prismpm/issues/273",
       "state": "closed",
       "votes": 0,
       "labels": [
@@ -800,36 +862,6 @@ export const PRISM_REQUESTS: { open: PrismRequest[]; shipped: PrismRequest[] } =
       "created": "2026-10-23T12:38:06Z",
       "closed": "2026-10-24T11:05:34Z",
       "milestone": "M2 v0.5 Lock, check, proof"
-    },
-    {
-      "number": 250,
-      "title": "npm release prism-code@0.2.0: package, CLI delegating to the locked SDK image, publish with provenance",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/250",
-      "state": "closed",
-      "votes": 0,
-      "labels": [
-        "enhancement",
-        "prism-code"
-      ],
-      "agent": false,
-      "created": "2026-10-23T10:53:28Z",
-      "closed": "2026-10-23T15:51:55Z",
-      "milestone": null
-    },
-    {
-      "number": 249,
-      "title": "JavaScript runtime for PrismPM artifacts: sdk/npm/prism-code loads .holo archives and browser closures, dispatches through Core-Wasm, replays acceptance vectors",
-      "url": "https://github.com/UOR-Foundation/PrismPM/issues/249",
-      "state": "closed",
-      "votes": 0,
-      "labels": [
-        "enhancement",
-        "prism-code"
-      ],
-      "agent": false,
-      "created": "2026-10-23T10:53:26Z",
-      "closed": "2026-10-23T12:55:16Z",
-      "milestone": null
     }
   ]
 };

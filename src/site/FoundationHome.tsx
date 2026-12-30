@@ -1,11 +1,11 @@
 import { FEEDBACK_URL } from "@/agent/site";
-import { useEffect, useState } from "react";
-import { ArrowRight, BookOpen, Check, Copy, Plus, SquareTerminal, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Check, Copy, Plus, X } from "lucide-react";
 import { FD_BODY, FD_CARD, FD_CATEGORY, FD_COLUMN, FD_EYEBROW, FD_HERO, FD_LABEL, FD_LEAD, FD_SECTION } from "./type";
 import "@fontsource/space-grotesk/500.css";
 import "@fontsource/space-grotesk/700.css";
 import "@fontsource/jetbrains-mono/400.css";
-import prismCard from "@/assets/foundation-hero.jpg";
+import prismCard from "@/assets/foundation-prism-sharp.jpg";
 import uorIcon from "@/assets/uor-icon.svg";
 import aaifLogo from "@/assets/aaif-logo.png.asset.json";
 import nandaLogo from "@/assets/nanda-logo.png.asset.json";
@@ -26,6 +26,8 @@ import { DISCORD_URL, GITHUB_ORG_URL, GITHUB_PRISM_URL } from "./links";
 import { DiscordMark, GithubMark } from "./BrandIcons";
 import MobileMenu from "./MobileMenu";
 import BrailleWord from "./BrailleWord";
+import QCorner from "@/q/QCorner";
+import { Decoded } from "@/motion/Braille";
 
 const NAV = [
   { label: "UOR Framework", target: "about" },
@@ -56,10 +58,11 @@ function Label({ children }: { children: string }) {
 }
 
 export default function FoundationHome() {
+  const rail = useRef<HTMLDivElement>(null);
+  const slide = (d: number) => { const r = rail.current; if (r) r.scrollBy({ left: d * r.clientWidth * 0.9, behavior: "smooth" }); };
 
   const [ribbon, setRibbon] = useState(true);
   const [copied, setCopied] = useState(false);
-  const [mode, setMode] = useState<"humans" | "agents">("humans");
   const [heroCopied, setHeroCopied] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => { const f = () => setScrolled(window.scrollY > 8); f(); window.addEventListener("scroll", f, { passive: true }); return () => window.removeEventListener("scroll", f); }, []);
@@ -69,12 +72,6 @@ export default function FoundationHome() {
     if (!id) return;
     const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "instant" as ScrollBehavior }), 50);
     return () => clearTimeout(t);
-  }, []);
-
-  useEffect(() => {
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add("fd-in")), { threshold: 0.12 });
-    document.querySelectorAll(".fd-reveal").forEach((el) => io.observe(el));
-    return () => io.disconnect();
   }, []);
 
   const h2Main = `${FD_SECTION} text-balance`;
@@ -118,9 +115,7 @@ export default function FoundationHome() {
       <main>
         <div className="fd-fold" style={{ ["--fd-ribbon-h" as string]: ribbon ? "40px" : "0px" }}>
         <section className="fd-fold-hero"><div className="mx-auto max-w-6xl px-6 text-center">
-          <h1 className={`${FD_HERO} mx-auto`}>
-            {HERO.lead}<br />{HERO.rest}
-          </h1>
+          <h1 className={`${FD_HERO} mx-auto whitespace-pre-line`}><Decoded text={`${HERO.lead}\n${HERO.rest}`} /></h1>
           <p className={`${FD_LEAD} fd-fold-lead mx-auto mt-[clamp(18px,3.5vh,32px)] max-w-2xl text-balance`}>
             {HERO.sub.split(/(self-verifying|From edge to cloud,)/).map((part, i) =>
               part === "self-verifying" || part === "From edge to cloud," ? (
@@ -132,21 +127,15 @@ export default function FoundationHome() {
               )
             )}
           </p>
-          <div className="mt-[clamp(28px,6vh,56px)] flex items-center justify-center gap-3 text-base">
-            {(["humans", "agents"] as const).map((m, i) => (
-              <span key={m} className="flex items-center gap-3">
-                {i > 0 && <span aria-hidden className="h-3.5 w-px bg-[hsl(var(--fd-line-strong))]" />}
-                <button onClick={() => { setMode(m); setHeroCopied(false); }} className={`transition-colors ${mode === m ? "text-[hsl(var(--fd-fg))]" : "text-[hsl(var(--fd-dim))] hover:text-[hsl(var(--fd-fg))]"}`}>For {m}</button>
-              </span>
-            ))}
-          </div>
+          <p className={`${FD_LABEL} mt-[clamp(28px,6vh,56px)]`}>{HERO.agentSkill.label}</p>
           <span className="fd-spectrum mt-4">
             <button
-              onClick={() => { navigator.clipboard?.writeText(HERO.install[mode]); setHeroCopied(true); setTimeout(() => setHeroCopied(false), 1500); }}
+              onClick={async () => { await navigator.clipboard?.writeText(HERO.agentSkill.command); setHeroCopied(true); setTimeout(() => setHeroCopied(false), 1500); }}
+              aria-label="Copy agent skill command"
               className="fd-mono relative z-10 inline-flex items-center gap-3 rounded-full border border-[hsl(var(--fd-line))] bg-[hsl(var(--fd-panel))] max-w-full px-5 py-4 text-sm sm:px-7 sm:text-base transition-colors hover:border-[hsl(var(--fd-dim))]"
             >
               <span className="text-[hsl(var(--fd-dim))]">$</span>
-              <span className="truncate">{HERO.install[mode]}</span>
+              <span className="truncate">{HERO.agentSkill.command}</span>
               {heroCopied ? <Check className="h-4 w-4 text-[hsl(var(--fd-accent))]" /> : <Copy className="h-4 w-4 text-[hsl(var(--fd-dim))]" />}
             </button>
           </span>
@@ -165,12 +154,12 @@ export default function FoundationHome() {
           </div>
         </section>
 
-        <section id="about" className="fd-reveal fd-sec scroll-mt-16">
+        <section id="about" className="fd-sec scroll-mt-16">
           <div className="mx-auto max-w-7xl px-6 py-20 md:py-32">
             <div className="grid gap-12 lg:grid-cols-[1.06fr_1fr] lg:gap-16">
               <div>
                 <Label>{ABOUT.label}</Label>
-                <h2 className={`${h2Main} whitespace-pre-line`}>{ABOUT.title}</h2>
+                <h2 className={`${h2Main} whitespace-pre-line`}><Decoded text={ABOUT.title} when="seen" /></h2>
                 <p className={`${FD_LABEL} mt-14 mb-6`}>{ABOUT.orgLabel}</p>
                 <div aria-label="Organizations" className="grid max-w-md grid-cols-2 items-center gap-x-10 gap-y-8">
                   {ORGANIZATIONS.map((organization) => (
@@ -186,7 +175,7 @@ export default function FoundationHome() {
                 <div className="mt-12 grid gap-8 sm:grid-cols-3">
                   {ABOUT.points.map((p) => (
                     <div key={p.t} className="">
-                      <h3 className={FD_COLUMN}>{p.t}</h3>
+                      <h3 className={`${FD_COLUMN} whitespace-pre-line`}>{p.t}</h3>
                       <ul className="mt-4 space-y-3">
                         {p.b.map((line) => (
                           <li key={line} className="flex gap-2.5 text-base leading-snug text-[hsl(var(--fd-dim))]">
@@ -203,55 +192,50 @@ export default function FoundationHome() {
           </div>
         </section>
 
-        <section id="framework" className="fd-reveal fd-sec relative scroll-mt-16 overflow-hidden">
-          <img src={prismCard} alt="" aria-hidden width={1920} height={1072} loading="lazy" className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[70%_center] opacity-50 md:object-right md:opacity-90" />
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,hsl(var(--fd-bg))_35%,hsl(var(--fd-bg)/0.6)_60%,transparent_85%)]" />
+        <section id="framework" className="fd-sec relative scroll-mt-16 overflow-hidden">
+          <img src={prismCard} alt="" aria-hidden width={1920} height={1072} loading="lazy" className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[70%_center] opacity-50 md:object-right md:opacity-100 lg:left-auto lg:right-[max(1.5rem,calc((100vw_-_80rem)/2))] lg:w-[min(84%,1400px)] lg:[mask-image:linear-gradient(to_right,black_calc(100%_-_160px),transparent)]" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,hsl(var(--fd-bg))_30%,hsl(var(--fd-bg)/0.45)_55%,transparent_78%)]" />
           <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,hsl(var(--fd-bg))_0%,transparent_18%,transparent_82%,hsl(var(--fd-bg))_100%)]" />
           <div className="relative mx-auto max-w-7xl px-6 py-24 md:py-40">
             <Label>{FRAMEWORK.label}</Label>
-            <h2 className={`${h2Main} whitespace-pre-line`}>{FRAMEWORK.title}</h2>
+            <h2 className={`${h2Main} whitespace-pre-line`}><Decoded text={FRAMEWORK.title} when="seen" /></h2>
             <p className={`${FD_BODY} mt-7 max-w-md`}>An open SDK to build, ship and run self-verifying AI applications. From edge to cloud.</p>
-            <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-3">
-              <a href="/docs/" className="inline-flex items-center gap-2 text-sm text-[hsl(var(--fd-dim))] transition-colors hover:text-[hsl(var(--fd-fg,0_0%_100%))]"><BookOpen className="h-4 w-4" /> Read the docs</a>
-              <a href="/playground/" className="inline-flex items-center gap-2 text-sm text-[hsl(var(--fd-dim))] transition-colors hover:text-[hsl(var(--fd-fg,0_0%_100%))]"><SquareTerminal className="h-4 w-4" /> Try playground</a>
-            </div>
-            <div className="mt-8 flex w-full flex-col sm:w-fit">
-              <div className="flex items-stretch rounded-[28px] border border-[hsl(var(--fd-line))] bg-[hsl(var(--fd-bg)/0.8)] p-1.5 backdrop-blur sm:items-center sm:rounded-full sm:pl-6 sm:pr-2">
-                <button
-                  onClick={() => { navigator.clipboard?.writeText(FRAMEWORK.install[mode]); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
-                  aria-label="Copy install command"
-                  className="fd-mono inline-flex min-w-0 flex-1 items-center justify-center gap-2.5 py-3 text-xs sm:flex-none sm:justify-start sm:py-0 transition-opacity hover:opacity-80 sm:text-base"
-                >
-                  <span className="text-[hsl(var(--fd-dim))]">$</span>
-                  <span className="truncate">{FRAMEWORK.install[mode]}</span>
-                  {copied ? <Check className="h-4 w-4 shrink-0 text-[hsl(var(--fd-accent))]" /> : <Copy className="h-4 w-4 shrink-0 text-[hsl(var(--fd-dim))]" />}
-                </button>
-              </div>
-              <div className="mt-5 flex items-center justify-center gap-3 text-base">
-                {(["humans", "agents"] as const).map((m, i) => (
-                  <span key={m} className="flex items-center gap-3">
-                    {i > 0 && <span aria-hidden className="h-3.5 w-px bg-[hsl(var(--fd-line-strong))]" />}
-                    <button onClick={() => { setMode(m); setCopied(false); }} className={`transition-colors ${mode === m ? "text-[hsl(var(--fd-fg))]" : "text-[hsl(var(--fd-dim))] hover:text-[hsl(var(--fd-fg))]"}`}>For {m}</button>
-                  </span>
-                ))}
+            <div className="mt-10 flex w-full flex-col sm:w-fit">
+              <p className={`${FD_LABEL} mb-4 text-center sm:text-left`}>{HERO.agentSkill.label}</p>
+              <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-4 sm:justify-start">
+                <div className="flex w-full min-w-0 items-stretch rounded-[28px] border border-[hsl(var(--fd-line))] bg-[hsl(var(--fd-bg)/0.8)] p-1.5 backdrop-blur sm:w-auto sm:items-center sm:rounded-full sm:pl-6 sm:pr-2">
+                  <button
+                    onClick={async () => { await navigator.clipboard?.writeText(HERO.agentSkill.command); setCopied(true); setTimeout(() => setCopied(false), 1500); }}
+                    aria-label="Copy agent skill command"
+                    className="fd-mono inline-flex min-w-0 flex-1 items-center justify-center gap-2.5 py-3 text-xs sm:flex-none sm:justify-start sm:py-0 transition-opacity hover:opacity-80 sm:text-base"
+                  >
+                    <span className="text-[hsl(var(--fd-dim))]">$</span>
+                    <span className="truncate">{HERO.agentSkill.command}</span>
+                    {copied ? <Check className="h-4 w-4 shrink-0 text-[hsl(var(--fd-accent))]" /> : <Copy className="h-4 w-4 shrink-0 text-[hsl(var(--fd-dim))]" />}
+                  </button>
+                </div>
+                <a href="/docs/" className="inline-flex shrink-0 items-center gap-2 text-sm text-[hsl(var(--fd-dim))] transition-colors hover:text-[hsl(var(--fd-fg,0_0%_100%))]"><BookOpen className="h-4 w-4" /> Read the docs</a>
               </div>
             </div>
           </div>
         </section>
 
 
-        <section id="posts" className="fd-reveal fd-sec scroll-mt-16"><div className="mx-auto max-w-7xl px-6 py-20 md:py-32">
+        <section id="posts" className="fd-sec scroll-mt-16"><div className="mx-auto max-w-7xl px-6 py-20 md:py-32">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <div><Label>{POSTS.label}</Label><h2 className={h2Main}>{POSTS.title}</h2></div>
-            <a href="/blog/" className={`${ghost} shrink-0`}>{POSTS.all}</a>
+            <div><Label>{POSTS.label}</Label><h2 className={h2Main}><Decoded text={POSTS.title} when="seen" /></h2></div>
+            <div className="flex shrink-0 items-center gap-3">
+              <button type="button" aria-label="Previous posts" onClick={() => slide(-1)} className="grid h-12 w-12 place-items-center rounded-full border border-[hsl(var(--fd-line))] text-[hsl(var(--fd-fg))] transition-colors hover:border-[hsl(var(--fd-accent)/0.6)]"><ChevronLeft className="h-5 w-5" /></button>
+              <button type="button" aria-label="Next posts" onClick={() => slide(1)} className="grid h-12 w-12 place-items-center rounded-full border border-[hsl(var(--fd-line))] text-[hsl(var(--fd-fg))] transition-colors hover:border-[hsl(var(--fd-accent)/0.6)]"><ChevronRight className="h-5 w-5" /></button>
+              <a href="/blog/" className={`${ghost} shrink-0`}>{POSTS.all}</a>
+            </div>
           </div>
-          <div className="fd-snap -mx-6 mt-14 flex gap-4 overflow-x-auto px-6 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0">
+          <div ref={rail} className="fd-snap fd-rail -mx-6 mt-14 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-6 md:mx-0 md:gap-5 md:px-0">
             {POSTS.items.map((p) => (
-              <a key={p.title} href={p.href} className="fd-press group flex w-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl md:w-auto border border-[hsl(var(--fd-line))] bg-[hsl(var(--fd-panel))] transition-all duration-300 hover:-translate-y-1 hover:border-[hsl(var(--fd-accent)/0.5)]">
+              <a key={p.title} href={p.href} className="fd-press group flex w-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl md:w-[calc((100%-2.5rem)/3)] border border-[hsl(var(--fd-line))] bg-[hsl(var(--fd-panel))] transition-all duration-300 hover:-translate-y-1 hover:border-[hsl(var(--fd-accent)/0.5)]">
                 {p.cover && (
                   <div className="relative h-52 shrink-0 overflow-hidden">
                     <img src={p.cover} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[hsl(var(--fd-panel))] to-transparent" />
                   </div>
                 )}
                 <div className="flex flex-1 flex-col p-8">
@@ -264,9 +248,9 @@ export default function FoundationHome() {
           </div>
         </div></section>
 
-        <section id="community" className="fd-reveal fd-sec scroll-mt-16">
+        <section id="community" className="fd-sec scroll-mt-16">
           <div className="mx-auto max-w-7xl px-6 py-20 md:py-32 text-center">
-            <h2 className={`${h2Main} mx-auto max-w-4xl`}>{CLOSING.title1}<br />{CLOSING.title2}</h2>
+            <h2 className={`${h2Main} mx-auto max-w-4xl whitespace-pre-line`}><Decoded text={`${CLOSING.title1}\n${CLOSING.title2}`} when="seen" /></h2>
             <span className="fd-spectrum fd-spectrum-lift mt-10">
               <a href={DISCORD_URL} target="_blank" rel="noreferrer" className={`${primary} relative z-10`}>{CLOSING.cta}</a>
             </span>
@@ -287,6 +271,7 @@ export default function FoundationHome() {
           </div>
         </section>
       </main>
+      <QCorner />
 
       <footer className="pt-8">
         <div className="fd-wordmark-wrap fd-wm-solid mx-auto max-w-7xl px-6">

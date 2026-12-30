@@ -1,17 +1,19 @@
+import { at, sitePath } from "@/site/base";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, BookOpen, Check, ChevronRight, Clock, Code2, Copy, FileText, Home, Menu, Rocket, Compass, Search, Sparkles, SquareTerminal, X } from "lucide-react";
+import { ArrowRight, BookOpen, Check, ChevronRight, Clock, Code2, Copy, FileText, Home, Menu, Rocket, Compass, Search, Sparkles, X } from "lucide-react";
 import { DocsGPTWidget } from "docsgpt";
 import { DOCSGPT_API_HOST, DOCSGPT_API_KEY, docsgptEnabled, type DocsGPTController } from "@/docsgpt";
 import { HINT_TERMS, MILESTONES, TERMS, VERBS, dockerGloss, findMilestone, siteTerms, verbMilestone, type Milestone } from "./vocabulary";
-import { ALL_PAGES, CHANGELOG, DOCS_ASK, GOLDEN_PATH, navLabel, RELEASE_STATUS, SOURCE, TABS, UPSTREAM_CHANGELOG, pageMarkdown, type DocPage } from "./content";
+import { ALL_PAGES, CHANGELOG, DOCS_ASK, GOLDEN_PATH, navLabel, RELEASE_STATUS, TABS, UPSTREAM_CHANGELOG, pageMarkdown, type DocPage } from "./content";
 import { SDK_FEATURES } from "@/agent/site";
 import askPrismIcon from "@/assets/uor-icon.svg";
+import { Decoded, Wait } from "@/motion/Braille";
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/ /g, "-");
-const current = () => window.location.pathname.replace(/^\/docs\/?/, "").replace(/\/$/, "");
+const current = () => sitePath().replace(/^\/docs\/?/, "").replace(/\/$/, "");
 
 function go(path: string) {
-  window.history.pushState(null, "", path);
+  window.history.pushState(null, "", at(path));
   window.dispatchEvent(new PopStateEvent("popstate"));
   window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
 }
@@ -24,7 +26,7 @@ function Link({ to, className, children, onClick }: { to: string; className?: st
 
 /* Minimal Markdown renderer: headings, paragraphs, lists, tables, fenced code, inline code, links, bold. */
 const TERM_RE = new RegExp(`\\b(${[...HINT_TERMS].sort((a, b) => b.prism.length - a.prism.length).map((t) => t.prism.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})s?\\b`, "i");
-const COMING = "/docs/get-started/coming-from-containers";
+const COMING = "/docs/reference/concepts";
 function hinted(text: string, seen: Set<string> | null, key: number): ReactNode {
   if (!seen) return text;
   const m = text.match(TERM_RE);
@@ -102,7 +104,7 @@ function ReleaseStatus() {
       <div className="dc-table"><table><tbody>
         {RELEASE_STATUS.map((r) => <tr key={r.item}><th scope="row">{r.item}</th><td className="fd-mono">{r.status}</td><td>{r.note}</td></tr>)}
       </tbody></table></div>
-      <p className="dc-status-src">Synced from <a href={`https://github.com/${SOURCE.repo}/tree/${SOURCE.commit}`} target="_blank" rel="noreferrer" className="fd-mono">{SOURCE.repo}@{SOURCE.branch}</a></p>
+      <p className="dc-status-src">Every output in these docs was recorded with prism-code {RELEASE_STATUS[1].status}.</p>
     </section>
   );
 }
@@ -110,7 +112,7 @@ function ReleaseStatus() {
 function ReleaseLine() {
   return (
     <details className="dc-status dc-release-line">
-      <summary className="fd-mono">Documents {RELEASE_STATUS[0].status} · npm {RELEASE_STATUS[1].status} · CLI not shipped</summary>
+      <summary className="fd-mono">Prism SDK {RELEASE_STATUS[0].status} · prism-code {RELEASE_STATUS[1].status}</summary>
       <ReleaseStatus />
     </details>
   );
@@ -141,7 +143,7 @@ function Roadmap() {
   const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) : "Now");
   return (
     <section className="dc-roadmap" aria-labelledby="dc-roadmap-title">
-      <div className="dc-row-head"><h2 id="dc-roadmap-title">Roadmap to v1.0</h2><span className="dc-row-links"><a href="https://github.com/orgs/UOR-Foundation/projects/12" target="_blank" rel="noreferrer">Full roadmap</a><a href={SDK_FEATURES} target="_blank" rel="noreferrer">Request features</a></span></div>
+      <div className="dc-row-head"><h2 id="dc-roadmap-title">Roadmap</h2><span className="dc-row-links"><a href="https://github.com/orgs/UOR-Foundation/projects/12" target="_blank" rel="noreferrer">Full roadmap</a><a href={SDK_FEATURES} target="_blank" rel="noreferrer">Request features</a></span></div>
       <ol>
         {MILESTONES.map((m) => {
           const total = m.open + m.closed; const pct = total ? Math.round((m.closed / total) * 100) : 0;
@@ -177,7 +179,7 @@ function AskBox({ onAsk }: { onAsk: (q: string) => void }) {
   const [q, setQ] = useState("");
   return (
     <section className="dc-ask" aria-labelledby="dc-ask-title">
-      <h1 id="dc-ask-title">{DOCS_ASK.title}</h1>
+      <h1 id="dc-ask-title"><Decoded text={DOCS_ASK.title} /></h1>
       <form className="dc-ask-box" onSubmit={(e) => { e.preventDefault(); if (q.trim()) onAsk(q.trim()); }}>
         <Sparkles size={18} aria-hidden />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={DOCS_ASK.placeholder} aria-label="Ask about Prism" />
@@ -192,11 +194,11 @@ function AskBox({ onAsk }: { onAsk: (q: string) => void }) {
 
 type Hit = { label: string; hint: string; to: string; excerpt?: string };
 let pfModule: Promise<any> | null = null;
-const PF_URL = "/pagefind/pagefind.js";
+const PF_URL = at("/pagefind/pagefind.js");
 const loadPagefind = () => (pfModule ??= import(/* @vite-ignore */ PF_URL).catch(() => null));
 
 function SearchPalette({ open, onClose, initial = "" }: { open: boolean; onClose: () => void; initial?: string }) {
-  const [q, setQ] = useState(""); const [sel, setSel] = useState(0); const [full, setFull] = useState<Hit[]>([]);
+  const [q, setQ] = useState(""); const [sel, setSel] = useState(0); const [full, setFull] = useState<Hit[]>([]); const [busy, setBusy] = useState(false);
   const items = useMemo<Hit[]>(() => {
     const all = ALL_PAGES.flatMap((p) => [
       { label: p.title, hint: p.group, to: `/docs/${p.slug}` },
@@ -216,6 +218,8 @@ function SearchPalette({ open, onClose, initial = "" }: { open: boolean; onClose
   // Full text hits from the Pagefind index, merged under the instant title and heading matches.
   useEffect(() => {
     let alive = true;
+    // The full text index loads on the first search; the wait shows until its hits are in.
+    setBusy(q.trim() !== "");
     const t = setTimeout(async () => {
       try {
         const pf: any = await loadPagefind();
@@ -224,7 +228,7 @@ function SearchPalette({ open, onClose, initial = "" }: { open: boolean; onClose
         if (!alive) return;
         const data = res ? await Promise.all(res.results.slice(0, 6).map((r: any) => r.data())) : [];
         setFull(data.map((d: any) => ({ label: d.meta?.title || d.url, hint: "", to: d.url, excerpt: d.excerpt || "" })));
-      } catch { if (alive) setFull([]); }
+      } catch { if (alive) setFull([]); } finally { if (alive) setBusy(false); }
     }, 120);
     return () => { alive = false; clearTimeout(t); };
   }, [q]);
@@ -246,13 +250,14 @@ function SearchPalette({ open, onClose, initial = "" }: { open: boolean; onClose
               if (e.key === "Enter" && merged[sel]) { onClose(); go(merged[sel].to); }
               if (e.key === "Escape") onClose();
             }} />
+          <span className="inline-block w-[1ch] shrink-0 text-[hsl(var(--fd-dim))]">{busy && <Wait />}</span>
           <kbd>Esc</kbd>
         </div>
         <ul className="dc-palette-list">
           {merged.map((it, i) => (
             <li key={it.to + it.label}><Link to={it.to} onClick={onClose} className={i === sel ? "dc-active" : ""}><FileText size={15} /><span>{it.label}</span>{it.excerpt ? <span className="dc-excerpt" dangerouslySetInnerHTML={{ __html: it.excerpt }} /> : <em>{it.hint}</em>}</Link></li>
           ))}
-          {!merged.length && <li className="dc-empty">No results</li>}
+          {!merged.length && !busy && <li className="dc-empty">No results</li>}
         </ul>
       </div>
     </div>
@@ -276,7 +281,7 @@ function PageView({ p, tab }: { p: DocPage & { group: string }; tab: (typeof TAB
     <>
       <article className="dc-article">
         <nav aria-label="Breadcrumb" className="dc-crumbs"><span>{tab.label}</span>{p.group !== tab.label && p.group !== p.title && <><ChevronRight size={13} /><span>{p.group}</span></>}<ChevronRight size={13} /><span className="text-[hsl(var(--fd-fg))]">{p.title}</span></nav>
-        <h1>{p.title}</h1>
+        <h1><Decoded key={p.title} text={p.title} /></h1>
         <p className="dc-summary">{p.summary}</p>
         <div className="dc-meta">
           <span>{Math.max(1, Math.round(words / 200))} min read</span><span>Updated {p.updated}</span>
@@ -336,7 +341,6 @@ export default function Docs() {
             <button className="dc-search" onClick={() => setSearch(true)}><Search size={16} /><span>Search</span><kbd>⌘K</kbd></button>
             <button className="dc-pill hidden md:inline-flex" onClick={() => (docsgptEnabled() ? dgpt.current?.open() : setSearch(true))}>Ask AI<Sparkles size={14} /></button>
           </>}
-          <a href="/playground/" className="dc-cta ml-auto"><SquareTerminal size={15} />Playground</a>
         </div>
         <nav className="dc-tabs" aria-label="Sections">
           {tab && <button className="dc-menu md:hidden" aria-label="Open navigation" onClick={() => setMenu((m) => !m)}>{menu ? <X size={18} /> : <Menu size={18} />}</button>}
@@ -360,7 +364,7 @@ export default function Docs() {
       {tabId === "changelog" && !UPSTREAM_CHANGELOG && (
         <main className="dc-home">
           <p className="pg-eyebrow !mb-6">// Changelog</p>
-          <h1>What's new<span className="text-[hsl(var(--fd-dim))]">.</span></h1>
+          <h1><Decoded text="What's new" /><span className="text-[hsl(var(--fd-dim))]">.</span></h1>
           <p className="dc-summary">New features, fixes and SDK updates, shipped continuously.</p>
           <div className="mt-10 max-w-2xl"><ReleaseStatus /></div>
           <ol className="dc-timeline">

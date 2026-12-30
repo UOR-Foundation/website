@@ -1,0 +1,116 @@
+\begin{lexlean}{Contract}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Foundation.Bytes}
+\importmodule{Foundation.View.Text.V1.Model}
+\importmodule{Motion}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: field,
+  parameters: [value : Bytes, offset : Nat],
+  result: Nat,
+  body: (match (Foundation.Bytes::byteAt value offset)
+    | Option.none => 0
+    | Option.some byte => (prim to_nat byte : Nat)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: pair,
+  parameters: [value : Bytes, offset : Nat],
+  result: Nat,
+  body: ((prim multiply (field value offset) 256 : Nat) + (field value (offset + 1))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: table,
+  parameters: [],
+  result: Bytes,
+  body: 0x000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff
+}
+
+definition{
+  name: byteOf,
+  parameters: [number : Nat],
+  result: Bytes,
+  body: (match (Foundation.Bytes::sliceBytes (table) number 1)
+    | Option.none => 0x
+    | Option.some byte => byte),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: pairOf,
+  parameters: [number : Nat],
+  result: Bytes,
+  body: (prim append (byteOf (prim quotient number 256 0 : Nat)) (byteOf (prim remainder number 256 0 : Nat)) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: utf8,
+  parameters: [point : Nat],
+  result: Bytes,
+  body: (prim append (byteOf (Motion::utf8Lead point)) (prim append (byteOf (Motion::utf8Middle point)) (byteOf (Motion::utf8Last point)) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: answerFrame,
+  parameters: [value : Bytes],
+  result: Bytes,
+  body: (utf8 (Motion::cellPoint (Motion::loaderDots (field value 1)))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: answerCell,
+  parameters: [value : Bytes],
+  result: Bytes,
+  body: (utf8 (Motion::cellPoint (field value 1))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: answerSweep,
+  parameters: [value : Bytes],
+  result: Bytes,
+  body: (prim append (pairOf (Motion::shown (pair value 1) (pair value 3) (pair value 5))) (pairOf (Motion::coded (pair value 1) (pair value 3) (pair value 5))) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: answerDuration,
+  parameters: [value : Bytes],
+  result: Bytes,
+  body: (pairOf (Motion::duration (pair value 1))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: answerPace,
+  parameters: [],
+  result: Bytes,
+  body: (prim append (byteOf (Motion::frames)) (prim append (byteOf (Motion::frameMs)) (prim append (byteOf (Motion::width)) (prim append (byteOf (Motion::delayMs)) (prim append (pairOf (Motion::sweepLeastMs)) (pairOf (Motion::sweepMostMs)) : Bytes) : Bytes) : Bytes) : Bytes) : Bytes),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: dispatch,
+  parameters: [value : Bytes],
+  result: Bytes,
+  body: (if (Motion::accepts (field value 0) (Foundation.Bytes::byteLength value)) then (if ((field value 0) =? 1) then (answerFrame value) else (if ((field value 0) =? 2) then (answerCell value) else (if ((field value 0) =? 3) then (answerSweep value) else (if ((field value 0) =? 4) then (answerDuration value) else (answerPace))))) else (prim utf8_encode "invalid request" : Bytes)),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: application,
+  parameters: [],
+  result: Foundation.View.Text.V1.Model::TextApplication,
+  body: (record Foundation.View.Text.V1.Model::TextApplication {profile := "prismpm/text-application/1", name := "Motion", cargoName := "motion", cargoVersion := "0.1.0", cargoDescription := "How uor.foundation moves: one braille loader and one decode sweep, as proved functions.", cargoRepository := "https://github.com/UOR-Foundation/website", cargoHomepage := "https://uor.foundation/", libraryRoots := (cons "PrismTemplateContract.Contract.dispatch" (nil String)), acceptanceVectors := (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0100, response := 0xe2a099}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0101, response := 0xe2a0b8}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0102, response := 0xe2a2b0}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0103, response := 0xe2a3a0}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0104, response := 0xe2a384}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0105, response := 0xe2a186}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0106, response := 0xe2a087}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0107, response := 0xe2a08b}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0108, response := 0xe2a099}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x010f, response := 0xe2a08b}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0110, response := 0xe2a099}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x01ff, response := 0xe2a08b}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0200, response := 0xe2a080}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0201, response := 0xe2a081}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0220, response := 0xe2a0a0}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x023f, response := 0xe2a0bf}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0240, response := 0xe2a180}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0261, response := 0xe2a1a1}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0273, response := 0xe2a1b3}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x027f, response := 0xe2a1bf}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0280, response := 0xe2a280}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x02ff, response := 0xe2a3bf}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03001400000000, response := 0x00000000}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03001400000001, response := 0x00000001}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0300140000000d, response := 0x0000000d}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0300140000000e, response := 0x0001000e}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03001400000014, response := 0x00070014}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03001400000015, response := 0x00080014}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03001400000021, response := 0x00140014}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03001400000022, response := 0x00140014}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0300140000ffff, response := 0x00140014}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03001400640063, response := 0x00000000}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03001400640064, response := 0x00000000}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03001400640065, response := 0x00000001}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03001400640071, response := 0x0000000d}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03001400640072, response := 0x0001000e}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03001400640078, response := 0x00070014}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03001400640085, response := 0x00140014}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03000000000000, response := 0x00000000}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0300000007001e, response := 0x00000000}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03000500000003, response := 0x00000003}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03000500000005, response := 0x00000005}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0300050000000d, response := 0x00000005}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03000500000011, response := 0x00040005}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03000500000012, response := 0x00050005}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03ffff0000ffff, response := 0xfff2ffff}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03ffffffffffff, response := 0x00000000}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x03012c03e804b0, response := 0x00bb00c8}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x040000, response := 0x00e9}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x040001, response := 0x00ea}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x040178, response := 0x0261}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x040179, response := 0x0262}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x04017a, response := 0x0262}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x04ffff, response := 0x0262}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x05, response := 0x08590d9000e90262}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x, response := 0x696e76616c69642072657175657374}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x00, response := 0x696e76616c69642072657175657374}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x06, response := 0x696e76616c69642072657175657374}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0xff, response := 0x696e76616c69642072657175657374}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0000, response := 0x696e76616c69642072657175657374}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x01, response := 0x696e76616c69642072657175657374}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x010000, response := 0x696e76616c69642072657175657374}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x02, response := 0x696e76616c69642072657175657374}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x020000, response := 0x696e76616c69642072657175657374}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x030014000000, response := 0x696e76616c69642072657175657374}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0300140000000000, response := 0x696e76616c69642072657175657374}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0400, response := 0x696e76616c69642072657175657374}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x04000000, response := 0x696e76616c69642072657175657374}) (cons (record Foundation.View.Text.V1.Model::AcceptanceVector {request := 0x0500, response := 0x696e76616c69642072657175657374}) (nil Foundation.View.Text.V1.Model::AcceptanceVector)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))), entryRoot := "PrismTemplateContract.Contract.dispatch", coreContract := "hologram:guest/core-wasm@1", requestMaximum := (7 : UInt32), responseMaximum := (16 : UInt32), guestAllocationMaximum := (512 : UInt32), capabilitiesEmpty := true, fatArchive := true, primaryLayer := (0 : UInt8), viewLayer := (1 : UInt8), view := (record Foundation.View.Text.V1.Model::TextView {title := "Motion", heading := "Motion", inputLabel := "A motion and its numbers, one to seven bytes", submitLabel := "Ask", outputLabel := "Answer", inputError := "Invalid request", responseError := "Invalid response"})})
+}
+\end{semanticmodule}
+\end{lexlean}

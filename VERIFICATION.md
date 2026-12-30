@@ -1,0 +1,3 @@
+# Repository verification
+
+The existing [PR workflow](.github/workflows/ci.yml) uses Bun 1.3.3, `bun install --frozen-lockfile`, `bun run test`, and `bun run build`. The committed-document guard runs in that same job. The [deploy workflow](.github/workflows/deploy.yml) remains main-only; follow its actual delivery and live verification evidence independently. Preserve all generated-source, route, content-address and runtime boundaries in [AGENTS.md](AGENTS.md). A passing structural check is not proof of publication or semantic compliance. Record actual tested revision, job identity, outcome and any unavailable evidence. No fabricated Qortara events.
