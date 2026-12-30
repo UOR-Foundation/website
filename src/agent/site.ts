@@ -14,6 +14,8 @@ export const SDK_REPO = "UOR-Foundation/PrismPM";
 export const SDK_FEATURES = `https://github.com/${SDK_REPO}/issues/new?template=feature_request.yml`;
 /** Agent skill discovery index, built by src/agent/skill.ts. */
 export const SKILL_INDEX = "/.well-known/agent-skills/index.json";
+/** The public LexLean MCP server (UOR-Foundation/lexlean-mcp) and the skill that teaches it. */
+export const MCP = { name: "LexLean MCP", url: "https://mcp.uor.foundation/", transport: "streamable-http", skill: "lexlean-mcp" } as const;
 
 export const FEEDBACK_KINDS = [
   { id: "agent-feedback", label: "Agent feedback", title: "[agent] ", use: "Anything about using this site or Prism as an agent" },
@@ -167,6 +169,7 @@ export function agentsMarkdown() {
     "## What you can do", "",
     `- Start a Prism app with its agent skill: \`${START.command}\` (skill index: [${SKILL_INDEX}](${SKILL_INDEX})).`,
     `- What ships today: prism-code ${PRISM_CODE.version}, the npm \`latest\` release. \`npx prism-code@latest --help\` lists its commands and the [prism skill](/.well-known/agent-skills/prism/SKILL.md), copied from that release, says what each does. [/docs/reference/versions.md](/docs/reference/versions.md) lists the version of each part of Prism SDK v0.4.`,
+    `- Write and verify LexLean specifications over MCP: the ${MCP.name} server is public at ${MCP.url} (Streamable HTTP, no token, any MCP client); the \`${MCP.skill}\` skill has the steps.`,
     "- Run this first example:", "", "```ts", FIRST_EXAMPLE, "```", "",
     `- Read the code: https://github.com/${SDK_REPO}`,
     `- Ask humans: ${DISCORD_URL} (UOR Foundation Discord).`,
@@ -208,6 +211,7 @@ export function frontDoor(docsIndex: string, blogIndex: string) {
     "",
     "## What",
     "",
+    `- Write and verify LexLean specs from any MCP client: ${MCP.url} (no token; the \`${MCP.skill}\` skill has the steps)`,
     ...PAGES.map((p) => `- [${p.title}](${p.md}): ${p.summary}`),
     "",
     docsIndex.replace(/^# .*\n+(> .*\n+)?/, "").replace(/## Optional[\s\S]*$/, "").trimEnd(),
@@ -246,6 +250,7 @@ export function wellKnownJson() {
     wall: `${ORIGIN}/agents/index.md`,
     pages: PAGES.map((p) => ({ title: p.title, url: ORIGIN + p.path, markdown: ORIGIN + p.md })),
     install: { command: START.command, skill_index: `${ORIGIN}${SKILL_INDEX}` },
+    mcp: { name: MCP.name, url: MCP.url, transport: MCP.transport, auth: "none", skill: MCP.skill },
     q: {
       description: Q_LEAD,
       page: `${ORIGIN}/q/`,

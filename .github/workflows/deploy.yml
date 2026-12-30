@@ -67,8 +67,9 @@ jobs:
           for i in $(seq 1 60); do "$IPFS" id >/dev/null 2>&1 && break; sleep 1; done
           node scripts/prism-site.mjs
           "$IPFS" shutdown
+      # Every skill's digest, in index order (prism, lexlean-mcp), for verify-skill below.
       - id: skill
-        run: echo "digest=$(node -p "require('./dist/.well-known/agent-skills/index.json').skills[0].digest")" >> "$GITHUB_OUTPUT"
+        run: echo "digest=$(node -p "require('./dist/.well-known/agent-skills/index.json').skills.map((s) => s.digest).join(',')")" >> "$GITHUB_OUTPUT"
       - name: Check the output
         run: |
           test -f dist/.well-known/agent-skills/index.json

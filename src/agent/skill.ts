@@ -1,5 +1,5 @@
 // The agent skill served for `npx skills add https://uor.foundation`.
-// The site publishes exactly one skill, `prism`: the skill/SKILL.md bundled in the prism-code npm
+// The site publishes one Prism skill, `prism`: the skill/SKILL.md bundled in the prism-code npm
 // release that scripts/sync-prism-docs.mjs pulls (npm `latest`), byte for byte. It is the same file
 // `npx prism-code@latest init` writes into each project, so the site and the package cannot give different instructions.
 // The skills CLI reads /.well-known/agent-skills/index.json (v2, digest checked) first,
@@ -7,6 +7,7 @@
 // Build and test only: uses node:crypto, so browser code must not import this file.
 import { createHash } from "node:crypto";
 import { PRISM_SKILL, PRISM_SOURCE } from "../docs/prism.generated";
+import { LEXLEAN_SKILL_DESCRIPTION, LEXLEAN_SKILL_NAME, lexleanSkillMarkdown } from "./lexlean-mcp-skill";
 import { ORIGIN } from "./site";
 
 export const DISCOVERY_SCHEMA_V2 = "https://schemas.agentskills.io/discovery/0.2.0/schema.json";
@@ -46,29 +47,44 @@ export function retiredSkillMarkdown() {
 
 export const sha256 = (text: string) => `sha256:${createHash("sha256").update(text, "utf8").digest("hex")}`;
 
+/**
+ * Every skill the site publishes, in index order. The one `prism` skill stays first: the deploy reads
+ * skills[0] as the Prism skill. The lexlean-mcp skill follows it.
+ */
+export function skills() {
+  return [
+    { name: SKILL_NAME, description: SKILL_DESCRIPTION, markdown: skillMarkdown() },
+    { name: LEXLEAN_SKILL_NAME, description: LEXLEAN_SKILL_DESCRIPTION, markdown: lexleanSkillMarkdown() },
+  ];
+}
+
 /** v2 discovery index for /.well-known/agent-skills/index.json. */
 export function skillIndexV2() {
   return JSON.stringify({
     $schema: DISCOVERY_SCHEMA_V2,
-    skills: [{ name: SKILL_NAME, description: SKILL_DESCRIPTION, type: "skill-md", url: `${SKILL_NAME}/SKILL.md`, digest: sha256(skillMarkdown()) }],
+    skills: skills().map((s) => ({ name: s.name, description: s.description, type: "skill-md", url: `${s.name}/SKILL.md`, digest: sha256(s.markdown) })),
   }, null, 2) + "\n";
 }
 
 /** v1 discovery index for /.well-known/skills/index.json, read by older CLIs. */
 export function skillIndexV1() {
-  return JSON.stringify({ skills: [{ name: SKILL_NAME, description: SKILL_DESCRIPTION, files: ["SKILL.md"] }] }, null, 2) + "\n";
+  return JSON.stringify({ skills: skills().map((s) => ({ name: s.name, description: s.description, files: ["SKILL.md"] })) }, null, 2) + "\n";
 }
 
 /** Every file the skill needs, keyed by published path. */
 export function skillFiles(): Record<string, string> {
-  const md = skillMarkdown();
   const retired = retiredSkillMarkdown();
-  return {
+  const out: Record<string, string> = {
     ".well-known/agent-skills/index.json": skillIndexV2(),
-    [`.well-known/agent-skills/${SKILL_NAME}/SKILL.md`]: md,
     ".well-known/skills/index.json": skillIndexV1(),
-    [`.well-known/skills/${SKILL_NAME}/SKILL.md`]: md,
+  };
+  for (const s of skills()) {
+    out[`.well-known/agent-skills/${s.name}/SKILL.md`] = s.markdown;
+    out[`.well-known/skills/${s.name}/SKILL.md`] = s.markdown;
+  }
+  Object.assign(out, {
     [`.well-known/agent-skills/${RETIRED_SKILL}/SKILL.md`]: retired,
     [`.well-known/skills/${RETIRED_SKILL}/SKILL.md`]: retired,
-  };
+  });
+  return out;
 }

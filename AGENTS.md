@@ -7,6 +7,7 @@
 
 * Lovable asset pointers keep a committed sibling file; a Vite plugin bundles that file instead of the CDN path, because the published site cannot serve Lovable CDN URLs.
 * The site publishes one agent skill, `prism`: skill/SKILL.md from the prism-code npm `latest` tarball, copied byte for byte into src/docs/prism.generated.ts by scripts/sync-prism-docs.mjs (integrity checked), so the site, the package and what setup installs never disagree; the retired prism-sdk path serves only a pointer. Deploy runs the tests first (src/test/npm-examples.test.ts runs the site's code against that release) and checks the live digest afterwards.
+* The lexlean-mcp skill (src/agent/lexlean-mcp-skill.ts) teaches the public LexLean MCP server named by MCP in src/agent/site.ts; it is listed second in both skill indexes, after the one `prism` skill. Its steps are MCP calls checked by hand against the live endpoint on VERIFIED_ON, not by a test, because the server runs Lean and this repository does not pin it.
 
 * App.tsx selects routes by pathname without a router or backend; the playground code stays in src/playground but is neither routed nor linked, and its /playground/ service worker file is not published, so the editor is not exposed.
 * Playground uses upstream Monaco, WebContainers and xterm in one shared runtime; examples use the published prism-code API, never invented Rust bindings.
