@@ -1,15 +1,15 @@
 // The lexlean-mcp agent skill: how an agent writes and verifies a LexLean specification through
-// the public LexLean MCP server (UOR-Foundation/lexlean-mcp) at MCP.url. Served beside prism-sdk
-// by src/agent/skill.ts. Every call, argument and answer below was run against the live endpoint
+// the public LexLean MCP server (UOR-Foundation/lexlean-mcp) at MCP.url. Served beside the prism
+// skill by src/agent/skill.ts. Every call, argument and answer below was run against the live endpoint
 // on VERIFIED_ON; re-run them before changing a tool's name or a result shape.
 import { MCP } from "./site";
 
 export const LEXLEAN_SKILL_NAME = MCP.skill;
 export const LEXLEAN_SKILL_DESCRIPTION =
   `Write LexLean specifications through the public LexLean MCP server (${MCP.url}) to write a draft, check it, read the diagnostics, fix, verify in Lean, and present the signed result. Use when a task asks for a LexLean spec, a .lex.tex module, a formally verified specification, or mentions lexlean-mcp or mcp.uor.foundation. No account or token is needed.`;
-/** The lexlean-mcp commit the endpoint ran, and the day the steps below were checked against it. */
-export const VERIFIED_ON = "2026-11-04";
-export const VERIFIED_WITH = "lexlean-mcp 6abea22 (serverInfo 0.1.0)";
+/** What the live endpoint reported for itself, and the day the steps below were checked against it. */
+export const VERIFIED_ON = "2026-12-30";
+export const VERIFIED_WITH = "lexlean 0.1.0";
 export const LEXLEAN_ISSUES = "https://github.com/UOR-Foundation/lexlean-mcp/issues";
 export const LEXLEAN_LANGUAGE_ISSUES = "https://github.com/UOR-Foundation/LexLean/issues";
 
@@ -28,7 +28,7 @@ export const MINIMAL_MODULE = [
   "}",
   "\\end{semanticmodule}",
   "\\end{lexlean}",
-].join("\n");
+].join("\n") + "\n";
 
 export const CLIENT_CONFIG = `{ "mcpServers": { "lexlean": { "type": "http", "url": "${MCP.url}" } } }`;
 
@@ -55,14 +55,13 @@ export function lexleanSkillMarkdown() {
     "",
     "## 1. Pick a profile",
     "",
-    "A profile is the project a draft is checked in: its language, its source roots and its vocabulary. `lexlean_profiles {}` lists them. Today there is one, `spec`: language 1.2, with `lexlean.core`, `lexlean.std.nat` and `lexlean.std.bool`. A spec that needs another vocabulary (such as `prism.arch`) cannot be checked until a profile holds it; say so to the user instead of guessing.",
+    "A profile is the project a draft is checked in: its language, its source roots and its vocabulary. Call `lexlean_profiles {}` and pick a profile whose packages include the vocabulary the spec needs. A spec that needs a vocabulary no listed profile holds cannot be checked; say so to the user instead of guessing.",
     "",
     "## 2. Find the words before you write",
     "",
     "A LexLean module is written in the vocabulary of its profile. A word outside it is an error, titles included.",
     "",
-    "- `lexlean_lexicon_search {\"profile\": \"spec\", \"query\": \"natural\"}` returns entries with their surface forms. Page with `offset` and `limit`.",
-    "- `lexlean_lexicon_read {\"profile\": \"spec\", \"entry\": \"<id>\"}` reads one entry.",
+    "- `lexlean_lexicon_search {\"profile\": \"spec\", \"query\": \"natural\"}` returns entries with their surface forms. Page with `offset` and `limit`. Use a profile name that `lexlean_profiles` listed.",
     "- Declare each package you use: `\\useglossary{lexlean.std.nat@1.2.0}`.",
     "",
     "## 3. Write a draft",
@@ -71,7 +70,7 @@ export function lexleanSkillMarkdown() {
     "lexlean_draft_write {\"profile\": \"spec\", \"files\": [{\"path\": \"src/Main.lex.tex\", \"content\": \"...\"}]}",
     "```",
     "",
-    "The answer names the draft: `{\"draft\": \"spec/<64 hex>\", ...}`. A draft is immutable; every write gives a new handle. Use the newest one. A draft may replace a file the profile holds, `src/Main.lex.tex` included. Paths must lie under `src/` and end in `.lex.tex`.",
+    "The structured content names the draft: `{\"draft\": \"spec/<64 hex>\", ...}`. The text is `draft spec/<64 hex>`. A draft is immutable; every write gives a new handle. Use the newest one. A draft may replace a file the profile holds, `src/Main.lex.tex` included. Paths must lie under `src/` and end in `.lex.tex`. The file must end in one LF.",
     "",
     "Rules that save a round trip:",
     "",
@@ -91,7 +90,7 @@ export function lexleanSkillMarkdown() {
     "```",
     "",
     "- The result is exactly what `lexlean check --diagnostic-format json` prints. `success: true` and `exit_code: 0` mean the draft is clean.",
-    "- Each diagnostic has a `code`, a `message` and a `primary` span (path, line, column). **The message is the fix**: `phase link: unbound local 'vaule'` names the typo.",
+    "- Each diagnostic has a `code`, a `message` and a `primary` span (path, line, column). **The message is the fix**: `phase link: unbound local` names the unbound word.",
     "- `lexlean_explain {\"code\": \"LLT4001\"}` gives the class of the code. Use it when the message alone is not enough.",
     "- Fix by writing a new draft, then check again. `lexlean_format` (with `check_only`) and `lexlean_snapshot` are there when you need them.",
     "",
@@ -103,8 +102,7 @@ export function lexleanSkillMarkdown() {
     "lexlean_verify {\"project\": \"spec/<id>\"}",
     "```",
     "",
-    "- With the tasks extension in your `clientCapabilities`, you get `{\"taskId\": ..., \"status\": \"working\"}`; poll `tasks/get` until the status is not `working`.",
-    "- Otherwise you get `{\"task\": \"task-N\", \"state\": \"running\"}`; poll `lexlean_verify_control {\"task\": \"task-N\", \"action\": \"status\"}` until `state` is not `running`. `action: \"cancel\"` stops it.",
+    "- The result is `{\"task\": \"task-N\", \"state\": \"running\"}`; poll `lexlean_verify_control {\"task\": \"task-N\", \"action\": \"status\"}` until `state` is not `running`. `action: \"cancel\"` stops it.",
     "- When verified, the result text holds `attestation_id`, `build_id`, `semantic_id` and `source_id`. A failed verification carries the same diagnostics as a check.",
     "",
     "## 6. Present and share",
