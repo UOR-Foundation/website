@@ -18,3 +18,11 @@ Any change to decision authority or an exception must be accepted and recorded t
 ## Common governance alignment
 
 Apply the Foundation Framework v2.3 common baseline. Read [AGENTS.md](AGENTS.md), [ARCHITECTURE_INDEX.md](ARCHITECTURE_INDEX.md), and [VERIFICATION.md](VERIFICATION.md) alongside existing website-specific authority and security rules. Preserve the existing product and release boundaries. Structural CI is not proof of semantic compliance, authorization or deployment.
+
+## Decisions
+
+Follow the decision and approval requirements of the [Foundation Governance Framework](https://github.com/UOR-Foundation/.github/blob/main/governance/GOVERNANCE.md) and any existing stronger local gate. Use scoped issues, focused pull requests and exact-revision evidence; no check result grants decision authority.
+
+## Changes and amendments
+
+Follow the amendment, exception and escalation rules in the [Foundation Governance Framework](https://github.com/UOR-Foundation/.github/blob/main/governance/GOVERNANCE.md). Preserve accepted repository-specific obligations in [VERIFICATION.md](VERIFICATION.md); changes to policy or protected operations require applicable authority.
