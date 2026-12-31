@@ -13,3 +13,14 @@ The Foundation website is a public information and tool-discovery surface; it do
 - [Repository instructions](../AGENTS.md): existing product and governance guidance.
 - [Governance](../GOVERNANCE.md), [security](../SECURITY.md) and [maintainer evidence](../MAINTAINERS.md): applicable authority, reporting and role records.
 - [Verification](../VERIFICATION.md): actual PR and delivery boundaries.
+
+## Repository implementation boundaries
+
+- [Repository architecture and source boundaries](architecture/repository-boundaries.md).
+
+## Embedded architecture registers
+
+These are existing component entrypoints and retain their own local verification scope. They do not inherit root qualification.
+
+- [holo/ARCHITECTURE_INDEX.md](../holo/ARCHITECTURE_INDEX.md)
+- [motion/ARCHITECTURE_INDEX.md](../motion/ARCHITECTURE_INDEX.md)
